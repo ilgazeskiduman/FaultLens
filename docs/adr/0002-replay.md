@@ -1,0 +1,19 @@
+# 0002 · Replay semantics for synthetic v1
+
+Accepted for Sprint 01. Four opaque services have eight reference seconds and six alert-window seconds. Three observed pre-alert call edges describe traffic. The third service shifts first, then its callers. The fourth lacks CPU. The demo supplies an oracle alert boundary and advances to the horizon before querying. It measures localization only.
+
+## Visibility and accounting
+
+The broker owns one monotonically advancing UTC clock. A metrics request names one service and an allowlisted feature. The window starts at the history boundary and ends after the alert, no later than the cursor. Include events in [start, end) whose availability is at or before the cursor. Keep the latest 64 eligible samples at the fixture's one-second cadence. Reject inconsistent provider rows. Split at the alert. Require both periods for a usable signal. Keep missing medians null. Every record binds the query, visible horizon, units, counts, summary and cost to a SHA-256 ID with a separate digest of the input samples. Earlier snapshots stay immutable when late data arrives.
+
+Each provider dispatch consumes one query. Latency costs one credit, CPU costs two. This fixed fixture tariff tests accounting. A research tariff still needs training-workload measurements. Reserve atomically under a per-incident lock before dispatch. Charge missing data, provider errors and discards after deadline at the reserved price. Block retries of failed acquisitions. Schema, scope, budget and key-conflict rejections are free. Duplicate successes reference the original immutable record and incur no new retrieval. A key binds to the first validly formed action, even if denied. A later retry still needs eligibility. Tokens stay at zero.
+
+Raw bytes count canonical JSON for the sample rows delivered by the provider. Returned bytes count the compact summary payload, including units and availability. Exclude audit envelopes, indexes, cache traffic and disk I/O. Costs describe logical retrieval. The time ceiling uses a monotonic deadline before and after synchronous dispatch. The broker cannot interrupt a blocked provider. Wall time in the budget vector records the configured ceiling. Measured request durations by ledger position and investigation time through verification are in timing.json, outside deterministic hashes. The manifest checksums timing separately.
+
+## Decision rule
+
+Both schedules query latency in inventory order while affordable. CPU follows in inventory order or by seeded uniform draws without replacement. Both stop at exhaustion. With a partial initial budget only the affordable prefix is seen. The policy sees available feature names. The ranker sees opaque service IDs, units and acquired before/after medians and reference MAD. No file paths, case IDs, split, timestamps, raw series, evaluator labels or graph enter scoring.
+
+For each signal take the absolute median change divided by max(1.4826 × MAD, floor). Floors are 1 ms or 0.01 CPU ratio. The largest shift per service determines log(1 + shift). Give unobserved services a neutral score. Apply softmax over all eligible services and break ties by inventory order. If no shift is positive, abstain. Otherwise return up to three positive-score candidates. No probability calibration, graph weighting, learned transformations, selection threshold or causal interpretation. The simple magnitude baseline can favor services with more measured channels.
+
+The evaluator joins the separate fixture label only after the decision. Top-k measures rank over all services, independent of candidate-set membership. Empty rankings score zero. Strict success requires a correct diagnosed singleton. This sprint issues candidate sets or abstains. Numeric observation claims reference the acquired post-alert medians. Verification checks the trace digest, service, case, horizon, units, availability and exact values. No free-form claim checking.

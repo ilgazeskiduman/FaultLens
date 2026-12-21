@@ -1,0 +1,36 @@
+{
+  "audit_hash": "75e5a9c67f840f24e9e5b586bf2662f7be90d57f2b2ee09e5a2a33a9e93a0e9e",
+  "budget": {
+    "credits": 8,
+    "queries": 8,
+    "tokens": 0,
+    "wall_ms": 5000
+  },
+  "dataset": "synthetic-v1",
+  "empty": false,
+  "metrics": {
+    "abstentions": 0,
+    "cases": 1,
+    "strict_successes": 0,
+    "top1_hits": 1,
+    "top3_hits": 1
+  },
+  "per_case": [
+    {
+      "abstained": false,
+      "credits": 8,
+      "incident_id": "6987fff7-1976-4e72-91cf-1da844fc1926",
+      "k": 3,
+      "queries": 6,
+      "raw_bytes": 18872,
+      "reciprocal_rank": 1.0,
+      "returned_bytes": 1210,
+      "status": "candidate_set",
+      "strict_success": 0,
+      "top1": 1,
+      "top_k": 1
+    }
+  ],
+  "policy": "fixed",
+  "seed": 7
+}

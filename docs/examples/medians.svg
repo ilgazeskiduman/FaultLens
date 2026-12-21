@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="358" viewBox="0 0 900 358">
+<title>Acquired synthetic medians by inventory position</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c" font-size="14">
+<text x="30" y="36" font-size="22" font-weight="600">Synthetic replay · acquired medians</text>
+<text x="30" y="64">fixed policy · seed 7 · inventory order</text>
+<rect x="585" y="31" width="12" height="12" fill="#526d8a"/>
+<text x="603" y="42">Before alert</text>
+<rect x="735" y="31" width="12" height="12" fill="#007961"/>
+<text x="753" y="42">After alert</text>
+<text x="30" y="106" font-weight="600">Latency (ms)</text>
+<text x="30" y="144">S1</text>
+<rect x="75" y="124" width="115.56" height="11" fill="#526d8a"/>
+<text x="197.56" y="135">20</text>
+<rect x="75" y="141" width="147.33" height="11" fill="#007961"/>
+<text x="229.33" y="152">25.5</text>
+<text x="30" y="194">S2</text>
+<rect x="75" y="174" width="115.56" height="11" fill="#526d8a"/>
+<text x="197.56" y="185">20</text>
+<rect x="75" y="191" width="173.33" height="11" fill="#007961"/>
+<text x="255.33" y="202">30</text>
+<text x="30" y="244">S3</text>
+<rect x="75" y="224" width="115.56" height="11" fill="#526d8a"/>
+<text x="197.56" y="235">20</text>
+<rect x="75" y="241" width="260.00" height="11" fill="#007961"/>
+<text x="342.00" y="252">45</text>
+<text x="30" y="294">S4</text>
+<rect x="75" y="274" width="115.56" height="11" fill="#526d8a"/>
+<text x="197.56" y="285">20</text>
+<rect x="75" y="291" width="115.56" height="11" fill="#007961"/>
+<text x="197.56" y="302">20</text>
+<text x="455" y="106" font-weight="600">CPU (ratio)</text>
+<text x="455" y="144">S1</text>
+<rect x="500" y="124" width="65.00" height="11" fill="#526d8a"/>
+<text x="572.00" y="135">0.25</text>
+<rect x="500" y="141" width="65.00" height="11" fill="#007961"/>
+<text x="572.00" y="152">0.25</text>
+<text x="455" y="194">S2</text>
+<rect x="500" y="174" width="65.00" height="11" fill="#526d8a"/>
+<text x="572.00" y="185">0.25</text>
+<rect x="500" y="191" width="65.00" height="11" fill="#007961"/>
+<text x="572.00" y="202">0.25</text>
+<text x="455" y="244">S3</text>
+<text x="500" y="244" fill="#52657b">Unqueried</text>
+<text x="455" y="294">S4</text>
+<text x="500" y="294" fill="#52657b">Unqueried</text>
+</g></svg>

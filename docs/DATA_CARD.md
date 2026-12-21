@@ -1,0 +1,33 @@
+# RE1 Online Boutique · parser pilot
+
+## Source and permission
+
+Luan Pham, [RCAEval dataset, Zenodo 14590730](https://zenodo.org/records/14590730), DOI 10.5281/zenodo.14590730. The [record metadata](https://zenodo.org/api/records/14590730) identifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and supplies no separate version string. Pin the record and exact bytes. Credit the creator and identify transformations if sharing derived data. No raw data is included in the project source.
+
+The [upstream repository](https://github.com/phamquiluan/RCAEval/tree/3c3e25f3f50a511beb777117b63ead4acb8fdf5a) reports MIT and the [1.0.0 license](https://github.com/phamquiluan/RCAEval/blob/1.0.0/LICENSE) was checked separately. [Zenodo 15117188](https://zenodo.org/records/15117188) is a software release. No upstream benchmark implementation was installed or run.
+
+The dataset manifest lists OB, SS and TT archives for each of RE1, RE2 and RE3. The published counts of 375, 270 and 90 cases describe the source. This audit inspected only RE1-OB.zip, the smallest archive. The archive is the smallest independently checksummed unit. Its size is 30,966,778 bytes. Published MD5 47cce26ed24140e8974e68f9db2a5e9c matched. Local SHA-256 pinned in [the protocol](../configs/re1-ob.json) is 4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4.
+
+## Measured inventory
+
+The central directory has 125 paired data.csv and inject_time.txt files, 25 configurations × five repetitions. Metrics only. No trace, log or separate indicator files. Only ten training cases were decompressed for the parser pilot. No validation, calibration or test payloads were opened.
+
+| Training sample | Result |
+| --- | --- |
+| Cases and rows | 4 × 4,201 plus 6 × 721 = 21,130 rows |
+| Metric columns per case | 49, 56, 58 or 59 |
+| Numeric metric cells | 1,074,304 with zero explicit blanks, NaN or null |
+| Time support | Consecutive Unix seconds, UTC, step 1 s in all ten |
+| Duplicate time fields | 4 cases, exact row-wise agreement required |
+| Annotation | All 10 integer injection times strictly inside their case intervals |
+| Prefix coverage | 13 or 14 distinct prefixes per case, annotated service present in 10/10 |
+
+The CSV schema varies. Older-style load and latency fields coexist across cases with workload and latency-50/latency-90 fields. Available errors and series prefixes differ. A missing channel is distinct from an empty cell. The names main, PassthroughCluster and frontend-external require review before declaring a candidate service inventory. Source metric scales, aliases, arrival delays and any upstream imputation remain unresolved. Window length and schema may confound fault type. No physical unit conversion, temporal backfill or real-data scoring was performed.
+
+The ingestion code validates the archive before parsing. It converts event times to explicit UTC, normalizes numeric serialization, verifies and collapses duplicate time columns, and maps prefixes and case paths to deterministic UUIDs. These identifiers are pseudonyms and can be reconstructed from public inputs. Keep raw data, staged CSVs and mappings away from models. Only the trusted ingestion/evaluator side accesses them. Staged columns are opaque service IDs plus channel names. See artifacts/re1/audit.json for per-case counts and file hashes. The sealed training-only truth and service lookup live under data/evaluator/re1. Seal means write-once with equality checks on subsequent runs. It provides no OS access isolation.
+
+## Frozen pilot grouping and limits
+
+The grouping unit is system × injected service × fault family, including every repeat. The pinned rotation assigns 15/4/4/2 groups to train/validation/calibration/test, respectively 75/20/20/10 cases. Each injected service and each fault occurs in three training groups. Select repetitions 1 and 2 of rotation column zero from each service for ingestion only. The five sampled configurations cover five services and five fault families. Selection used archive metadata before inspecting values.
+
+The split SHA-256 is 2a01f3f53afa04d5c439976635ad1764d3b6cbeb0da7616b7b67083b3ef38476. This allocation leaves only two configurations from one fault family in test. It cannot support broad fault-level conclusions. Keep it sealed. No tuning, calibration or estimates of generalization. For a later multi-system study, pre-register a separately versioned grouped protocol with support checks, three leave-one-system-out rotations and distinct fault/modality stress tests. Preserve the pilot manifest and never treat repeated windows as independent incidents.
