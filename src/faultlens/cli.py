@@ -24,8 +24,16 @@ def main() -> None:
     run.add_argument("--out", type=Path, default=Path("artifacts/demo"))
     audit = commands.add_parser("audit", help="Audit ten pinned RE1-OB training cases")
     audit.add_argument("--fetch", action="store_true", help="Download the archive if absent")
+    benchmark = commands.add_parser(
+        "benchmark", help="Compare paired baselines on RE1-OB train only"
+    )
+    benchmark.add_argument("--out", type=Path, default=Path("artifacts/re1-training"))
     args = parser.parse_args()
-    if args.command == "audit":
+    if args.command == "benchmark":
+        from .benchmark import benchmark_training
+
+        result = benchmark_training(args.out)
+    elif args.command == "audit":
         from .re1 import pilot
 
         result = pilot(args.fetch)

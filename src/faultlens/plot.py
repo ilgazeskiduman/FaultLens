@@ -1,4 +1,8 @@
-"""Small, dependency-free chart of the actual acquired synthetic medians."""
+"""Dependency-free SVG summaries of measured replay outputs."""
+
+from math import ceil
+from typing import Any
+from xml.sax.saxutils import escape
 
 from .contracts import Feature
 from .controller import Trace
@@ -53,3 +57,50 @@ def chart(trace: Trace) -> str:
                 )
                 elements.append(f'<text x="{x + 52 + w:.2f}" y="{top + 11}">{v:g}</text>')
     return "\n".join([*elements, "</g></svg>"])
+
+
+def paired_chart(rows: list[dict[str, Any]]) -> str:
+    """Plot grouped intervals around zero in percentage points."""
+    extent = max(abs(row[k]) for row in rows for k in ("low", "high", "mad_minus_baro_top1"))
+    bound = max(5, ceil(extent * 20) * 5)
+    scale = 200 / bound
+    bottom = 122 + len(rows) * 51
+    height = bottom + 55
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}">',
+        "<title>RE1-OB training cases. Paired top-1 difference in percentage points.</title>",
+        '<rect width="100%" height="100%" fill="#f6f9fc"/>',
+        '<g font-family="Segoe UI, sans-serif" fill="#14263c">',
+        '<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · median-MAD minus BARO score</text>',
+        '<text x="26" y="61" font-size="14">RE1-OB training only · 75 incidents · 15 configuration groups · oracle onset</text>',
+        '<g font-size="14" fill="#415873">',
+        '<text x="26" y="97">Schedule</text>',
+        '<text x="669" y="97">Difference [95% interval]</text>',
+    ]
+    for tick in (-bound, 0, bound):
+        x = 415 + tick * scale
+        color = "#64748b" if tick == 0 else "#d2dce6"
+        svg.extend(
+            [
+                f'<text x="{x}" y="97" text-anchor="middle">{tick} pp</text>',
+                f'<path d="M{x} 107V{bottom - 6}" stroke="{color}" stroke-dasharray="4 3"/>',
+            ]
+        )
+    svg.append('</g><g font-size="15">')
+    for i, row in enumerate(rows):
+        y = 135 + 51 * i
+        low, high, value = (100 * row[key] for key in ("low", "high", "mad_minus_baro_top1"))
+        left, right, center = (415 + x * scale for x in (low, high, value))
+        label = escape(f"{row['budget']} credits · {row['policy']}")
+        svg.extend(
+            [
+                f'<text x="26" y="{y + 5}">{label}</text>',
+                f'<path d="M{left:.2f} {y}H{right:.2f} M{left:.2f} {y - 6}v12 M{right:.2f} {y - 6}v12" stroke="#08796a" stroke-width="2.5"/>',
+                f'<circle cx="{center:.2f}" cy="{y}" r="6" fill="#08796a"/>',
+                f'<text x="669" y="{y + 5}">{value:+.1f} [{low:+.1f}, {high:+.1f}] pp</text>',
+            ]
+        )
+    svg.append(
+        f'<text x="26" y="{bottom + 24}" fill="#415873" font-size="14">Negative values favor BARO. Intervals resample entire configuration groups.</text>'
+    )
+    return "\n".join([*svg, "</g></g></svg>"])

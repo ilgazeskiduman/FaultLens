@@ -3,7 +3,7 @@
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import datetime
-from statistics import median
+from statistics import median, quantiles
 from threading import Lock
 from time import monotonic
 from typing import Literal, Protocol
@@ -18,11 +18,13 @@ from .contracts import (
     Cost,
     DependencyEdge,
     Digest,
+    DistributionSummary,
     EvidenceAction,
     EvidenceRecord,
     Feature,
     IncidentSpec,
     Sample,
+    Source,
     Summary,
     Time,
     digest,
@@ -31,6 +33,11 @@ from .contracts import (
 )
 
 TARIFF: dict[Feature, int] = {"latency": 1, "cpu": 2}
+
+
+LEGACY: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "re1_latency", "load", "latency-50")
+PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workload", "latency-50")
+RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
 
 
 class ReplayClock:
@@ -53,16 +60,31 @@ class TelemetryProvider(Protocol):
     def available_actions(self, cursor: datetime) -> tuple[EvidenceAction, ...]: ...
     def estimate_cost(self, action: EvidenceAction) -> int: ...
     def query(self, action: EvidenceAction, cursor: datetime) -> tuple[Sample, ...]: ...
-    def snapshot_version(self) -> Literal["synthetic-v1"]: ...
+    def snapshot_version(self) -> Source: ...
 
 
 class ReplayProvider:
-    def __init__(self, spec: IncidentSpec, samples: tuple[Sample, ...]):
+    def __init__(
+        self,
+        spec: IncidentSpec,
+        samples: tuple[Sample, ...],
+        *,
+        catalogue: tuple[Feature, ...] | None = None,
+    ):
         self._spec = spec
+        self._version: Source = "synthetic-v1" if catalogue is None else "re1-ob-v1"
+        if catalogue is not None and (
+            catalogue not in (LEGACY, PERCENTILES)
+            or spec.split_id != "train"
+            or spec.system_id != "RE1-OB"
+        ):
+            raise ValueError("unsupported replay scope")
+        self._prices = TARIFF if catalogue is None else {f: RE1_TARIFF[f] for f in catalogue}
         index: dict[tuple[UUID, Feature], list[Sample]] = defaultdict(list)
         for row in samples:
             if (
-                row.incident_id != spec.incident_id
+                row.feature not in self._prices
+                or row.incident_id != spec.incident_id
                 or row.service_id not in spec.allowed_service_ids
             ):
                 raise ValueError("foreign sample")
@@ -76,11 +98,11 @@ class ReplayProvider:
     def inventory(self, incident: UUID) -> tuple[UUID, ...]:
         return self._spec.allowed_service_ids if incident == self._spec.incident_id else ()
 
-    def snapshot_version(self) -> Literal["synthetic-v1"]:
-        return "synthetic-v1"
+    def snapshot_version(self) -> Source:
+        return self._version
 
     def estimate_cost(self, action: EvidenceAction) -> int:
-        return TARIFF[action.feature]
+        return self._prices.get(action.feature, 0)
 
     def available_actions(self, cursor: datetime) -> tuple[EvidenceAction, ...]:
         s = self._spec
@@ -98,7 +120,7 @@ class ReplayProvider:
                 end=cursor,
                 estimated_credits=price,
             )
-            for f, price in TARIFF.items()
+            for f, price in self._prices.items()
             for service in s.allowed_service_ids
         )
 
@@ -128,11 +150,13 @@ class Entry(Contract):
     queries_left: int
 
 
-def summarize(rows: tuple[Sample, ...], boundary: datetime) -> Summary:
+def summarize(
+    rows: tuple[Sample, ...], boundary: datetime, source: Source = "synthetic-v1"
+) -> Summary:
     pre = [r.value for r in rows if r.event_time < boundary]
     post = [r.value for r in rows if r.event_time >= boundary]
     center = median(pre) if pre else None
-    return Summary(
+    basic = Summary(
         before_count=len(pre),
         after_count=len(post),
         before=center,
@@ -140,6 +164,20 @@ def summarize(rows: tuple[Sample, ...], boundary: datetime) -> Summary:
         after=median(post) if post else None,
         last_event=max((r.event_time for r in rows), default=None),
         last_arrival=max((r.available_at for r in rows), default=None),
+    )
+
+    if source == "synthetic-v1":
+        return basic
+    iqr = None
+    if pre:
+        quartiles = quantiles(pre, n=4, method="inclusive") if len(pre) > 1 else [pre[0]] * 3
+        iqr = quartiles[2] - quartiles[0]
+    return DistributionSummary(
+        **basic.model_dump(),
+        iqr=iqr,
+        peak=max(post, default=None),
+        before_varies=len(set(pre)) > 1,
+        after_varies=len(set(post)) > 1,
     )
 
 
@@ -165,7 +203,7 @@ def make_record(
         or any(a.event_time >= b.event_time for a, b in zip(rows, rows[1:], strict=False))
     ):
         raise ValueError("provider violated scope")
-    summary = summarize(rows, boundary)
+    summary = summarize(rows, boundary, provider.snapshot_version())
     availability = "observed" if summary.before_count and summary.after_count else "unavailable"
     payload = {"unit": UNITS[q.feature], "availability": availability, "summary": summary.wire()}
     body = {
@@ -203,6 +241,7 @@ class EvidenceBroker:
         self.graph = graph
         self._clock = ReplayClock(spec)
         self._provider = provider
+        self._tariff = TARIFF if provider.snapshot_version() == "synthetic-v1" else RE1_TARIFF
         self._lock = Lock()
         self._cache: dict[str, EvidenceRecord] = {}
         self._keys: dict[str, str] = {}
@@ -258,9 +297,10 @@ class EvidenceBroker:
         if q.start != s.history_start or not s.alert_time_utc < q.end <= self.cursor:
             return "window"
         if (
-            q.limit != 64
-            or q.estimated_credits != TARIFF[q.feature]
-            or self._provider.estimate_cost(q) != TARIFF[q.feature]
+            q.feature not in self._tariff
+            or q.limit != 64
+            or q.estimated_credits != self._tariff[q.feature]
+            or self._provider.estimate_cost(q) != self._tariff[q.feature]
         ):
             return "catalogue"
         if self._now() >= self._deadline:
@@ -269,7 +309,7 @@ class EvidenceBroker:
             return None
         if q.action_id in self._failures:
             return "previous_failure"
-        if self.remaining.queries < 1 or self.remaining.credits < TARIFF[q.feature]:
+        if self.remaining.queries < 1 or self.remaining.credits < self._tariff[q.feature]:
             return "budget"
         return None
 
@@ -322,7 +362,7 @@ class EvidenceBroker:
                 return finish("cached", record=self._cache[aid])
 
             # Reserve before dispatch. A failed acquisition also consumes its slot.
-            price = TARIFF[q.feature]
+            price = self._tariff[q.feature]
             self._remaining = self.remaining.model_copy(
                 update={
                     "credits": self.remaining.credits - price,

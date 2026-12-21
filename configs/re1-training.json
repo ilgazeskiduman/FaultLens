@@ -1,0 +1,17 @@
+{
+  "protocol": "re1-ob-train-v1",
+  "split": "train",
+  "cases": 75,
+  "groups": 15,
+  "seconds_per_side": 32,
+  "catalogue_size": 50,
+  "bytes_per_credit": 16384,
+  "credits_per_request": 1,
+  "tariff_audit": {"windows": 3440, "min_bytes": 14402, "median_bytes": 15493, "max_bytes": 15971},
+  "fixed_budgets": [10, 20, 50],
+  "random_budget": 20,
+  "random_seeds": [7, 17, 27],
+  "methods": ["median-mad", "baro-score"],
+  "bootstrap_seed": 104729,
+  "bootstrap_draws": 2000
+}

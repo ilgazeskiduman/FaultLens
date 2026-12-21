@@ -165,18 +165,23 @@ def seal(path: Path, value: object) -> None:
             stream.write(content)
 
 
+def verified_cases(names: list[str], rotations: list[list[str]], out: Path) -> list[Case]:
+    cases = assignments(names, rotations)
+    split = [
+        {"incident_id": str(c.incident), "group": str(c.group), "split": c.split} for c in cases
+    ]
+    if hashlib.sha256(encoded(split) + b"\n").hexdigest() != SPLIT_HASH:
+        raise ValueError("split drift")
+    seal(out / "splits.json", split)
+    return cases
+
+
 def pilot(fetch: bool = False) -> dict[str, object]:
     raw, rotations = pinned_archive(fetch)
     out = Path("artifacts/re1")
     protected = Path("data/evaluator/re1")
     with ZipFile(io.BytesIO(raw)) as z:
-        cases = assignments(z.namelist(), rotations)
-        split = [
-            {"incident_id": str(c.incident), "group": str(c.group), "split": c.split} for c in cases
-        ]
-        if hashlib.sha256(encoded(split) + b"\n").hexdigest() != SPLIT_HASH:
-            raise ValueError("split drift")
-        seal(out / "splits.json", split)
+        cases = verified_cases(z.namelist(), rotations, out)
         stats = []
         truth = []
         mapping = {}

@@ -21,9 +21,30 @@ Count = Annotated[int, Field(ge=0)]
 Ratio = Annotated[float, Field(ge=0, le=1)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Mode = Literal["metrics", "logs", "traces"]
-Feature = Literal["latency", "cpu"]
-Unit = Literal["ms", "ratio"]
-UNITS: dict[Feature, Unit] = {"latency": "ms", "cpu": "ratio"}
+Feature = Literal[
+    "latency",
+    "cpu",
+    "re1_cpu",
+    "re1_mem",
+    "latency-90",
+    "latency-50",
+    "re1_latency",
+    "load",
+    "workload",
+]
+Unit = Literal["ms", "ratio", "MB", "source"]
+Source = Literal["synthetic-v1", "re1-ob-v1"]
+UNITS: dict[Feature, Unit] = {
+    "latency": "ms",
+    "cpu": "ratio",
+    "re1_mem": "MB",
+    "re1_cpu": "source",
+    "latency-90": "source",
+    "latency-50": "source",
+    "re1_latency": "source",
+    "load": "source",
+    "workload": "source",
+}
 
 
 def encoded(data: object) -> bytes:
@@ -177,6 +198,29 @@ class Summary(Contract):
         return self
 
 
+class DistributionSummary(Summary):
+    """Additional statistics for the paired RE1 comparison."""
+
+    iqr: float | None = Field(ge=0)
+    peak: float | None = Field(ge=0)
+    before_varies: bool
+    after_varies: bool
+
+    @model_validator(mode="after")
+    def distribution(self) -> Self:
+        if (self.before is None) != (self.iqr is None) or (self.after is None) != (
+            self.peak is None
+        ):
+            raise ValueError("distribution mask")
+        if self.peak is not None and self.after is not None and self.peak < self.after:
+            raise ValueError("peak below median")
+        if (self.before_varies and self.before_count < 2) or (
+            self.after_varies and self.after_count < 2
+        ):
+            raise ValueError("invalid variation flag")
+        return self
+
+
 class Cost(Contract):
     credits: Count = 0
     queries: Count = 0
@@ -190,13 +234,13 @@ class Cost(Contract):
 class EvidenceRecord(Contract):
     evidence_id: Digest
     provenance_hash: Digest
-    source: Literal["synthetic-v1"]
+    source: Source
     action_id: Digest
     query: EvidenceAction
     eligible_horizon: Time
     availability: Literal["observed", "unavailable"]
     unit: Unit
-    summary: Summary
+    summary: DistributionSummary | Summary
     cost: Cost
 
     @model_validator(mode="after")
@@ -208,6 +252,11 @@ class EvidenceRecord(Contract):
             or q.end > self.eligible_horizon
         ):
             raise ValueError("scope or unit mismatch")
+        real = self.source == "re1-ob-v1"
+        if real != isinstance(s, DistributionSummary) or real != (
+            q.feature not in ("latency", "cpu")
+        ):
+            raise ValueError("source and summary disagree")
         if (self.availability == "observed") != bool(s.before_count and s.after_count):
             raise ValueError("availability mismatch")
         if s.before_count + s.after_count > q.limit:
