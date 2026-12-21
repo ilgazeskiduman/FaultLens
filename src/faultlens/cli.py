@@ -32,8 +32,14 @@ def main() -> None:
         "tabular", help="Grouped out-of-fold comparison on RE1-OB train only"
     )
     tabular.add_argument("--out", type=Path, default=Path("artifacts/tabular"))
+    temporal = commands.add_parser("temporal", help="Masked temporal ablation on RE1-OB train only")
+    temporal.add_argument("--out", type=Path, default=Path("artifacts/temporal"))
     args = parser.parse_args()
-    if args.command == "tabular":
+    if args.command == "temporal":
+        from .temporal_eval import run_temporal
+
+        result = run_temporal(args.out)
+    elif args.command == "tabular":
         from .crossfit import run_tabular
 
         result = run_tabular(args.out)

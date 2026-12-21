@@ -34,14 +34,18 @@ from .training import INVENTORY
 ALL_METHODS = ("xgboost", "logistic", *METHODS)
 
 
-def predictions(e: Episode, margins: dict[str, Matrix]) -> list[Diagnosis]:
+def predictions(
+    e: Episode, margins: dict[str, Matrix], *, methods: tuple[str, ...] = ALL_METHODS
+) -> list[Diagnosis]:
     readings = project(e.evidence)
-    rankings: dict[str, tuple[Score, ...]] = {m: () for m in ALL_METHODS}
+    rankings: dict[str, tuple[Score, ...]] = {m: () for m in methods}
     if readings and not e.failed:
-        for m in METHODS:
-            rankings[m] = service_scores(INVENTORY, readings, m)
-        for method in LEARNERS:
-            rankings[method] = rank_margins(INVENTORY, margins[method])
+        for reference in METHODS:
+            if reference in rankings:
+                rankings[reference] = service_scores(INVENTORY, readings, reference)
+        for method in methods:
+            if method not in METHODS:
+                rankings[method] = rank_margins(INVENTORY, margins[method])
     observations = tuple(
         Observation(
             service_id=r.query.service_id,
@@ -93,6 +97,18 @@ def summarize_oof(rows: list[Row], replay: Row) -> tuple[list[Row], list[Row]]:
                 "high": reference["high"],
             }
     return metrics, contrasts
+
+
+def write_tables(out: Path, metrics: list[Row], rows: list[Row]) -> list[str]:
+    files = []
+    with duckdb.connect(":memory:") as db:
+        for name, table in (("metrics", metrics), ("per_case", rows)):
+            write_json(out / f"{name}.json", table)
+            db.read_json(str(out / f"{name}.json"), format="array").to_parquet(
+                str(out / f"{name}.parquet")
+            )
+            files.extend([f"{name}.json", f"{name}.parquet"])
+    return files
 
 
 def run_tabular(out: Path) -> dict[str, object]:
@@ -194,13 +210,7 @@ def run_tabular(out: Path) -> dict[str, object]:
     write_json(out / "fits.json", fits)
     write_json(out / "timing.json", times)
     files.extend(["eval.json", "predictions.jsonl", "fits.json", "paired.svg"])
-    with duckdb.connect(":memory:") as db:
-        for name, table in (("metrics", metrics), ("per_case", rows)):
-            write_json(out / f"{name}.json", table)
-            db.read_json(str(out / f"{name}.json"), format="array").to_parquet(
-                str(out / f"{name}.parquet")
-            )
-            files.extend([f"{name}.json", f"{name}.parquet"])
+    files.extend(write_tables(out, metrics, rows))
     write_json(
         out / "manifest.json",
         {

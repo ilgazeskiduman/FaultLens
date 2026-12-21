@@ -4,7 +4,22 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Grouped comparison](docs/examples/tabular.json) · [Synthetic trace](docs/examples/trace.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Temporal results](docs/examples/temporal.json) · [Tabular comparison](docs/examples/tabular.json) · [Synthetic trace](docs/examples/trace.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Do individual readings help beyond window summaries?
+
+At ten CPU queries, the masked temporal model ranked the injected service first in **58 of 75 incidents**. Its summary-only control got 54 right. With ten more queries for memory, the two models succeeded on exactly the same 60 incidents.
+
+| Fixed schedule | Temporal Conv1D | Summary control | Logistic regression | XGBoost |
+| --- | ---: | ---: | ---: | ---: |
+| CPU · 10 credits | 77.3% | 72.0% | 74.7% | 72.0% |
+| CPU and memory · 20 credits | 80.0% | 80.0% | 78.7% | 72.0% |
+
+The primary top-1 difference versus the control was **+5.3 percentage points** with a paired 95% group bootstrap interval of **+1.3 to +10.7**. The exploratory difference versus logistic regression was +2.7 points (−2.7 to +9.3). These are grouped predictions within one system's training split, using known injection times. The models remain uncalibrated.
+
+The temporal branch learns short patterns from 64 seconds of readings and masks. The control uses the same incident-level loss and summary features. The branch also adds model capacity. All four methods share the same acquisition in this experiment. At ten credits, returning points raised the average response from 3,369 to 18,452 bytes per incident. RE1-OB has no verified call graph, so each service uses the same encoder without edges.
+
+[Sprint 04](SPRINT_04.md) · [Method and limitations](docs/adr/0005-temporal.md) · [Frozen settings](configs/temporal.json)
 
 ## Can learned models find the root service on the same budget?
 
@@ -93,12 +108,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
+faultlens temporal
 python -m pytest -q tests checks
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The tabular command verifies the ordered evidence digest and runs 40 fits. If the Sprint 02 traces are missing, it generates them from the verified archive. Open `artifacts/tabular/eval.json` and `artifacts/tabular/paired.svg` first. The same directory contains fold models in JSON, out-of-fold predictions, cost tables in Parquet, timings and a checksum manifest. The [data card](docs/DATA_CARD.md) explains the schema and limits. Only aggregate results and synthetic examples are included in Git.
+
+The temporal command runs directly from the verified archive. It writes aggregate metrics to `artifacts/temporal/eval.json`, the inner and outer groups to `fits.json`, and per-seed weights to `models/`. The traces and per-incident predictions stay local. Use separate output directories for each experiment.
 
 ## Development and CI
 
@@ -109,7 +127,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes 98 offline tests and compares the demo with the committed example. The manual workflow's `public_data` option adds the three archive-backed checks. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The manual workflow's `public_data` option adds four archive-backed checks, including a replay of the saved temporal ensemble. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

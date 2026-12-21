@@ -1,3 +1,60 @@
+# FaultLens · Sprint 04 reproducibility report
+
+**Version 0.4.0** · Windows x64, CPython 3.13.1, single-threaded CPU fitting with the existing locked dependencies. [Sprint scope](../SPRINT_04.md) · [Protocol](adr/0005-temporal.md) · [Settings](../configs/temporal.json) · [Measured aggregate](examples/temporal.json)
+
+## Does the temporal branch help?
+
+On the primary ten-credit schedule, four additional incidents ranked first correctly and none switched from correct to incorrect. Against the summary control the paired difference was +5.3 percentage points, with a 95% group bootstrap interval of [+1.3, +10.7]. Against logistic regression it was +2.7 points [−2.7, +9.3]. At twenty credits the temporal and summary models got exactly the same cases right. Their observed paired difference and both interval endpoints were zero. That result does not establish equivalence outside this sample.
+
+| Credits | Method | Correct first | Top-1 | Top-3 | MRR |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 10 | Temporal Conv1D | 58/75 | 77.3% | 85.3% | .835 |
+| 10 | Summary control | 54/75 | 72.0% | 84.0% | .805 |
+| 10 | Logistic regression | 56/75 | 74.7% | 82.7% | .808 |
+| 10 | XGBoost | 54/75 | 72.0% | 82.7% | .801 |
+| 20 | Temporal Conv1D | 60/75 | 80.0% | 84.0% | .843 |
+| 20 | Summary control | 60/75 | 80.0% | 84.0% | .844 |
+| 20 | Logistic regression | 59/75 | 78.7% | 84.0% | .832 |
+| 20 | XGBoost | 54/75 | 72.0% | 84.0% | .797 |
+
+The [broker](../src/faultlens/replay.py) returned 64 points per charged slot. Mean scanned / returned bytes were 155,233 / 18,452 at ten credits and 302,163 / 30,720 at twenty. All four rankers shared the responses. The summary control and both tabular models ignored the points. The two tabular references matched their Sprint 03 ranking metrics exactly. Across 150 trajectories and 600 predictions there were no failed acquisitions, unavailable slots or abstentions.
+
+The [ranker](../src/faultlens/temporal.py) learns shared filters, with no graph or service identifiers. [Nested evaluation](../src/faultlens/temporal_eval.py) used 45 incidents for optimization, 15 for early stopping and a fresh refit on all 60 before scoring 15 outer cases. The three model seeds yield one ensemble prediction per incident and schedule. The JSON field `seeds` counts acquisition repeats. The field `model_seeds` lists the three initializations. Of 60 selected training durations, 28 reached the fixed 40-epoch limit. No extension or post-hoc tuning was applied.
+
+The paired intervals use 2,000 resamples of 15 groups with predictions fixed. The primary ablation changes capacity as well as observations. Known onset, one system, few groups, fully observed CPU and memory and repeated use of training data limit interpretation. Validation, calibration and test payloads remain sealed. No champion selection, calibrated probabilities or claims of graph benefit. Next, audit configuration support and observed calls across systems before a matched graph experiment.
+
+## Reproduction and verification
+
+From the repository root with the [locked setup](../README.md) and verified public archive already present, the first temporal run took 27.35 s including 8.40 s of replay on this machine. Timing excludes package startup and final manifest writing. Aggregate SHA-256 `23de617bbd46ea94d2c7ba74bfd9a61af729d76542fc9a86e2deab258a58339c`. Local outputs in `artifacts/temporal/` include charged traces, fold assignments, ten model bundles, predictions, JSON and Parquet metrics and case rows, timing and a checksum manifest.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli temporal
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (30 files) and pip check passed. **113 offline tests passed in 5.23 s**. [New tests](../tests/test_temporal.py) check late arrivals, cost, masking, service permutation, causal convolution windows, finite-difference gradients, determinism and stopping.
+
+The independent environment had the same locked dependencies. **117 passed, 0 failed, 0 skipped in 63.86 s** including four archive checks. The [temporal integration test](../checks/test_temporal_public.py) checked the 150 allowed archive reads, disjoint folds, all saved temporal scores, reference parity, manifest and aggregate. The synthetic demo matched byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint04-tests.xml
+faultlens demo
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+```
+
 # FaultLens · Sprint 03 reproducibility report
 
 **Version 0.3.0** · CPython 3.13.1 on Windows 11 x64. The CPU-only [tabular comparison](../SPRINT_03.md) uses the existing training split. No validation, calibration or test payloads were opened. The [protocol](adr/0004-tabular.md) and [fold assignments](../configs/tabular.json) were fixed before fitting.
