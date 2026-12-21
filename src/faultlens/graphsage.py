@@ -11,13 +11,21 @@ from .tabular import Matrix
 from .temporal import Batch, Weights, adam, cross_entropy, encode, initialize
 
 
-def adjacency(nodes: tuple[UUID, ...], edges: tuple[DependencyEdge, ...]) -> Matrix:
+def call_counts(nodes: tuple[UUID, ...], edges: tuple[DependencyEdge, ...]) -> Matrix:
     counts = np.zeros((len(nodes), len(nodes)))
     for e in edges:
         i, j = nodes.index(e.caller), nodes.index(e.callee)
         if i == j or counts[i, j] or not e.observed or not e.count:
             raise ValueError("invalid directed edge")
         counts[i, j] = e.count
+    return counts
+
+
+def adjacency(nodes: tuple[UUID, ...], edges: tuple[DependencyEdge, ...]) -> Matrix:
+    return normalize(call_counts(nodes, edges))
+
+
+def normalize(counts: Matrix) -> Matrix:
     # Rows are receiving nodes. Channel 0 pools callers, channel 1 pools callees.
     pair = np.stack([counts.T, counts])
     pair /= np.maximum(pair.sum(axis=-1, keepdims=True), 1)
