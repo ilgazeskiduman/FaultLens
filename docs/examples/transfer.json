@@ -1,0 +1,144 @@
+{
+  "candidates": 41,
+  "cases": 45,
+  "config_sha256": "58253881cc0b01501633e9b9e2c6d532ed44e7f6ae00fbbc234846348ff0cfe8",
+  "cpu_samples": 118066,
+  "diagnostic_top1": [
+    {
+      "budget": 41,
+      "cases": 45,
+      "graphsage_minus_rewired": -0.02222222222222222,
+      "high": 0.04444444444444444,
+      "low": -0.08888888888888888,
+      "policy": "fixed",
+      "seeds": 1
+    }
+  ],
+  "groups": 15,
+  "metrics": [
+    {
+      "abstained": 0.0,
+      "budget": 41,
+      "cases": 45,
+      "credits": 41.0,
+      "failed": 0.0,
+      "method": "graphsage",
+      "policy": "fixed",
+      "queries": 41.0,
+      "raw_bytes": 638418.4888888889,
+      "reciprocal_rank": 0.35600015587820466,
+      "returned_bytes": 77805.44444444444,
+      "seeds": 1,
+      "top1": 0.17777777777777778,
+      "top_k": 0.4444444444444444,
+      "unavailable": 0.0
+    },
+    {
+      "abstained": 0.0,
+      "budget": 41,
+      "cases": 45,
+      "credits": 41.0,
+      "failed": 0.0,
+      "method": "no-edge",
+      "policy": "fixed",
+      "queries": 41.0,
+      "raw_bytes": 638418.4888888889,
+      "reciprocal_rank": 0.4415250412872581,
+      "returned_bytes": 77805.44444444444,
+      "seeds": 1,
+      "top1": 0.28888888888888886,
+      "top_k": 0.5111111111111111,
+      "unavailable": 0.0
+    },
+    {
+      "abstained": 0.0,
+      "budget": 41,
+      "cases": 45,
+      "credits": 41.0,
+      "failed": 0.0,
+      "method": "rewired",
+      "policy": "fixed",
+      "queries": 41.0,
+      "raw_bytes": 638418.4888888889,
+      "reciprocal_rank": 0.3915005787397386,
+      "returned_bytes": 77805.44444444444,
+      "seeds": 1,
+      "top1": 0.2,
+      "top_k": 0.5111111111111111,
+      "unavailable": 0.0
+    }
+  ],
+  "paired_top1": [
+    {
+      "budget": 41,
+      "cases": 45,
+      "graphsage_minus_no_edge": -0.1111111111111111,
+      "high": -0.04444444444444444,
+      "low": -0.2,
+      "policy": "fixed",
+      "seeds": 1
+    }
+  ],
+  "predictions": 135,
+  "protocol": "re2-ob-to-tt-v1",
+  "source": "RE2-OB",
+  "source_models_per_arm": 15,
+  "split": "train",
+  "target": "RE2-TT",
+  "target_fits": 0,
+  "topology": {
+    "calls": 108728,
+    "cases_with_edges": 43,
+    "edges_max": 54,
+    "edges_min": 0,
+    "fraction_rewired": 0.6649784280622772,
+    "nodes_max": 26,
+    "nodes_min": 0,
+    "snapshot_bytes": 426754
+  },
+  "topology_strata": [
+    {
+      "cases": 43,
+      "correct_first": 7,
+      "method": "graphsage",
+      "observed": true
+    },
+    {
+      "cases": 43,
+      "correct_first": 12,
+      "method": "no-edge",
+      "observed": true
+    },
+    {
+      "cases": 43,
+      "correct_first": 8,
+      "method": "rewired",
+      "observed": true
+    },
+    {
+      "cases": 2,
+      "correct_first": 1,
+      "method": "graphsage",
+      "observed": false
+    },
+    {
+      "cases": 2,
+      "correct_first": 1,
+      "method": "no-edge",
+      "observed": false
+    },
+    {
+      "cases": 2,
+      "correct_first": 1,
+      "method": "rewired",
+      "observed": false
+    }
+  ],
+  "trace_audit": {
+    "clock_mismatches": 0,
+    "invalid_durations": 0,
+    "spans": 31747347,
+    "traced_candidates": 27,
+    "unmapped_trace_names": 0
+  }
+}

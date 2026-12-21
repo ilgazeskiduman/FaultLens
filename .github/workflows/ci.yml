@@ -15,6 +15,10 @@ on:
         description: Verify RE2-OB GraphSAGE with the pinned training subset (436 MB)
         type: boolean
         default: false
+      transfer_data:
+        description: Reproduce Online Boutique to Train Ticket transfer (1.25 GB)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,9 +66,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.public_data
         run: |
           faultlens audit --fetch
-          python -m pytest -q checks --ignore=checks/test_graph_public.py
+          python -m pytest -q checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py
       - name: Reproduce the directed GraphSAGE comparison
         if: github.event_name == 'workflow_dispatch' && inputs.graph_data
         run: |
           faultlens graph --fetch
           python -m pytest -q checks/test_graph_public.py
+      - name: Verify frozen cross-system transfer
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: |
+          faultlens transfer --fetch
+          python -m pytest -q checks/test_transfer_public.py

@@ -1,5 +1,15 @@
 # RCAEval · data card
 
+## Sprint 06 · Train Ticket transfer
+
+The target uses the same [MIT-labeled RCAEval Parquet revision](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md) as the source below. The [target pins](../configs/transfer.json) cover the common index and 90 new files. Together, the manifests contain 181 unique files totaling 1,248,919,148 bytes. The two training partitions have 45 cases each with disjoint, system-scoped groups. Only the index is shared. No log files or validation, calibration or test telemetry were fetched.
+
+The Train Ticket schema audit found 41 distinct application prefixes matching `ts-*-service_cpu`, present in all 45 training files. The fixed candidate universe includes those 41 services. It excludes 26 database prefixes and `ts-ui-dashboard`. Service strings serve as join keys outside the neural network. Only five services receive fault injections, so overall accuracy cannot establish per-service generalization. CPU values retain their source scale. Missing samples stay masked.
+
+The [post-scoring audit](../src/faultlens/transfer.py) counted 31,747,347 training spans with 27 distinct service names, all exact matches. All start times agreed with the millisecond field when truncated from microseconds and all durations were positive. These checks do not measure clock synchronization across hosts. The full-span counts have no role in predictions. The model receives only aggregations of eligible calls in each pre-onset window. Across 43 incidents with qualifying calls the maximum graph coverage was 26 of 41 services. Two incidents had no supported links, so they used zero message matrices with unknown topology.
+
+See the [transfer protocol](adr/0007-transfer.md) for the split, ensemble and randomized-neighbor control. The assumed instant availability, known onset, different candidate counts and per-service query tariff constrain comparisons across systems.
+
 ## Sprint 05 · trace availability and RE2 Online Boutique
 
 Pham et al., [RCAEval Parquet dataset](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md), revision `8b6c06a7a15bcecdbf70b611a13b789c5925dc17`. The dataset card declares MIT for this distribution. The earlier Zenodo distribution has a separate license below. The project publishes aggregate measurements and [checksums](../configs/graph.json). No Parquet payloads are redistributed.
