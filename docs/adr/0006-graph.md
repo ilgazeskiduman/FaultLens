@@ -1,0 +1,15 @@
+# ADR 0006 · Observed pre-alert topology and a paired graph ablation
+
+## Decision
+
+Use the RCAEval Parquet mirror at the revision in [graph.json](../../configs/graph.json). Audit all suites by index. RE2-OB matches the existing Online Boutique inventory and has resource and network faults with traces. Train Ticket requires its own service mapping. RE3 contains a different fault domain. Preserve the RE1 split and results.
+
+For RE2-OB sort service and fault names separately. With zero-based indices i and j, column c = (j − i) modulo 6 determines the partition. Columns 0 through 2 enter training, 3 validation, 4 calibration and 5 test. Each service and fault combination keeps all three repeats together. Outer fold (i + 2c) modulo 5 leaves out three combinations. The next fold modulo 5 supplies the stopping groups. Only metadata is needed for assignment. The pinned file allowlist contains exactly the training telemetry and index.
+
+At alert time supply a fixed operational graph to both models from the preceding 32 seconds. Use completed, uniquely identified spans linked by trace ID and parent span ID, with a child nested inside the parent. Exclude same-service pairs and unknown endpoints. Align frontendservice with frontend. Assume microsecond start and duration, check start against the millisecond field, and assume availability at completion. Counts weight messages. Child duration p95 is recorded for inspection. Missing status does not imply success. These associations describe observed calls and cannot establish fault propagation. This optimistic initial snapshot has a separate byte count and consumes no adaptive CPU credits. The acquisition comparison excludes collection costs for that snapshot.
+
+Use the ten application services and ten charged CPU series with the Sprint 04 masks and robust summaries. Preserve the existing CPU feature key and distinguish the source as re2-ob-v1. The fixed oracle onset divides 64 seconds into equal halves. Do not use names, timestamps, fold indices or injection annotations as predictors.
+
+Train a shared masked temporal Conv1D and two 64-dimensional tanh message layers end to end. Each layer combines self, count-weighted mean caller and mean callee inputs with separate weights. The second layer has a residual connection. A linear summary skip enters the final service logits. In the control, zero both adjacency matrices at training and scoring. Keep initialization, parameter shapes, stopping rule and candidate set matched. Unknown graphs and isolated nodes have zero incoming messages. No dropout tuning on this small training-only experiment.
+
+Minimize incident softmax cross-entropy with Adam and L2. Select the first minimum inner loss with six-epoch patience up to 40 epochs. Refit from scratch on all four outer training folds. Average logits over seeds 7, 17 and 27. The primary estimate is GraphSAGE minus no-edge top-1 over 45 incidents, with 2,000 paired configuration bootstrap draws on fixed predictions. Report top-3 and reciprocal rank. No calibration, holdout evaluation, cross-system claim or selection of a winner.

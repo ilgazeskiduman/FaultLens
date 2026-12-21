@@ -39,6 +39,8 @@ TARIFF: dict[Feature, int] = {"latency": 1, "cpu": 2}
 LEGACY: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "re1_latency", "load", "latency-50")
 PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workload", "latency-50")
 RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
+RE2_CPU: tuple[Feature, ...] = ("re1_cpu",)
+SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1"}
 
 
 class ReplayClock:
@@ -73,13 +75,12 @@ class ReplayProvider:
         catalogue: tuple[Feature, ...] | None = None,
     ):
         self._spec = spec
-        self._version: Source = "synthetic-v1" if catalogue is None else "re1-ob-v1"
-        if catalogue is not None and (
-            catalogue not in (LEGACY, PERCENTILES)
-            or spec.split_id != "train"
-            or spec.system_id != "RE1-OB"
-        ):
-            raise ValueError("unsupported replay scope")
+        self._version: Source = "synthetic-v1"
+        if catalogue is not None:
+            allowed = {"RE1-OB": (LEGACY, PERCENTILES), "RE2-OB": (RE2_CPU,)}
+            if spec.split_id != "train" or catalogue not in allowed.get(spec.system_id, ()):
+                raise ValueError("unsupported replay scope")
+            self._version = SOURCES[spec.system_id]
         self._prices = TARIFF if catalogue is None else {f: RE1_TARIFF[f] for f in catalogue}
         index: dict[tuple[UUID, Feature], list[Sample]] = defaultdict(list)
         for row in samples:
@@ -245,9 +246,7 @@ class EvidenceBroker:
         series: bool = False,
     ):
         if series and (
-            spec.split_id != "train"
-            or spec.system_id != "RE1-OB"
-            or provider.snapshot_version() != "re1-ob-v1"
+            spec.split_id != "train" or provider.snapshot_version() != SOURCES.get(spec.system_id)
         ):
             raise ValueError("unsupported series scope")
         self._series = series

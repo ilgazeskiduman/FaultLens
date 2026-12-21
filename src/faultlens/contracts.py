@@ -33,7 +33,7 @@ Feature = Literal[
     "workload",
 ]
 Unit = Literal["ms", "ratio", "MB", "source"]
-Source = Literal["synthetic-v1", "re1-ob-v1"]
+Source = Literal["synthetic-v1", "re1-ob-v1", "re2-ob-v1"]
 UNITS: dict[Feature, Unit] = {
     "latency": "ms",
     "cpu": "ratio",
@@ -252,7 +252,9 @@ class EvidenceRecord(Contract):
             or q.end > self.eligible_horizon
         ):
             raise ValueError("scope or unit mismatch")
-        real = self.source == "re1-ob-v1"
+        real = self.source in ("re1-ob-v1", "re2-ob-v1")
+        if self.source == "re2-ob-v1" and q.feature != "re1_cpu":
+            raise ValueError("unsupported RE2 channel")
         if real != isinstance(s, DistributionSummary) or real != (
             q.feature not in ("latency", "cpu")
         ):
@@ -286,7 +288,7 @@ class SeriesRecord(EvidenceRecord):
         span = (self.query.end - self.query.start).total_seconds()
         expected = self.summary.before_count + self.summary.after_count
         if (
-            self.source != "re1-ob-v1"
+            self.source not in ("re1-ob-v1", "re2-ob-v1")
             or self.query.feature not in ("re1_cpu", "re1_mem")
             or len(offsets) != (expected if self.availability == "observed" else 0)
             or offsets != sorted(set(offsets))
