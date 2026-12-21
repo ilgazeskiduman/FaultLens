@@ -41,14 +41,22 @@ def protocol() -> Row:
     return cfg
 
 
-def paired_interval(groups: list[float], draws: int, seed: int) -> dict[str, float]:
+def paired_interval(
+    groups: list[float], draws: int, seed: int, label: str = "mad_minus_baro_top1"
+) -> dict[str, float]:
     rng = Random(seed)
     means = [fmean(rng.choices(groups, k=len(groups))) for _ in range(draws)]
     cuts = quantiles(means, n=40, method="inclusive")
-    return {"mad_minus_baro_top1": fmean(groups), "low": cuts[0], "high": cuts[-1]}
+    return {label: fmean(groups), "low": cuts[0], "high": cuts[-1]}
 
 
-def aggregate(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
+def aggregate(
+    rows: list[Row],
+    cfg: Row,
+    *,
+    methods: tuple[str, ...] = METHODS,
+    contrast: str = "mad_minus_baro_top1",
+) -> tuple[list[Row], list[Row]]:
     """First average repeats of one incident across seeds, then resample whole groups."""
     metrics = []
     contrasts = []
@@ -61,7 +69,7 @@ def aggregate(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
     population: dict[str, str] | None = None
     for (budget, policy), cases in sorted(by_case.items()):
         seeds = cfg["random_seeds"] if policy == "random" else [None]
-        pairs = {(seed, m) for seed in seeds for m in METHODS}
+        pairs = {(seed, m) for seed in seeds for m in methods}
         identities = {key: repeats[0]["group"] for key, repeats in cases.items()}
         if len(cases) != cfg["cases"] or (population is not None and population != identities):
             raise ValueError("case population changed")
@@ -76,7 +84,7 @@ def aggregate(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
             for seed in seeds:
                 if len({r["audit_hash"] for r in repeats if r["seed"] == seed}) != 1:
                     raise ValueError("evidence mismatch")
-            for method in METHODS:
+            for method in methods:
                 subset = [r for r in repeats if r["method"] == method]
                 summaries[method].append(
                     {
@@ -96,7 +104,7 @@ def aggregate(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
                     }
                 )
             differences[repeats[0]["group"]].append(
-                summaries[METHODS[0]][-1]["top1"] - summaries[METHODS[1]][-1]["top1"]
+                summaries[methods[0]][-1]["top1"] - summaries[methods[1]][-1]["top1"]
             )
         if len(differences) != cfg["groups"] or any(
             len(v) * cfg["groups"] != len(cases) for v in differences.values()
@@ -118,6 +126,7 @@ def aggregate(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
                     [fmean(v) for v in differences.values()],
                     cfg["bootstrap_draws"],
                     cfg["bootstrap_seed"],
+                    contrast,
                 ),
             }
         )

@@ -4,26 +4,30 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Training results](docs/examples/re1-training.json) · [Synthetic trace](docs/examples/trace.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Grouped comparison](docs/examples/tabular.json) · [Synthetic trace](docs/examples/trace.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
 
-## Does collecting more evidence improve localization?
+## Can learned models find the root service on the same budget?
 
-In **75 RCAEval Online Boutique training incidents**, adding memory measurements to the initial CPU queries reduced top-1 accuracy for both rankers. The BARO score adaptation went from 54 correct first choices to 48. Nine previously correct rankings became wrong and three mistakes were corrected. The full 50-query catalogue produced 57 correct first choices.
+With **10 credits**, logistic regression ranked the injected service first in **56 of 75 incidents**. XGBoost did so in **54**. The difference was two incidents, and the paired 95% interval included zero.
 
-Both rankers used the same acquired evidence for each run. Each query covers 32 seconds before and 32 seconds after the known injection time. This measures retrospective localization with oracle onset. Validation, calibration and test data remain sealed.
+All four rankers used the same acquired evidence. These are **grouped cross-validation results inside the RE1 Online Boutique training split**. Five folds kept every repeat of a service and fault combination together. Each learned model trained on 60 incidents and scored 15 unseen incidents per fold. The replay uses the known injection time. Validation, calibration and test payloads remain sealed.
 
-| Schedule | Credits | Median-MAD top-1 | BARO score top-1 | Mean input per run |
-| --- | ---: | ---: | ---: | ---: |
-| CPU only | 10 | 62.7% | 72.0% | 155 kB |
-| CPU then memory | 20 | 60.0% | 64.0% | 302 kB |
-| CPU then random | 20 | 62.2% | 65.3% | 290 kB |
-| Full catalogue | 50 | 66.7% | 76.0% | 700 kB |
+### Top-1 service accuracy
 
-Random acquisition averages three seeds within each incident. Input measures logical bytes delivered to the broker. Credits include missing queries. Full catalogue refers to five bounded slots across ten services.
+| Evidence schedule | Credits | Logistic regression | XGBoost | BARO score | Median-MAD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CPU only | 10 | 74.7% | 72.0% | 72.0% | 62.7% |
+| CPU then memory | 20 | 78.7% | 72.0% | 64.0% | 60.0% |
+| CPU then random | 20 | 80.9% | 73.8% | 65.3% | 62.2% |
+| Full catalogue | 50 | 89.3% | 84.0% | 76.0% | 66.7% |
 
-![Paired top-1 differences on 15 training configuration groups. The 95% bootstrap interval crosses zero for each of the four schedules.](docs/examples/paired.svg)
+![XGBoost minus logistic regression top-1 accuracy in percentage points. The primary ten-credit estimate is minus 2.7 points, with a grouped interval from minus 9.3 to plus 2.7.](docs/examples/tabular.svg)
 
-Every paired interval includes zero. These training results leave the relative performance of the two rankers uncertain. The [protocol](docs/adr/0003-training-replay.md) documents the adaptation of [RCAEval's BARO score](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/RCAEval/e2e/baro.py), timing assumptions and exclusions.
+The 10-credit comparison was specified before fitting. Other schedules are exploratory. Adding memory to the CPU queries raised logistic regression's correct first choices from 56 to 59, left XGBoost at 54 and reduced the BARO score's count from 54 to 48. These observations are specific to 15 configurations in one system. The intervals resample configurations while keeping the fitted predictions fixed.
+
+Each credit buys one service-channel summary for 32 seconds before and 32 seconds after onset. Full catalogue means 50 slots across ten services. Missing requests still cost a credit. Random acquisition averages three seeds within each incident. The learned models use 42 features derived from acquired shifts, relative ranks and availability masks. Service names, group membership and timestamps are excluded.
+
+[Model protocol](docs/adr/0004-tabular.md) · [Statistical references](docs/adr/0003-training-replay.md) · [Top-3, MRR and costs](docs/examples/tabular.json) · [Frozen folds](configs/tabular.json)
 
 ## Synthetic demo · one incident, eight credits
 
@@ -69,7 +73,7 @@ python -m pytest -q
 faultlens demo
 ```
 
-Installation requires PyPI access or cached wheels. The demo and default tests run offline without API keys. Windows was tested with CPython 3.13.1. The Linux instructions have yet to be verified.
+When upgrading from Sprint 02, install the updated lockfile and reinstall the package in the existing virtual environment. The CPU build of XGBoost is pinned alongside scikit-learn. Installation requires PyPI access or cached wheels. The demo and default tests run offline without API keys. Windows was tested with CPython 3.13.1. The Linux instructions have yet to be verified.
 
 ## Explore the evidence
 
@@ -88,14 +92,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 ```sh
 faultlens audit --fetch
 faultlens benchmark
+faultlens tabular
 python -m pytest -q tests checks
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Open `artifacts/re1-training/eval.json` for the results and `paired.svg` for the intervals. The command also writes per-incident and aggregate Parquet tables, evidence traces, timing and a checksum manifest. Only aggregate results are included in Git. The [data card](docs/DATA_CARD.md) explains service mapping, missing channels and the two time formats.
+The tabular command verifies the ordered evidence digest and runs 40 fits. If the Sprint 02 traces are missing, it generates them from the verified archive. Open `artifacts/tabular/eval.json` and `artifacts/tabular/paired.svg` first. The same directory contains fold models in JSON, out-of-fold predictions, cost tables in Parquet, timings and a checksum manifest. The [data card](docs/DATA_CARD.md) explains the schema and limits. Only aggregate results and synthetic examples are included in Git.
 
-## Development
+## Development and CI
 
 ```sh
 ruff check src tests checks
@@ -104,6 +109,8 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-Sprint 02 includes 86 offline tests and two archive-backed checks. The integration suite checks the CPU-only BARO ranking independently from raw CSV for every training incident. See [the status report](docs/STATUS.md) for validation details and [the research blueprint](docs/RESEARCH_BLUEPRINT.md) for planned work. No neural model, LLM or live intervention is part of this release.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes 98 offline tests and compares the demo with the committed example. The manual workflow's `public_data` option adds the three archive-backed checks. The default job needs no dataset or API keys.
+
+Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 
 FaultLens is a working name. The project code has no public release license yet.

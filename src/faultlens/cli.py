@@ -28,8 +28,16 @@ def main() -> None:
         "benchmark", help="Compare paired baselines on RE1-OB train only"
     )
     benchmark.add_argument("--out", type=Path, default=Path("artifacts/re1-training"))
+    tabular = commands.add_parser(
+        "tabular", help="Grouped out-of-fold comparison on RE1-OB train only"
+    )
+    tabular.add_argument("--out", type=Path, default=Path("artifacts/tabular"))
     args = parser.parse_args()
-    if args.command == "benchmark":
+    if args.command == "tabular":
+        from .crossfit import run_tabular
+
+        result = run_tabular(args.out)
+    elif args.command == "benchmark":
         from .benchmark import benchmark_training
 
         result = benchmark_training(args.out)

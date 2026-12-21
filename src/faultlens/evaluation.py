@@ -14,10 +14,14 @@ class GroundTruth(Contract):
 
 
 def score(decision: Diagnosis, truth: GroundTruth, k: int = 3) -> dict[str, object]:
-    if truth.incident_id != decision.incident_id or k < 1:
+    return score_service(decision, truth.incident_id, truth.service_id, k)
+
+
+def score_service(decision: Diagnosis, incident: UUID, root: UUID, k: int = 3) -> dict[str, object]:
+    if incident != decision.incident_id or k < 1:
         raise ValueError("wrong case or k")
     order = [s.service_id for s in decision.ranking]
-    position = order.index(truth.service_id) + 1 if truth.service_id in order else None
+    position = order.index(root) + 1 if root in order else None
     return {
         "incident_id": str(decision.incident_id),
         "status": decision.status,
