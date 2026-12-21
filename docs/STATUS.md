@@ -1,3 +1,60 @@
+# FaultLens · Sprint 06 reproducibility report
+
+**Version 0.6.0** · CPython 3.13.1 on Windows x64, CPU only. [Sprint scope](../SPRINT_06.md) · [Protocol](adr/0007-transfer.md) · [Target pins](../configs/transfer.json) · [Measured aggregate](examples/transfer.json)
+
+## Frozen Online Boutique models on Train Ticket
+
+The [transfer runner](../src/faultlens/transfer.py) rebuilt five grouped source folds for both architectures with three seeds each. It verified the saved weights and made their arrays read-only. Each target prediction averages 15 source models per architecture. No Train Ticket case contributed to fitting or stopping. The [adapter](../src/faultlens/graph_data.py) maps each system independently. Both sides used only their training partitions. This pilot covers one transfer direction with known injection time. The validation, calibration and test telemetry stayed sealed.
+
+| Train Ticket | Top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: |
+| Observed GraphSAGE | 8/45 (17.8%) | 20/45 (44.4%) | .356 |
+| No-edge control | 13/45 (28.9%) | 23/45 (51.1%) | .442 |
+| Randomized neighbors | 9/45 (20.0%) | 23/45 (51.1%) | .392 |
+
+The control alone succeeded in five incidents. Both succeeded in eight and missed in 32. GraphSAGE minus control was −11.1 percentage points with a paired 95% interval of [−20.0, −4.4]. The 2,000 bootstrap draws resampled 15 target configurations and held the fitted ensembles fixed. This interval excludes variation from retraining and system choice.
+
+The exploratory perturbation replaced 66.5% of the directed pairs across three seeds while preserving incoming and outgoing degrees. Observed minus randomized top-1 was −2.2 points [−8.9, +4.4]. The incoming weight distribution can change. These results give no evidence of a benefit from the original neighbor assignments on this target. They do not explain the performance gap.
+
+- Of 45 target cases, 43 had eligible pre-alert edges. The observed graph model ranked the root first in 7/43 and the no-edge control in 12/43. Both scored 1/2 on the two cases with unknown topology. These strata are descriptive.
+- The training span audit found 27 mapped trace names across 41 candidates. The 32-second snapshots contained 108,728 cross-service associations and totaled 426,754 encoded bytes. Snapshot acquisition costs remain outside the query budget.
+- The three arms shared 1,845 CPU queries yielding 118,066 readings. Fourteen sample positions stayed masked. Mean scanned and returned bytes per incident were 638,418 and 77,805. No unavailable channels, failed episodes or abstentions. The denominator remains 45 incidents across 135 rankings.
+- Candidate count and total credits change from ten to 41 across systems. Do not interpret the cross-dataset accuracy difference as a pure transfer penalty. Retain the no-edge control. The next research task is a matched within-Train-Ticket baseline to separate task difficulty from the cost of transfer, with the same candidate set and grouped folds.
+
+## Reproduction and verification
+
+Use the [locked setup](../README.md). Missing files come from the pinned release described in the [data card](DATA_CARD.md). With both datasets cached, the verification run took 44.67 s including 18.19 s for source preparation and 21.83 s for target verification and replay. This excludes startup and final manifest writing.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli transfer --fetch --out artifacts/transfer-verify
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (38 files) and pip check passed. **137 offline tests passed in 7.60 s**. [Transfer tests](../tests/test_transfer.py) check degree and count preservation, deterministic swaps, service inventory isolation, missing graph fallback and rejection of modified source bundles. The [public check](../checks/test_transfer_public.py) verifies both published aggregates, disjoint groups and incidents, timing, charged evidence and per-service scores for both unperturbed arms.
+
+The separate installed wheel used the same dependency lock. **143 passed, 0 failed, 0 skipped in 161.36 s** including six public data checks. The synthetic demo matched byte for byte. Both local runs produced identical target acquisition traces, predictions and case tables. All eight target and 14 source manifest entries verified.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint06-tests.xml
+faultlens demo
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+```
+
+Local output includes the source models, acquisition traces, target predictions, per-case tables, metrics, timings and manifests. Aggregate SHA-256 `3776f85754651ad5af5e2330b503492cbd0a886155561da46c81ea9b206ed795`. The [manual workflow](../.github/workflows/ci.yml) adds an independent `transfer_data` option. Default PR checks stay offline.
+
 # FaultLens · Sprint 05 reproducibility report
 
 **Version 0.5.0** · CPython 3.13.1 on Windows x64. CPU-only fitting, same locked dependencies. [Sprint scope](../SPRINT_05.md) · [Observed graph protocol](adr/0006-graph.md) · [Inventory](examples/graph-inventory.json) · [Measured aggregate](examples/graph.json)

@@ -38,8 +38,19 @@ def main() -> None:
     graph.add_argument("--out", type=Path, default=Path("artifacts/graph"))
     graph.add_argument("--fetch", action="store_true", help="Fetch missing pinned Parquet files")
     graph.add_argument("--inventory", action="store_true", help="Read the suite index only")
+    transfer = commands.add_parser(
+        "transfer", help="Transfer frozen RE2-OB rankers to RE2-TT train"
+    )
+    transfer.add_argument("--out", type=Path, default=Path("artifacts/transfer"))
+    transfer.add_argument(
+        "--fetch", action="store_true", help="Fetch missing source and target training files"
+    )
     args = parser.parse_args()
-    if args.command == "graph":
+    if args.command == "transfer":
+        from .transfer import run_transfer
+
+        result = run_transfer(args.out, args.fetch)
+    elif args.command == "graph":
         from .graph_eval import run_graph
 
         result = run_graph(args.out, args.fetch, args.inventory)

@@ -40,7 +40,7 @@ LEGACY: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "re1_latency", "load", "lat
 PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workload", "latency-50")
 RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
 RE2_CPU: tuple[Feature, ...] = ("re1_cpu",)
-SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1"}
+SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1", "RE2-TT": "re2-tt-v1"}
 
 
 class ReplayClock:
@@ -77,7 +77,7 @@ class ReplayProvider:
         self._spec = spec
         self._version: Source = "synthetic-v1"
         if catalogue is not None:
-            allowed = {"RE1-OB": (LEGACY, PERCENTILES), "RE2-OB": (RE2_CPU,)}
+            allowed = {"RE1-OB": (LEGACY, PERCENTILES), "RE2-OB": (RE2_CPU,), "RE2-TT": (RE2_CPU,)}
             if spec.split_id != "train" or catalogue not in allowed.get(spec.system_id, ()):
                 raise ValueError("unsupported replay scope")
             self._version = SOURCES[spec.system_id]

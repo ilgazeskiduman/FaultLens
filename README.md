@@ -4,7 +4,23 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Graph results](docs/examples/graph.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Transfer results](docs/examples/transfer.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does the graph model transfer to another system?
+
+**On Train Ticket, the model without graph messages ranked the injected service first in 13 of 45 cases. GraphSAGE did so in eight.** We trained both on Online Boutique and froze all weights before scoring Train Ticket.
+
+| Train Ticket · 41 CPU queries | Correct first | Top-1 | Top-3 | Mean reciprocal rank |
+| --- | ---: | ---: | ---: | ---: |
+| GraphSAGE with observed calls | 8/45 | 17.8% | 44.4% | .356 |
+| Same architecture trained without messages | 13/45 | 28.9% | 51.1% | .442 |
+| GraphSAGE with randomized neighbors | 9/45 | 20.0% | 51.1% | .392 |
+
+All eight correct first choices from GraphSAGE were also correct without messages. The paired difference was **−11.1 percentage points** with a 95% group bootstrap interval of **−20.0 to −4.4**. Randomizing neighbors while preserving the number of incoming and outgoing links changed the total by one correct case. This diagnostic leaves the reason for the gap unresolved.
+
+The target has 41 candidate services. Only 27 appeared in traces, and two incidents had no eligible pre-alert links. All candidates and incidents remained in the comparison. This pilot uses the training partitions of two systems and known onset. Validation, calibration and test telemetry remain sealed. The ten-query results below come from a smaller inventory on a different system.
+
+[Sprint 06](SPRINT_06.md) · [Transfer protocol](docs/adr/0007-transfer.md) · [Service inventory and checksums](configs/transfer.json)
 
 ## Does the call graph help locate the failing service?
 
@@ -123,6 +139,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-OB to RE2-TT · Frozen transfer
+
+```sh
+faultlens transfer --fetch
+python -m pytest -q checks/test_transfer_public.py
+```
+
+This command verifies the two training subsets from the [pinned RCAEval release](https://huggingface.co/datasets/phamquiluan/RCAEval/tree/8b6c06a7a15bcecdbf70b611a13b789c5925dc17). A fresh download is about 1.25 GB, or 813 MB if the Online Boutique files are cached. Run `faultlens transfer` offline after download. Each run rebuilds the source ensembles under `artifacts/transfer/source/`. Open `artifacts/transfer/eval.json` for the target comparison. Only aggregate results are committed.
+
 ### RE2-OB · GraphSAGE
 
 ```sh
@@ -140,7 +165,7 @@ faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
 faultlens temporal
-python -m pytest -q tests checks --ignore=checks/test_graph_public.py
+python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -158,7 +183,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for the four RE1 checks and `graph_data` for the RE2 GraphSAGE reproduction independently. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB and `transfer_data` for the two-system comparison independently. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

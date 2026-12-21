@@ -5,6 +5,7 @@ from collections import defaultdict
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
+from uuid import UUID
 
 import duckdb
 import numpy as np
@@ -35,17 +36,23 @@ ALL_METHODS = ("xgboost", "logistic", *METHODS)
 
 
 def predictions(
-    e: Episode, margins: dict[str, Matrix], *, methods: tuple[str, ...] = ALL_METHODS
+    e: Episode,
+    margins: dict[str, Matrix],
+    *,
+    methods: tuple[str, ...] = ALL_METHODS,
+    nodes: tuple[UUID, ...] = INVENTORY,
 ) -> list[Diagnosis]:
+    if len(set(nodes)) != len(nodes) or any(r.query.service_id not in nodes for r in e.evidence):
+        raise ValueError("candidate inventory mismatch")
     readings = project(e.evidence)
     rankings: dict[str, tuple[Score, ...]] = {m: () for m in methods}
     if readings and not e.failed:
         for reference in METHODS:
             if reference in rankings:
-                rankings[reference] = service_scores(INVENTORY, readings, reference)
+                rankings[reference] = service_scores(nodes, readings, reference)
         for method in methods:
             if method not in METHODS:
-                rankings[method] = rank_margins(INVENTORY, margins[method])
+                rankings[method] = rank_margins(nodes, margins[method])
     observations = tuple(
         Observation(
             service_id=r.query.service_id,

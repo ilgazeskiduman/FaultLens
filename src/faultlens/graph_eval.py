@@ -25,6 +25,14 @@ from .training import INVENTORY
 METHODS = ("graphsage", "no-edge")
 
 
+def cpu_inputs(episodes: list[Episode], nodes: tuple[UUID, ...], width: int) -> Batch:
+    summaries = np.stack([e.matrix[:, : len(FIELDS)] for e in episodes])
+    windows = causal_windows(
+        np.stack([signals(nodes, e.evidence)[:, :, :3] for e in episodes]), width
+    )
+    return Batch(summaries, windows)
+
+
 def fit_fold(
     training: list[Episode],
     held: list[Episode],
@@ -41,10 +49,9 @@ def fit_fold(
         [[sid == labels[e.incident] for sid in INVENTORY] for e in training], dtype=np.float64
     )
     episodes = training + held
-    summaries = np.stack([e.matrix[:, : len(FIELDS)] for e in episodes])
-    windows = causal_windows(
-        np.stack([signals(INVENTORY, e.evidence)[:, :, :3] for e in episodes]), cfg["width"]
-    )
+    inputs = cpu_inputs(episodes, INVENTORY, cfg["width"])
+    assert inputs.windows is not None
+    summaries, windows = inputs.summary, inputs.windows
     edges = np.stack([graphs[e.incident] for e in episodes])
     n = len(training)
     scores: dict[str, Matrix] = {}
