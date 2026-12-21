@@ -1,0 +1,213 @@
+"""Trusted RCAEval Parquet inventory and RE2-OB training downloads."""
+
+import hashlib
+import json
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from time import sleep
+from urllib.error import URLError
+from urllib.request import urlopen
+from uuid import UUID
+
+import duckdb
+
+from .benchmark import Row
+from .contracts import Budget, DependencyEdge, IncidentSpec, Sample
+from .re1 import opaque
+from .replay import RE2_CPU, EvidenceBroker, ReplayProvider
+from .training import HALF, INVENTORY, SERVICES
+
+ROOT = Path("data/raw/graph")
+CONFIG_HASH = "9eb2487c42ef5445a96b723879b48bb7d138659165a3006269fbb65f0ec527de"
+
+
+def settings() -> Row:
+    raw = Path("configs/graph.json").read_text(encoding="utf8").encode()
+    if hashlib.sha256(raw).hexdigest() != CONFIG_HASH:
+        raise ValueError("graph protocol drift")
+    cfg: Row = json.loads(raw)
+    return cfg
+
+
+def verified(name: str, cfg: Row, fetch: bool) -> Path:
+    entry = cfg["files"][name]
+    path = ROOT / name
+    if path.exists():
+        raw = path.read_bytes()
+    elif fetch:
+        url = (
+            f"https://huggingface.co/datasets/{cfg['repository']}/resolve/{cfg['revision']}/{name}"
+        )
+        for attempt in range(3):
+            try:
+                with urlopen(url, timeout=90) as response:
+                    raw = response.read(entry["size"] + 1)
+                break
+            except (TimeoutError, URLError):
+                if attempt == 2:
+                    raise RuntimeError(f"download failed for {name}") from None
+                sleep(2**attempt)
+    else:
+        raise FileNotFoundError("missing graph data, run faultlens graph --fetch")
+    if len(raw) != entry["size"] or hashlib.sha256(raw).hexdigest() != entry["sha256"]:
+        raise ValueError(f"checksum mismatch for {name}")
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(raw)
+    return path
+
+
+def verify_all(cfg: Row, fetch: bool) -> None:
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda name: verified(name, cfg, fetch), cfg["files"]))
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    onset: int
+    group: UUID
+    fold: int
+    root: UUID
+
+    @property
+    def incident(self) -> UUID:
+        return opaque("case", self.name)
+
+
+def inventory(db: duckdb.DuckDBPyConnection, cfg: Row) -> tuple[list[Row], list[Case]]:
+    path = str(verified("cases.parquet", cfg, False))
+    rows = db.execute(
+        """
+        SELECT dataset, count(*), count(distinct (root_cause_service, fault)),
+               sum(has_traces and n_traces>0), sum(has_logs)
+        FROM read_parquet(?) GROUP BY 1 ORDER BY 1
+    """,
+        [path],
+    ).fetchall()
+    summary = [
+        dict(dataset=d, cases=n, groups=g, traced=t, logged=logs) for d, n, g, t, logs in rows
+    ]
+    data = db.execute(
+        """
+        SELECT "case", root_cause_service, fault, repetition, inject_time
+        FROM read_parquet(?) WHERE dataset='RE2-OB' ORDER BY 1
+    """,
+        [path],
+    ).fetchall()
+    services = sorted({r[1] for r in data})
+    faults = sorted({r[2] for r in data})
+    if len(services) != 5 or len(faults) != 6 or len(data) != 90 or len({r[0] for r in data}) != 90:
+        raise ValueError("unexpected RE2-OB inventory")
+    selected = []
+    for name, service, fault, rep, onset in data:
+        i = services.index(service)
+        col = (faults.index(fault) - i) % 6
+        if name != f"re2ob_{service}_{fault}_{rep}" or rep not in (1, 2, 3):
+            raise ValueError("case key drift")
+        if cfg["split_by_rotated_fault"][col] != "train":
+            continue
+        selected.append(
+            Case(
+                name,
+                onset,
+                opaque("group", f"RE2-OB/{i}/{col}"),
+                (i + 2 * col) % 5,
+                INVENTORY[SERVICES.index(service)],
+            )
+        )
+    expected = {
+        f"{case.name}/{kind}.parquet" for case in selected for kind in ("metrics", "traces")
+    }
+    if (
+        expected | {"cases.parquet"} != set(cfg["files"])
+        or Counter(c.fold for c in selected) != Counter({i: 9 for i in range(5)})
+        or set(Counter(c.group for c in selected).values()) != {3}
+    ):
+        raise ValueError("training manifest mismatch")
+    return summary, selected
+
+
+def topology(db: duckdb.DuckDBPyConnection, path: Path, onset: int) -> tuple[DependencyEdge, ...]:
+    """Only completed, nested parent-child pairs in the same trace and pre-alert window."""
+    start, end = (onset - HALF) * 1_000_000, onset * 1_000_000
+    rows = db.execute(
+        """
+        WITH eligible AS MATERIALIZED (
+            SELECT traceID, spanID, parentSpanID, serviceName, startTime, duration,
+                   startTime + duration AS finish
+            FROM read_parquet(?)
+            WHERE startTime >= ? AND startTime + duration <= ? AND duration > 0
+              AND startTime // 1000 = startTimeMillis
+              AND length(traceID)>0 AND length(spanID)>0
+            QUALIFY count(*) OVER (PARTITION BY traceID, spanID) = 1
+        )
+        SELECT p.serviceName, c.serviceName, count(*), quantile_disc(c.duration,0.95),
+            min(c.startTime), max(c.finish)
+        FROM eligible p JOIN eligible c ON p.traceID=c.traceID AND p.spanID=c.parentSpanID
+        WHERE p.serviceName<>c.serviceName AND p.startTime<=c.startTime AND c.finish<=p.finish
+        GROUP BY 1,2 ORDER BY 1,2
+    """,
+        [str(path), start, end],
+    ).fetchall()
+    nodes = dict(zip(SERVICES, INVENTORY, strict=True))
+    nodes["frontendservice"] = nodes.pop("frontend")
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    return tuple(
+        DependencyEdge(
+            caller=nodes[a],
+            callee=nodes[b],
+            observed=True,
+            count=n,
+            latency_p95_ms=p95 / 1000,
+            start=epoch + timedelta(microseconds=lo),
+            end=epoch + timedelta(microseconds=hi),
+        )
+        for a, b, n, p95, lo, hi in rows
+        if a in nodes and b in nodes
+    )
+
+
+def broker(db: duckdb.DuckDBPyConnection, case: Case, budget: int) -> EvidenceBroker:
+    folder = ROOT / case.name
+    graph = topology(db, folder / "traces.parquet", case.onset)
+    boundary = datetime.fromtimestamp(case.onset, UTC)
+    spec = IncidentSpec(
+        incident_id=case.incident,
+        system_id="RE2-OB",
+        split_id="train",
+        history_start=boundary - timedelta(seconds=HALF),
+        alert_time_utc=boundary,
+        horizon_end=boundary + timedelta(seconds=HALF),
+        permitted_modality_mask=("metrics",),
+        allowed_service_ids=INVENTORY,
+        topology_source="observed" if graph else "unknown",
+        budget_vector=Budget(credits=budget, queries=budget),
+    )
+    columns = ", ".join(f'"{s}_cpu"' for s in SERVICES)
+    rows = db.execute(
+        f"SELECT time,{columns} FROM read_parquet(?) WHERE time >= ? AND time < ? ORDER BY time",
+        [str(folder / "metrics.parquet"), case.onset - HALF, case.onset + HALF],
+    ).fetchall()
+    samples = []
+    for tick, *values in rows:
+        at = datetime.fromtimestamp(tick, UTC)
+        for node, value in zip(INVENTORY, values, strict=True):
+            if value is not None:
+                samples.append(
+                    Sample(
+                        incident_id=case.incident,
+                        service_id=node,
+                        feature="re1_cpu",
+                        unit="source",
+                        event_time=at,
+                        available_at=at,
+                        value=float(value),
+                    )
+                )
+    provider = ReplayProvider(spec, tuple(samples), catalogue=RE2_CPU)
+    return EvidenceBroker(spec, provider, graph, series=True)

@@ -1,0 +1,75 @@
+{
+  "cases": 45,
+  "config_sha256": "9eb2487c42ef5445a96b723879b48bb7d138659165a3006269fbb65f0ec527de",
+  "cpu_samples": 28799,
+  "folds": 5,
+  "groups": 15,
+  "metrics": [
+    {
+      "abstained": 0.0,
+      "budget": 10,
+      "cases": 45,
+      "credits": 10.0,
+      "failed": 0.0,
+      "method": "graphsage",
+      "policy": "fixed",
+      "queries": 10.0,
+      "raw_bytes": 155376.77777777778,
+      "reciprocal_rank": 0.8137037037037037,
+      "returned_bytes": 18606.977777777778,
+      "seeds": 1,
+      "top1": 0.7333333333333333,
+      "top_k": 0.8444444444444444,
+      "unavailable": 0.0
+    },
+    {
+      "abstained": 0.0,
+      "budget": 10,
+      "cases": 45,
+      "credits": 10.0,
+      "failed": 0.0,
+      "method": "no-edge",
+      "policy": "fixed",
+      "queries": 10.0,
+      "raw_bytes": 155376.77777777778,
+      "reciprocal_rank": 0.7985802469135802,
+      "returned_bytes": 18606.977777777778,
+      "seeds": 1,
+      "top1": 0.7111111111111111,
+      "top_k": 0.8888888888888888,
+      "unavailable": 0.0
+    }
+  ],
+  "model_seeds": [
+    7,
+    17,
+    27
+  ],
+  "paired_top1": [
+    {
+      "budget": 10,
+      "cases": 45,
+      "graphsage_minus_no_edge": 0.02222222222222222,
+      "high": 0.11166666666666666,
+      "low": -0.08888888888888888,
+      "policy": "fixed",
+      "seeds": 1
+    }
+  ],
+  "predictions": 90,
+  "protocol": "re2-ob-graph-v1",
+  "split": "train",
+  "topology": {
+    "calls": 168216,
+    "cases_with_edges": 45,
+    "edge_histogram": {
+      "2": 1,
+      "9": 44
+    },
+    "node_histogram": {
+      "3": 1,
+      "7": 44
+    },
+    "snapshot_bytes": 95861
+  }
+}

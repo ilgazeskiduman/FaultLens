@@ -19,6 +19,7 @@ from .crossfit import predictions, write_tables
 from .evaluation import score_service
 from .folds import CONFIG_HASH, Episode, configuration, fit_batch, partitions, training_index
 from .re1 import SPLIT_HASH
+from .replay import EvidenceBroker
 from .report import sha, write_json
 from .tabular import FIELDS, Matrix, features, fit
 from .temporal import Batch, causal_windows, forward, signals, train
@@ -38,6 +39,11 @@ def settings() -> Row:
 
 def acquire(w: Window, group: UUID, fold: int, budget: int, stream: BinaryIO) -> Episode:
     b = w.broker(budget, series=True)
+    return acquire_fixed(b, group, fold, stream)
+
+
+def acquire_fixed(b: EvidenceBroker, group: UUID, fold: int, stream: BinaryIO) -> Episode:
+    budget = b.spec.budget_vector.credits
     b.advance(b.spec.horizon_end)
     schedule = Schedule(policy="fixed", budget=budget)
     for action in b.available_actions()[:budget]:
@@ -48,6 +54,8 @@ def acquire(w: Window, group: UUID, fold: int, budget: int, stream: BinaryIO) ->
         "ledger": [r.wire() for r in b.ledger],
         "evidence": [r.wire() for r in b.evidence],
     }
+    if b.spec.system_id == "RE2-OB":
+        trace["graph"] = [edge.wire() for edge in b.graph]
     stream.write(encoded(trace) + b"\n")
     if len(b.evidence) != budget or b.total.credits != budget or b.total.queries != budget:
         raise ValueError("incomplete temporal acquisition")
@@ -55,7 +63,7 @@ def acquire(w: Window, group: UUID, fold: int, budget: int, stream: BinaryIO) ->
     if not matrix[:, 1 :: len(FIELDS)].any():
         raise ValueError("no usable series in cohort")
     return Episode(
-        w.incident, group, fold, schedule, digest(trace), b.evidence, matrix, b.total, False
+        b.spec.incident_id, group, fold, schedule, digest(trace), b.evidence, matrix, b.total, False
     )
 
 
@@ -105,6 +113,42 @@ def fit_fold(
     return scores, models
 
 
+def record_predictions(
+    stream: BinaryIO,
+    held: list[Episode],
+    scores: dict[str, Matrix],
+    targets: dict[UUID, UUID],
+    methods: tuple[str, ...],
+) -> list[Row]:
+    rows: list[Row] = []
+    for i, e in enumerate(held):
+        ds = predictions(e, {k: v[i] for k, v in scores.items()}, methods=methods)
+        stream.write(
+            encoded(
+                {
+                    "fold": e.fold,
+                    "schedule": e.schedule.wire(),
+                    "decisions": [d.wire() for d in ds],
+                }
+            )
+            + b"\n"
+        )
+        for d in ds:
+            rows.append(
+                {
+                    **score_service(d, e.incident, targets[e.incident]),
+                    **e.schedule.wire(),
+                    "group": str(e.group),
+                    "fold": e.fold,
+                    "audit_hash": e.audit,
+                    "method": d.model_version,
+                    "failed": e.failed,
+                    "unavailable": sum(r.availability == "unavailable" for r in e.evidence),
+                }
+            )
+    return rows
+
+
 def run_temporal(out: Path) -> Row:
     cfg, tabular = settings(), configuration()
     replay = {**protocol(), "fixed_budgets": cfg["fixed_budgets"], "random_budget": None}
@@ -150,33 +194,7 @@ def run_temporal(out: Path) -> Row:
                         "held_groups": tabular["held_out_groups"][fold],
                     }
                 )
-                for i, e in enumerate(held):
-                    ds = predictions(e, {k: v[i] for k, v in scores.items()}, methods=METHODS)
-                    stream.write(
-                        encoded(
-                            {
-                                "fold": fold,
-                                "schedule": e.schedule.wire(),
-                                "decisions": [d.wire() for d in ds],
-                            }
-                        )
-                        + b"\n"
-                    )
-                    for d in ds:
-                        rows.append(
-                            {
-                                **score_service(d, e.incident, targets[e.incident]),
-                                **e.schedule.wire(),
-                                "group": str(e.group),
-                                "fold": fold,
-                                "audit_hash": e.audit,
-                                "method": d.model_version,
-                                "failed": e.failed,
-                                "unavailable": sum(
-                                    r.availability == "unavailable" for r in e.evidence
-                                ),
-                            }
-                        )
+                rows.extend(record_predictions(stream, held, scores, targets, METHODS))
     metrics, paired = aggregate(rows, replay, methods=METHODS, contrast=cfg["primary_contrast"])
     pair = ("temporal", "logistic")
     _, exploratory = aggregate(

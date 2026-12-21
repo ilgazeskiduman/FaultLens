@@ -1,0 +1,68 @@
+{
+  "datasets": [
+    {
+      "cases": 125,
+      "dataset": "RE1-OB",
+      "groups": 25,
+      "logged": 0,
+      "traced": 0
+    },
+    {
+      "cases": 125,
+      "dataset": "RE1-SS",
+      "groups": 25,
+      "logged": 0,
+      "traced": 0
+    },
+    {
+      "cases": 125,
+      "dataset": "RE1-TT",
+      "groups": 25,
+      "logged": 0,
+      "traced": 0
+    },
+    {
+      "cases": 90,
+      "dataset": "RE2-OB",
+      "groups": 30,
+      "logged": 90,
+      "traced": 90
+    },
+    {
+      "cases": 90,
+      "dataset": "RE2-SS",
+      "groups": 30,
+      "logged": 90,
+      "traced": 0
+    },
+    {
+      "cases": 90,
+      "dataset": "RE2-TT",
+      "groups": 30,
+      "logged": 89,
+      "traced": 90
+    },
+    {
+      "cases": 30,
+      "dataset": "RE3-OB",
+      "groups": 10,
+      "logged": 30,
+      "traced": 30
+    },
+    {
+      "cases": 30,
+      "dataset": "RE3-SS",
+      "groups": 9,
+      "logged": 30,
+      "traced": 0
+    },
+    {
+      "cases": 30,
+      "dataset": "RE3-TT",
+      "groups": 8,
+      "logged": 30,
+      "traced": 30
+    }
+  ],
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17"
+}

@@ -4,7 +4,26 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Temporal results](docs/examples/temporal.json) · [Tabular comparison](docs/examples/tabular.json) · [Synthetic trace](docs/examples/trace.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Graph results](docs/examples/graph.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does the call graph help locate the failing service?
+
+**GraphSAGE ranked the injected service first in one more incident. The model without edges placed it in the top three in two more incidents.** Both models used the same ten CPU queries across 45 RE2 Online Boutique training cases.
+
+| Model | Correct first | Top-1 | Top-3 | Mean reciprocal rank |
+| --- | ---: | ---: | ---: | ---: |
+| Temporal GraphSAGE | 33/45 | 73.3% | 84.4% | .814 |
+| Same model without edges | 32/45 | 71.1% | 88.9% | .799 |
+
+GraphSAGE gained three correct first choices and lost two. The paired top-1 difference was **+2.2 percentage points** with a 95% group bootstrap interval of **−8.9 to +11.2**. This small experiment leaves the benefit uncertain. Keep the graph-free model as a reference.
+
+The [dataset audit](docs/examples/graph-inventory.json) found traces in 240 of 735 indexed cases. We selected RE2-OB for its trace coverage and familiar ten-service inventory. A fixed snapshot uses calls completed in the 32 seconds before known onset. In 44 cases the graph covered seven services. In one case it covered three. All ten remained eligible. Call direction describes observed traffic and does not establish fault propagation.
+
+The two models share a temporal encoder and two 64-unit layers. GraphSAGE aggregates callers and callees separately, weighted by observed call counts. The control disables both message paths. Five grouped folds and three seeds produced one ranking per model and incident. The snapshot is supplied upfront, with its size reported separately from CPU queries. Validation, calibration and test telemetry remain sealed.
+
+[Sprint 05](SPRINT_05.md) · [Graph protocol](docs/adr/0006-graph.md) · [Frozen settings and checksums](configs/graph.json)
+
+The following comparisons use a different dataset, RE1-OB. Their accuracy figures are specific to that cohort.
 
 ## Do individual readings help beyond window summaries?
 
@@ -102,14 +121,26 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
-## Reproduce the RCAEval comparison
+## Reproduce the RCAEval comparisons
+
+### RE2-OB · GraphSAGE
+
+```sh
+faultlens graph --inventory --fetch
+faultlens graph --fetch
+python -m pytest -q checks/test_graph_public.py
+```
+
+The first command downloads only the 31 KB index. The second verifies 91 SHA-256 hashes covering the index and 45 pairs of metric and trace files (436 MB total). It fetches missing files from the [pinned RCAEval Parquet release](https://huggingface.co/datasets/phamquiluan/RCAEval/tree/8b6c06a7a15bcecdbf70b611a13b789c5925dc17). Run `faultlens graph` for an offline rerun. Inspect `artifacts/graph/inventory.json`, `eval.json` and `fits.json`. No GPU or new package is required.
+
+### RE1-OB · Statistical, tabular and temporal models
 
 ```sh
 faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
 faultlens temporal
-python -m pytest -q tests checks
+python -m pytest -q tests checks --ignore=checks/test_graph_public.py
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -127,7 +158,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The manual workflow's `public_data` option adds four archive-backed checks, including a replay of the saved temporal ensemble. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for the four RE1 checks and `graph_data` for the RE2 GraphSAGE reproduction independently. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 
