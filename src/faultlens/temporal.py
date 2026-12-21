@@ -1,5 +1,6 @@
 """Shared-node temporal ranking. Learning receives only numeric incident batches."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -79,13 +80,19 @@ def initialize(batch: Batch, seed: int, filters: int) -> Weights:
     return params
 
 
+def encode(x: Batch, p: Weights) -> Matrix:
+    if x.windows is None:
+        raise ValueError("missing temporal inputs")
+    h = np.tanh(x.windows @ p["kernel"] + p["bias"])
+    return h.reshape(*x.summary.shape[:2], 2, HALF, -1)
+
+
 def forward(x: Batch, p: Weights) -> tuple[Matrix, Matrix | None]:
     logits = x.summary @ p["head"]
     if x.windows is None:
         return logits, None
     # The same filters and head apply to every service, independent of its position.
-    h = np.tanh(x.windows @ p["kernel"] + p["bias"])
-    h = h.reshape(*logits.shape, 2, HALF, -1)
+    h = encode(x, p)
     pooled = h.mean(axis=3).reshape(*logits.shape, -1)
     return logits + pooled @ p["pool"], h
 
@@ -133,18 +140,37 @@ def train(
 ) -> tuple[Weights, int]:
     """Full-batch Adam. Save the first minimum on the inner stopping groups."""
     params = initialize(x, seed, cfg["filters"])
+
+    def gradient() -> Weights:
+        return objective(x, y, params, cfg["l2"])[1]
+
+    def validation() -> float:
+        assert stop is not None
+        return cross_entropy(forward(stop[0], params)[0], stop[1])[0]
+
+    return adam(params, cfg, epochs, gradient, validation if stop is not None else None)
+
+
+def adam(
+    params: Weights,
+    cfg: dict[str, Any],
+    epochs: int,
+    gradient: Callable[[], Weights],
+    validation: Callable[[], float] | None,
+) -> tuple[Weights, int]:
+    """Update the same parameter arrays used by both callbacks."""
     m = {k: np.zeros_like(v) for k, v in params.items()}
     v = {k: np.zeros_like(w) for k, w in params.items()}
     best, best_epoch, best_loss = params, 0, float("inf")
     for epoch in range(1, epochs + 1):
-        _, grad = objective(x, y, params, cfg["l2"])
+        grad = gradient()
         for key, g in grad.items():
             m[key] = 0.9 * m[key] + 0.1 * g
             v[key] = 0.999 * v[key] + 0.001 * g * g
             step = (m[key] / (1 - 0.9**epoch)) / (np.sqrt(v[key] / (1 - 0.999**epoch)) + 1e-8)
             params[key] -= cfg["learning_rate"] * step
-        if stop is not None:
-            val_loss, _ = cross_entropy(forward(stop[0], params)[0], stop[1])
+        if validation is not None:
+            val_loss = validation()
             if val_loss < best_loss:
                 best, best_epoch, best_loss = (
                     {k: w.copy() for k, w in params.items()},
@@ -153,4 +179,4 @@ def train(
                 )
             elif epoch - best_epoch >= cfg["patience"]:
                 break
-    return (best, best_epoch) if stop is not None else (params, epochs)
+    return (best, best_epoch) if validation is not None else (params, epochs)

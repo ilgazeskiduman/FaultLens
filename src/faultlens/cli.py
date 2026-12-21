@@ -34,8 +34,16 @@ def main() -> None:
     tabular.add_argument("--out", type=Path, default=Path("artifacts/tabular"))
     temporal = commands.add_parser("temporal", help="Masked temporal ablation on RE1-OB train only")
     temporal.add_argument("--out", type=Path, default=Path("artifacts/temporal"))
+    graph = commands.add_parser("graph", help="Audit trace support and run RE2-OB GraphSAGE")
+    graph.add_argument("--out", type=Path, default=Path("artifacts/graph"))
+    graph.add_argument("--fetch", action="store_true", help="Fetch missing pinned Parquet files")
+    graph.add_argument("--inventory", action="store_true", help="Read the suite index only")
     args = parser.parse_args()
-    if args.command == "temporal":
+    if args.command == "graph":
+        from .graph_eval import run_graph
+
+        result = run_graph(args.out, args.fetch, args.inventory)
+    elif args.command == "temporal":
         from .temporal_eval import run_temporal
 
         result = run_temporal(args.out)
