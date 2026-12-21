@@ -275,6 +275,27 @@ class EvidenceRecord(Contract):
         return self
 
 
+class SeriesRecord(EvidenceRecord):
+    """Training replay extension. Offsets are integral seconds from the query start."""
+
+    points: tuple[tuple[Count, Annotated[float, Field(ge=0)]], ...]
+
+    @model_validator(mode="after")
+    def check_points(self) -> Self:
+        offsets = [t for t, _ in self.points]
+        span = (self.query.end - self.query.start).total_seconds()
+        expected = self.summary.before_count + self.summary.after_count
+        if (
+            self.source != "re1-ob-v1"
+            or self.query.feature not in ("re1_cpu", "re1_mem")
+            or len(offsets) != (expected if self.availability == "observed" else 0)
+            or offsets != sorted(set(offsets))
+            or any(t >= span for t in offsets)
+        ):
+            raise ValueError("invalid series payload")
+        return self
+
+
 class Score(Contract):
     service_id: UUID
     logit: float

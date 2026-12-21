@@ -24,6 +24,7 @@ from .contracts import (
     Feature,
     IncidentSpec,
     Sample,
+    SeriesRecord,
     Source,
     Summary,
     Time,
@@ -188,6 +189,8 @@ def make_record(
     boundary: datetime,
     rows: tuple[Sample, ...],
     cost: Cost,
+    *,
+    series: bool = False,
 ) -> EvidenceRecord:
     if (
         len(rows) > q.limit
@@ -205,7 +208,19 @@ def make_record(
         raise ValueError("provider violated scope")
     summary = summarize(rows, boundary, provider.snapshot_version())
     availability = "observed" if summary.before_count and summary.after_count else "unavailable"
-    payload = {"unit": UNITS[q.feature], "availability": availability, "summary": summary.wire()}
+    payload: dict[str, object] = {
+        "unit": UNITS[q.feature],
+        "availability": availability,
+        "summary": summary.wire(),
+    }
+    if series:
+        if any((r.event_time - q.start).microseconds for r in rows):
+            raise ValueError("fractional series timestamp")
+        payload["points"] = (
+            [(int((r.event_time - q.start).total_seconds()), r.value) for r in rows]
+            if availability == "observed"
+            else []
+        )
     body = {
         "action_id": q.action_id,
         "query": q.wire(),
@@ -215,7 +230,8 @@ def make_record(
         "cost": {**cost.wire(), "returned_bytes": len(encoded(payload))},
         **payload,
     }
-    return EvidenceRecord.model_validate_json(encoded({**body, "evidence_id": digest(body)}))
+    schema = SeriesRecord if series else EvidenceRecord
+    return schema.model_validate_json(encoded({**body, "evidence_id": digest(body)}))
 
 
 class EvidenceBroker:
@@ -225,7 +241,16 @@ class EvidenceBroker:
         provider: TelemetryProvider,
         graph: tuple[DependencyEdge, ...] = (),
         now: Callable[[], float] = monotonic,
+        *,
+        series: bool = False,
     ):
+        if series and (
+            spec.split_id != "train"
+            or spec.system_id != "RE1-OB"
+            or provider.snapshot_version() != "re1-ob-v1"
+        ):
+            raise ValueError("unsupported series scope")
+        self._series = series
         if provider.inventory(spec.incident_id) != spec.allowed_service_ids:
             raise ValueError("wrong inventory")
         if any(
@@ -298,6 +323,7 @@ class EvidenceBroker:
             return "window"
         if (
             q.feature not in self._tariff
+            or (self._series and q.feature not in ("re1_cpu", "re1_mem"))
             or q.limit != 64
             or q.estimated_credits != self._tariff[q.feature]
             or self._provider.estimate_cost(q) != self._tariff[q.feature]
@@ -376,7 +402,13 @@ class EvidenceBroker:
                     credits=price, queries=1, raw_bytes=sum(len(encoded(r.wire())) for r in rows)
                 )
                 record = make_record(
-                    self._provider, q, self.cursor, self.spec.alert_time_utc, rows, cost
+                    self._provider,
+                    q,
+                    self.cursor,
+                    self.spec.alert_time_utc,
+                    rows,
+                    cost,
+                    series=self._series,
                 )
             except Exception:
                 self._failures[aid] = "provider"

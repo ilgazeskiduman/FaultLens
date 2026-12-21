@@ -50,7 +50,7 @@ class Window:
     blank_clock: int
     divergent_clock: int
 
-    def broker(self, credits: int) -> EvidenceBroker:
+    def broker(self, credits: int, *, series: bool = False) -> EvidenceBroker:
         spec = IncidentSpec(
             incident_id=self.incident,
             system_id="RE1-OB",
@@ -63,7 +63,9 @@ class Window:
             split_id="train",
             budget_vector=Budget(credits=credits, queries=credits),
         )
-        return EvidenceBroker(spec, ReplayProvider(spec, self.samples, catalogue=self.catalogue))
+        return EvidenceBroker(
+            spec, ReplayProvider(spec, self.samples, catalogue=self.catalogue), series=series
+        )
 
 
 def seconds(value: str) -> int:
