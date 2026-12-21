@@ -79,7 +79,25 @@ class Case:
         return opaque("case", self.name)
 
 
-def inventory(db: duckdb.DuckDBPyConnection, cfg: Row) -> tuple[list[Row], list[Case]]:
+@dataclass(frozen=True)
+class System:
+    name: str
+    services: tuple[str, ...]
+    nodes: tuple[UUID, ...]
+
+    def trace_nodes(self) -> dict[str, UUID]:
+        nodes = dict(zip(self.services, self.nodes, strict=True))
+        if self.name == "RE2-OB":
+            nodes["frontendservice"] = nodes.pop("frontend")
+        return nodes
+
+
+BOUTIQUE = System("RE2-OB", SERVICES, INVENTORY)
+
+
+def inventory(
+    db: duckdb.DuckDBPyConnection, cfg: Row, system: System = BOUTIQUE
+) -> tuple[list[Row], list[Case]]:
     path = str(verified("cases.parquet", cfg, False))
     rows = db.execute(
         """
@@ -95,19 +113,20 @@ def inventory(db: duckdb.DuckDBPyConnection, cfg: Row) -> tuple[list[Row], list[
     data = db.execute(
         """
         SELECT "case", root_cause_service, fault, repetition, inject_time
-        FROM read_parquet(?) WHERE dataset='RE2-OB' ORDER BY 1
+        FROM read_parquet(?) WHERE dataset=? ORDER BY 1
     """,
-        [path],
+        [path, system.name],
     ).fetchall()
     services = sorted({r[1] for r in data})
     faults = sorted({r[2] for r in data})
     if len(services) != 5 or len(faults) != 6 or len(data) != 90 or len({r[0] for r in data}) != 90:
-        raise ValueError("unexpected RE2-OB inventory")
+        raise ValueError("unexpected RE2 inventory")
+    prefix = system.name.lower().replace("-", "")
     selected = []
     for name, service, fault, rep, onset in data:
         i = services.index(service)
         col = (faults.index(fault) - i) % 6
-        if name != f"re2ob_{service}_{fault}_{rep}" or rep not in (1, 2, 3):
+        if name != f"{prefix}_{service}_{fault}_{rep}" or rep not in (1, 2, 3):
             raise ValueError("case key drift")
         if cfg["split_by_rotated_fault"][col] != "train":
             continue
@@ -115,9 +134,9 @@ def inventory(db: duckdb.DuckDBPyConnection, cfg: Row) -> tuple[list[Row], list[
             Case(
                 name,
                 onset,
-                opaque("group", f"RE2-OB/{i}/{col}"),
+                opaque("group", f"{system.name}/{i}/{col}"),
                 (i + 2 * col) % 5,
-                INVENTORY[SERVICES.index(service)],
+                system.nodes[system.services.index(service)],
             )
         )
     expected = {
@@ -132,7 +151,9 @@ def inventory(db: duckdb.DuckDBPyConnection, cfg: Row) -> tuple[list[Row], list[
     return summary, selected
 
 
-def topology(db: duckdb.DuckDBPyConnection, path: Path, onset: int) -> tuple[DependencyEdge, ...]:
+def topology(
+    db: duckdb.DuckDBPyConnection, path: Path, onset: int, system: System = BOUTIQUE
+) -> tuple[DependencyEdge, ...]:
     """Only completed, nested parent-child pairs in the same trace and pre-alert window."""
     start, end = (onset - HALF) * 1_000_000, onset * 1_000_000
     rows = db.execute(
@@ -154,8 +175,7 @@ def topology(db: duckdb.DuckDBPyConnection, path: Path, onset: int) -> tuple[Dep
     """,
         [str(path), start, end],
     ).fetchall()
-    nodes = dict(zip(SERVICES, INVENTORY, strict=True))
-    nodes["frontendservice"] = nodes.pop("frontend")
+    nodes = system.trace_nodes()
     epoch = datetime(1970, 1, 1, tzinfo=UTC)
     return tuple(
         DependencyEdge(
@@ -172,23 +192,25 @@ def topology(db: duckdb.DuckDBPyConnection, path: Path, onset: int) -> tuple[Dep
     )
 
 
-def broker(db: duckdb.DuckDBPyConnection, case: Case, budget: int) -> EvidenceBroker:
+def broker(
+    db: duckdb.DuckDBPyConnection, case: Case, budget: int, system: System = BOUTIQUE
+) -> EvidenceBroker:
     folder = ROOT / case.name
-    graph = topology(db, folder / "traces.parquet", case.onset)
+    graph = topology(db, folder / "traces.parquet", case.onset, system)
     boundary = datetime.fromtimestamp(case.onset, UTC)
     spec = IncidentSpec(
         incident_id=case.incident,
-        system_id="RE2-OB",
+        system_id=system.name,
         split_id="train",
         history_start=boundary - timedelta(seconds=HALF),
         alert_time_utc=boundary,
         horizon_end=boundary + timedelta(seconds=HALF),
         permitted_modality_mask=("metrics",),
-        allowed_service_ids=INVENTORY,
+        allowed_service_ids=system.nodes,
         topology_source="observed" if graph else "unknown",
         budget_vector=Budget(credits=budget, queries=budget),
     )
-    columns = ", ".join(f'"{s}_cpu"' for s in SERVICES)
+    columns = ", ".join(f'"{s}_cpu"' for s in system.services)
     rows = db.execute(
         f"SELECT time,{columns} FROM read_parquet(?) WHERE time >= ? AND time < ? ORDER BY time",
         [str(folder / "metrics.parquet"), case.onset - HALF, case.onset + HALF],
@@ -196,7 +218,7 @@ def broker(db: duckdb.DuckDBPyConnection, case: Case, budget: int) -> EvidenceBr
     samples = []
     for tick, *values in rows:
         at = datetime.fromtimestamp(tick, UTC)
-        for node, value in zip(INVENTORY, values, strict=True):
+        for node, value in zip(system.nodes, values, strict=True):
             if value is not None:
                 samples.append(
                     Sample(

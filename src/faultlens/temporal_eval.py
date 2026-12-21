@@ -54,12 +54,12 @@ def acquire_fixed(b: EvidenceBroker, group: UUID, fold: int, stream: BinaryIO) -
         "ledger": [r.wire() for r in b.ledger],
         "evidence": [r.wire() for r in b.evidence],
     }
-    if b.spec.system_id == "RE2-OB":
+    if b.spec.system_id in ("RE2-OB", "RE2-TT"):
         trace["graph"] = [edge.wire() for edge in b.graph]
     stream.write(encoded(trace) + b"\n")
     if len(b.evidence) != budget or b.total.credits != budget or b.total.queries != budget:
         raise ValueError("incomplete temporal acquisition")
-    matrix = features(INVENTORY, b.evidence)
+    matrix = features(b.spec.allowed_service_ids, b.evidence)
     if not matrix[:, 1 :: len(FIELDS)].any():
         raise ValueError("no usable series in cohort")
     return Episode(
@@ -119,10 +119,11 @@ def record_predictions(
     scores: dict[str, Matrix],
     targets: dict[UUID, UUID],
     methods: tuple[str, ...],
+    nodes: tuple[UUID, ...] = INVENTORY,
 ) -> list[Row]:
     rows: list[Row] = []
     for i, e in enumerate(held):
-        ds = predictions(e, {k: v[i] for k, v in scores.items()}, methods=methods)
+        ds = predictions(e, {k: v[i] for k, v in scores.items()}, methods=methods, nodes=nodes)
         stream.write(
             encoded(
                 {

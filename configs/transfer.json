@@ -1,0 +1,430 @@
+{
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "repository": "phamquiluan/RCAEval",
+  "license": "MIT",
+  "split_by_rotated_fault": [
+    "train",
+    "train",
+    "train",
+    "validation",
+    "calibration",
+    "test"
+  ],
+  "protocol": "re2-ob-to-tt-v1",
+  "source_config_sha256": "9eb2487c42ef5445a96b723879b48bb7d138659165a3006269fbb65f0ec527de",
+  "services": [
+    "ts-admin-basic-info-service",
+    "ts-admin-order-service",
+    "ts-admin-route-service",
+    "ts-admin-travel-service",
+    "ts-admin-user-service",
+    "ts-assurance-service",
+    "ts-auth-service",
+    "ts-avatar-service",
+    "ts-basic-service",
+    "ts-cancel-service",
+    "ts-config-service",
+    "ts-consign-price-service",
+    "ts-consign-service",
+    "ts-contacts-service",
+    "ts-execute-service",
+    "ts-food-map-service",
+    "ts-food-service",
+    "ts-inside-payment-service",
+    "ts-news-service",
+    "ts-notification-service",
+    "ts-order-other-service",
+    "ts-order-service",
+    "ts-payment-service",
+    "ts-preserve-other-service",
+    "ts-preserve-service",
+    "ts-price-service",
+    "ts-rebook-service",
+    "ts-route-plan-service",
+    "ts-route-service",
+    "ts-seat-service",
+    "ts-security-service",
+    "ts-station-service",
+    "ts-ticket-office-service",
+    "ts-ticketinfo-service",
+    "ts-train-service",
+    "ts-travel-plan-service",
+    "ts-travel-service",
+    "ts-travel2-service",
+    "ts-user-service",
+    "ts-verification-code-service",
+    "ts-voucher-service"
+  ],
+  "rewire_seeds": [
+    101,
+    211,
+    307
+  ],
+  "attempts_per_edge": 10,
+  "files": {
+    "cases.parquet": {
+      "size": 31157,
+      "sha256": "ec0008c90d0c97076bc98370ac824c3c5a49be95d00bd6d6044ea8061861d271"
+    },
+    "re2tt_ts-auth-service_cpu_1/metrics.parquet": {
+      "size": 933062,
+      "sha256": "3defe3d34b6373badf39bd030e1144a1178467a12ad1543f68273eaae132ddf6"
+    },
+    "re2tt_ts-auth-service_cpu_1/traces.parquet": {
+      "size": 26833237,
+      "sha256": "89dc1794060960e4dd47e3d4b24075bd6f5b768761fa86f51ed38c4748c8f955"
+    },
+    "re2tt_ts-auth-service_cpu_2/metrics.parquet": {
+      "size": 933362,
+      "sha256": "16597725c18258ce0a3bdedc1833fb52ad6638fdc5068e944dce23c1bbde6d93"
+    },
+    "re2tt_ts-auth-service_cpu_2/traces.parquet": {
+      "size": 20050343,
+      "sha256": "3d704979b684c5450a3ddcd48bb91a71d07c485edc878a2969b04ff152b5857c"
+    },
+    "re2tt_ts-auth-service_cpu_3/metrics.parquet": {
+      "size": 927318,
+      "sha256": "59f696a169b59f783e9b9c335c0ffd5c311411d108be385db24c940a77a8b84a"
+    },
+    "re2tt_ts-auth-service_cpu_3/traces.parquet": {
+      "size": 21185689,
+      "sha256": "5ea47f49f3dbbdcb1dbdff5c7041254f280b1b0dfe016d6f91e81de3a909d0a1"
+    },
+    "re2tt_ts-auth-service_delay_1/metrics.parquet": {
+      "size": 934559,
+      "sha256": "746fd74313b3e151f9a7827356758779133e44307c4d58acbcdae7ecaf7ab733"
+    },
+    "re2tt_ts-auth-service_delay_1/traces.parquet": {
+      "size": 26725487,
+      "sha256": "6eec67bafabb51a63960cbb35ae8244885af39cd161f4c7813de222fe244ab2a"
+    },
+    "re2tt_ts-auth-service_delay_2/metrics.parquet": {
+      "size": 1018624,
+      "sha256": "57546fd87b4f4e3b8dbc057075a0c44b6447e69ea83ae1da6f8aff422fe5d748"
+    },
+    "re2tt_ts-auth-service_delay_2/traces.parquet": {
+      "size": 16390760,
+      "sha256": "e5f16a1193d401c085a0a199ab8fc01912071c5eb683f9b1b499e723e7894a66"
+    },
+    "re2tt_ts-auth-service_delay_3/metrics.parquet": {
+      "size": 1030163,
+      "sha256": "f81f88234e29af3d1ca416f6f850b194ebafb4fc1c3ae6f8124e2ce2d075b265"
+    },
+    "re2tt_ts-auth-service_delay_3/traces.parquet": {
+      "size": 16861842,
+      "sha256": "e65d864c2a19ac1f7c9716f4a176367ebe536ef474fa03e520ace9454db5bc41"
+    },
+    "re2tt_ts-auth-service_disk_1/metrics.parquet": {
+      "size": 963234,
+      "sha256": "cc813361b308ca7851c5e0675ac3d1911e47151fabbd48c84067aef2f3214987"
+    },
+    "re2tt_ts-auth-service_disk_1/traces.parquet": {
+      "size": 17156563,
+      "sha256": "08492a63366cb47ca2c345d242ea4c4aadca8b06d9725d33aedbed88b7a2c534"
+    },
+    "re2tt_ts-auth-service_disk_2/metrics.parquet": {
+      "size": 982256,
+      "sha256": "04da10f55530c07286e87d541e20a0880a1f2ef4ea53f78ea5b776877c986939"
+    },
+    "re2tt_ts-auth-service_disk_2/traces.parquet": {
+      "size": 16362725,
+      "sha256": "ec8879ed0e343dcc45ea7e6fdb0b2dc56178e3a2a890fc94f2c96ba2198648d7"
+    },
+    "re2tt_ts-auth-service_disk_3/metrics.parquet": {
+      "size": 933201,
+      "sha256": "9186edf041bd6c6e7e89fba802d54384a41982f4f13449523bdbe6dfb9b87b09"
+    },
+    "re2tt_ts-auth-service_disk_3/traces.parquet": {
+      "size": 18219772,
+      "sha256": "f7685934bc551e732553eea56da8fa36b6bf2008d0adabb927d70bf030aafda0"
+    },
+    "re2tt_ts-order-service_delay_1/metrics.parquet": {
+      "size": 929974,
+      "sha256": "7d8122b167861a21926ff8b5a8c8d39ee2ea63e43f72dd25dbd08d04a0688a25"
+    },
+    "re2tt_ts-order-service_delay_1/traces.parquet": {
+      "size": 17752045,
+      "sha256": "2d895b8c6ee7b306faf8bde3e42d2f5ae8eb81136d92e991c4f9f620755c1a24"
+    },
+    "re2tt_ts-order-service_delay_2/metrics.parquet": {
+      "size": 859395,
+      "sha256": "be0b6f65d3989208b9aae0d3ca3e0ad5acb8955fd8ba27e104f80f46f7b11625"
+    },
+    "re2tt_ts-order-service_delay_2/traces.parquet": {
+      "size": 3768077,
+      "sha256": "27004088d2172421fb6ba40da73b66b9161d922b7b20110411eb0d64105c9cf9"
+    },
+    "re2tt_ts-order-service_delay_3/metrics.parquet": {
+      "size": 840490,
+      "sha256": "a14350b6ffe814f0749083dcf5b4d9cab5b4816d02c8b46cab1717b924d2a29f"
+    },
+    "re2tt_ts-order-service_delay_3/traces.parquet": {
+      "size": 3809548,
+      "sha256": "844b536686b94a4fc79001fde1175ea7f05840ce8c76c1b7b8691ee2776eb03b"
+    },
+    "re2tt_ts-order-service_disk_1/metrics.parquet": {
+      "size": 936138,
+      "sha256": "12a1a880698981d1ef3a553d270480eec9bfdd3e0d4c1c9ae4696e82b86d9691"
+    },
+    "re2tt_ts-order-service_disk_1/traces.parquet": {
+      "size": 24545869,
+      "sha256": "bf9656a180ace787ed0232e0d3dec57d68711e23e9dfafc8a24bbb520fa9c07d"
+    },
+    "re2tt_ts-order-service_disk_2/metrics.parquet": {
+      "size": 851342,
+      "sha256": "1e6d61b5ec0835a06652410e71dd353a0899bd65ad31079e4b83ec8ee9f38d15"
+    },
+    "re2tt_ts-order-service_disk_2/traces.parquet": {
+      "size": 3814313,
+      "sha256": "1e80a9d03cca28b07ab970a35ba02ef4286138abf01652a233a19556683b153d"
+    },
+    "re2tt_ts-order-service_disk_3/metrics.parquet": {
+      "size": 843531,
+      "sha256": "8017c6dc7061043bdcad646965252cc31976e7db3fd11c1245ac1858d3f39745"
+    },
+    "re2tt_ts-order-service_disk_3/traces.parquet": {
+      "size": 3826763,
+      "sha256": "c4fa89856dc576194967bd4ee3331d6f8657678377e6d8ae34f061b4542f209c"
+    },
+    "re2tt_ts-order-service_loss_1/metrics.parquet": {
+      "size": 948009,
+      "sha256": "f36d0647d569742de1d8e7b1c7a382c7c10199dde8e5e76e71d56192d9163415"
+    },
+    "re2tt_ts-order-service_loss_1/traces.parquet": {
+      "size": 30094028,
+      "sha256": "6ba3e2c8063835c460be17688634df5ef06224fc7d97c638127affe41fe2a6dc"
+    },
+    "re2tt_ts-order-service_loss_2/metrics.parquet": {
+      "size": 835322,
+      "sha256": "20acb4402d28db43aafb49c412d7fcb442d9de8fb894fe80bf1107c7974d39a7"
+    },
+    "re2tt_ts-order-service_loss_2/traces.parquet": {
+      "size": 3835234,
+      "sha256": "59750425c8f650741505fab3c2f0d7946725d3a3a25bbb479977bd60665afd79"
+    },
+    "re2tt_ts-order-service_loss_3/metrics.parquet": {
+      "size": 833810,
+      "sha256": "260d332c8d590b01765a758636a9d9dae12bf2748fc08cd9dccbf79862c43623"
+    },
+    "re2tt_ts-order-service_loss_3/traces.parquet": {
+      "size": 3826820,
+      "sha256": "2fef70031bda33267c4d538179ae51a89ab9f062aec4bcff98739b5fb3db5094"
+    },
+    "re2tt_ts-route-service_disk_1/metrics.parquet": {
+      "size": 938472,
+      "sha256": "63f8185be0e244e20de749050365bc46cdffbe2a89dc2f2b48043a4339a6f6cc"
+    },
+    "re2tt_ts-route-service_disk_1/traces.parquet": {
+      "size": 30561037,
+      "sha256": "8fb3ccf39e1ac44143f6d49d9b0c5e3544da05a650888de526c36e170a8b5772"
+    },
+    "re2tt_ts-route-service_disk_2/metrics.parquet": {
+      "size": 926201,
+      "sha256": "535542c80c6fa3c744cb7cc5fb671f37b613900f22b13b184c63f08caff21f17"
+    },
+    "re2tt_ts-route-service_disk_2/traces.parquet": {
+      "size": 8680749,
+      "sha256": "2c3b0125fa82307e4c384c0a5adf7b52aa1fc8d6b4f94e38963e2d0ac97cceaf"
+    },
+    "re2tt_ts-route-service_disk_3/metrics.parquet": {
+      "size": 1008256,
+      "sha256": "e870291e6c87bd6b278b34234259e9e0063cca7f0baf890fe89fb8a2e4895ce7"
+    },
+    "re2tt_ts-route-service_disk_3/traces.parquet": {
+      "size": 13854786,
+      "sha256": "7a35cb33d31f96aeec0a3de6e1dabd780049810a3b64da67ba7b7e1473d91687"
+    },
+    "re2tt_ts-route-service_loss_1/metrics.parquet": {
+      "size": 935999,
+      "sha256": "3235a42a37d7f5e991a97fb5aaefb635f4e04c0030a084908bf02115de6dd173"
+    },
+    "re2tt_ts-route-service_loss_1/traces.parquet": {
+      "size": 27354669,
+      "sha256": "8a5cb937caac62a3d60f7968a43ac27765b9b02566104ed65df0f5b5d9097835"
+    },
+    "re2tt_ts-route-service_loss_2/metrics.parquet": {
+      "size": 926564,
+      "sha256": "ef731bf26b756ac864c095c9eef91485dd64ea666600bca65bf6a22a083485a6"
+    },
+    "re2tt_ts-route-service_loss_2/traces.parquet": {
+      "size": 20637013,
+      "sha256": "cb92a2c02d2c1c228092fc3f40e507488212973f7dd7047b6bd45d0d99cdd2e9"
+    },
+    "re2tt_ts-route-service_loss_3/metrics.parquet": {
+      "size": 1029824,
+      "sha256": "1c5112f802b07543b19005002b0b707b67aebf879ee2197ef0d5513f6398659e"
+    },
+    "re2tt_ts-route-service_loss_3/traces.parquet": {
+      "size": 15829670,
+      "sha256": "033eae6b359a87290a08997ca73fdf721ac30a43f71f922b68a3788c6080119f"
+    },
+    "re2tt_ts-route-service_mem_1/metrics.parquet": {
+      "size": 941263,
+      "sha256": "4f8a844308a20e548bc54b936fe923ef4fa447d47ab368b45a36549246490caa"
+    },
+    "re2tt_ts-route-service_mem_1/traces.parquet": {
+      "size": 16755848,
+      "sha256": "37289852cc0ee06646807d0d1f6ac81753e4127a95731f3dea28c6fd3018babf"
+    },
+    "re2tt_ts-route-service_mem_2/metrics.parquet": {
+      "size": 1019038,
+      "sha256": "14372e1209db9b5a7d9f452b2b6b5e08314ae217160c4428cf86705db9282cdc"
+    },
+    "re2tt_ts-route-service_mem_2/traces.parquet": {
+      "size": 16087023,
+      "sha256": "23adfc375701377a0d98018918df55f317158a0f6753f30d3d3faf2cc9a2540a"
+    },
+    "re2tt_ts-route-service_mem_3/metrics.parquet": {
+      "size": 930504,
+      "sha256": "16870e660c44278f247df8ec689428cde14a772fd01a2df6e46532b07c11aefe"
+    },
+    "re2tt_ts-route-service_mem_3/traces.parquet": {
+      "size": 17995699,
+      "sha256": "92baec4b432bb6ce92728b11e0e3a1ed10c56b5cbc31b4282e801305d48d5c52"
+    },
+    "re2tt_ts-train-service_loss_1/metrics.parquet": {
+      "size": 926818,
+      "sha256": "10d78809a7945af553fa49cf119f9decaeccd1989200d03c54ceb973fe101f24"
+    },
+    "re2tt_ts-train-service_loss_1/traces.parquet": {
+      "size": 24354444,
+      "sha256": "a9a1c2e28a5bf2387dd00300e145846c9cea80a9e33c2ce3b282e5196db293b8"
+    },
+    "re2tt_ts-train-service_loss_2/metrics.parquet": {
+      "size": 938243,
+      "sha256": "a2edeaae64b0d7b148597b140385c070d96b5fa3dd3be6ae8bf7f4d8eb83b3de"
+    },
+    "re2tt_ts-train-service_loss_2/traces.parquet": {
+      "size": 23056242,
+      "sha256": "9a33e028ba5b9d4dcc1365094e6757d5325aff67ce1dd28b33028b538b2f5c0c"
+    },
+    "re2tt_ts-train-service_loss_3/metrics.parquet": {
+      "size": 941584,
+      "sha256": "6b346b31f92385884f40dae0fbe4fdcb3ffd941062f61c54166496cb2942ef55"
+    },
+    "re2tt_ts-train-service_loss_3/traces.parquet": {
+      "size": 24204766,
+      "sha256": "bba57910550c8d08749405807fc6d868ed35915335a362a9c87401ff53bfd2b3"
+    },
+    "re2tt_ts-train-service_mem_1/metrics.parquet": {
+      "size": 1031173,
+      "sha256": "79fab518113cf0f6f65dcb56a88673827a37cca02de67ce32256db06f47d807b"
+    },
+    "re2tt_ts-train-service_mem_1/traces.parquet": {
+      "size": 16282718,
+      "sha256": "cb98b4915680dccb6e3d4dacb7ccd732a6aca5e7638f319a008284bdef6e4b2f"
+    },
+    "re2tt_ts-train-service_mem_2/metrics.parquet": {
+      "size": 1035347,
+      "sha256": "5a04403c67e194dafb259cf757fd8caa5e13ff48a09419c0c0aec0580ea299af"
+    },
+    "re2tt_ts-train-service_mem_2/traces.parquet": {
+      "size": 15879169,
+      "sha256": "7d6fc00af1a92bac77f91db88b62f8f007a5deb34564bdad43a7ad2b7130387e"
+    },
+    "re2tt_ts-train-service_mem_3/metrics.parquet": {
+      "size": 956193,
+      "sha256": "ac5d04a06e8812e0512ec320ff964a926fe3f278763c19068b2153b72a3c1839"
+    },
+    "re2tt_ts-train-service_mem_3/traces.parquet": {
+      "size": 18483854,
+      "sha256": "984db3a2cc9e75e32943fd9bfc26d8a9fc03f531ac304bda7de316e45ac56a7f"
+    },
+    "re2tt_ts-train-service_socket_1/metrics.parquet": {
+      "size": 935385,
+      "sha256": "1a95a22d082afb237d7cb30a2d6903345cb45e9a367c34c5b9310a81602227bf"
+    },
+    "re2tt_ts-train-service_socket_1/traces.parquet": {
+      "size": 9231094,
+      "sha256": "5e0f2943f28bcd6d7c36740a987015bb0b9dec5356b6485891059f3b6ea6b9d0"
+    },
+    "re2tt_ts-train-service_socket_2/metrics.parquet": {
+      "size": 950022,
+      "sha256": "213c8ee19707a63491e60c3d871e4a2a05cb3c97d82134159ab3e3aa9c38dcf3"
+    },
+    "re2tt_ts-train-service_socket_2/traces.parquet": {
+      "size": 25911335,
+      "sha256": "5c34b6c279b445adf948040bfc0cf6c91f9aa27ac611cceff88fdbe8397d2f81"
+    },
+    "re2tt_ts-train-service_socket_3/metrics.parquet": {
+      "size": 1020513,
+      "sha256": "011d2e2ace36a792795d3f1bf3dfbc8eb71d7d1196a7127159d033df706231df"
+    },
+    "re2tt_ts-train-service_socket_3/traces.parquet": {
+      "size": 16624926,
+      "sha256": "4374198b16f91b1e14fc5a47274dd6700e825ce65b63c2936d89213ca580cfe1"
+    },
+    "re2tt_ts-travel-service_cpu_1/metrics.parquet": {
+      "size": 1018038,
+      "sha256": "e105858fb95a3213476bc55302c6a870f1dbb56bd38b568085c076e089b52916"
+    },
+    "re2tt_ts-travel-service_cpu_1/traces.parquet": {
+      "size": 18338426,
+      "sha256": "6771534e2ff58c663e462a1b4dde80f916e701c4c5c55a51dc211bbf5b2f2b70"
+    },
+    "re2tt_ts-travel-service_cpu_2/metrics.parquet": {
+      "size": 923157,
+      "sha256": "7f99d3c7534f1063658932d17011833fa5e1e9b46bf99ea71ac9149755211569"
+    },
+    "re2tt_ts-travel-service_cpu_2/traces.parquet": {
+      "size": 19280588,
+      "sha256": "8e81e78548820ac5144ac8f82afbc781839b408b6a2d6f357e2853a4ed4cd439"
+    },
+    "re2tt_ts-travel-service_cpu_3/metrics.parquet": {
+      "size": 924994,
+      "sha256": "1586665e4dfcc0b59bfe969495843fe64ecd5fa18e634554ec18b820ec84f890"
+    },
+    "re2tt_ts-travel-service_cpu_3/traces.parquet": {
+      "size": 19199894,
+      "sha256": "3eb41189f59322b124fe1c847890b19ec4857f0f06cb1b681955d02e4be103df"
+    },
+    "re2tt_ts-travel-service_mem_1/metrics.parquet": {
+      "size": 931939,
+      "sha256": "30c6a0a1d15aeb77b8b2fae867f371ccb0726ef1d1cd91a17d019387b401a54c"
+    },
+    "re2tt_ts-travel-service_mem_1/traces.parquet": {
+      "size": 19729770,
+      "sha256": "6d6c4d1fa66108d759d7e241b891cb15fcc2b00a5a8473dc7457833d4851b78a"
+    },
+    "re2tt_ts-travel-service_mem_2/metrics.parquet": {
+      "size": 945334,
+      "sha256": "9193394a5c0a02f9a44e0c59f460faae8c4ab3db840edf157a91e5951895a30a"
+    },
+    "re2tt_ts-travel-service_mem_2/traces.parquet": {
+      "size": 20944464,
+      "sha256": "ccc8391e085e942b589981acae23eb724b57c7daba71b2584457e000202f75db"
+    },
+    "re2tt_ts-travel-service_mem_3/metrics.parquet": {
+      "size": 1019911,
+      "sha256": "a1011870fc827f1eb7d97687ee41a30a0f6629c5aebec62b0c16640a6e0245a9"
+    },
+    "re2tt_ts-travel-service_mem_3/traces.parquet": {
+      "size": 14947668,
+      "sha256": "ee015b82ec644b785b04656f6c5185e8560b528673e321fdeff1bdd7b9df1308"
+    },
+    "re2tt_ts-travel-service_socket_1/metrics.parquet": {
+      "size": 855203,
+      "sha256": "ed8628fcbadc8fafffb12c557dac2ae38f7d3649cec0fae2c4c7de5b1b082e18"
+    },
+    "re2tt_ts-travel-service_socket_1/traces.parquet": {
+      "size": 4651726,
+      "sha256": "85a16a11846c8aa11b338490b743253fc6509a240b7c9e7b4a1d32f64a85f766"
+    },
+    "re2tt_ts-travel-service_socket_2/metrics.parquet": {
+      "size": 1028115,
+      "sha256": "c3ea4e1ecf87b30158bff7f12293acf6eeedcfa7e409b927f660e90edd848092"
+    },
+    "re2tt_ts-travel-service_socket_2/traces.parquet": {
+      "size": 16926887,
+      "sha256": "636e03e615884433e8d961dc2e7ea2e1cd75bfbf8b2aa662b91140bc947626af"
+    },
+    "re2tt_ts-travel-service_socket_3/metrics.parquet": {
+      "size": 939349,
+      "sha256": "042825b9cb50343f2c1ab33039e180641df7a329aba943e6b3b554aaefa1d8c0"
+    },
+    "re2tt_ts-travel-service_socket_3/traces.parquet": {
+      "size": 19175690,
+      "sha256": "888cfae8ad5aed98f79da0d47f9a888a57e8d87788a7d0cd93c169bb32dee7c6"
+    }
+  }
+}
