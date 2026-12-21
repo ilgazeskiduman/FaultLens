@@ -1,0 +1,38 @@
+import argparse
+import json
+from pathlib import Path
+
+from .report import demo
+
+
+def nonnegative(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be nonnegative")
+    return number
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="faultlens")
+    commands = parser.add_subparsers(dest="command", required=True)
+    run = commands.add_parser("demo", help="Replay and evaluate one synthetic incident")
+    run.add_argument("--policy", choices=("fixed", "random"), default="fixed")
+    run.add_argument("--seed", type=int, default=7)
+    run.add_argument("--credits", type=nonnegative, default=8)
+    run.add_argument("--queries", type=nonnegative, default=8)
+    run.add_argument("--empty", action="store_true")
+    run.add_argument("--out", type=Path, default=Path("artifacts/demo"))
+    audit = commands.add_parser("audit", help="Audit ten pinned RE1-OB training cases")
+    audit.add_argument("--fetch", action="store_true", help="Download the archive if absent")
+    args = parser.parse_args()
+    if args.command == "audit":
+        from .re1 import pilot
+
+        result = pilot(args.fetch)
+    else:
+        result = demo(args.out, args.policy, args.seed, args.credits, args.queries, args.empty)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,15 @@
+.venv*/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+/data/
+/artifacts/
+.env*
+/.local/
+/START_CODEX.txt
+/.vscode/

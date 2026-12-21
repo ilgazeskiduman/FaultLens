@@ -1,0 +1,19 @@
+{
+  "protocol": "RE1-OB-config-v1",
+  "doi": "10.5281/zenodo.14590730",
+  "license": "CC-BY-4.0",
+  "archive": "RE1-OB.zip",
+  "size": 30966778,
+  "md5": "47cce26ed24140e8974e68f9db2a5e9c",
+  "sha256": "4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4",
+  "group_order": "sorted service and sorted fault within system",
+  "assignment": "use (fault_index - service_index) modulo 5 as column",
+  "rotations": [
+    ["train","train","train","validation","calibration"],
+    ["train","train","train","validation","calibration"],
+    ["train","train","train","validation","calibration"],
+    ["train","train","train","validation","test"],
+    ["train","train","train","test","calibration"]
+  ],
+  "pilot": "rotation column 0, repeat numbers 1 and 2 only"
+}

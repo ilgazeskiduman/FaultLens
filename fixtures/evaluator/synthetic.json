@@ -1,0 +1,7 @@
+{
+  "incident_id":"6987fff7-1976-4e72-91cf-1da844fc1926",
+  "service_id":"36cd9300-f7ce-483e-a00b-33e999c50b7a",
+  "fault_type":"synthetic-saturation",
+  "injection_time":"2025-01-01T12:00:00Z",
+  "indicator":"cpu"
+}
