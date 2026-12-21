@@ -59,9 +59,12 @@ def chart(trace: Trace) -> str:
     return "\n".join([*elements, "</g></svg>"])
 
 
-def paired_chart(rows: list[dict[str, Any]]) -> str:
+def paired_chart(rows: list[dict[str, Any]], *, tabular: bool = False) -> str:
     """Plot grouped intervals around zero in percentage points."""
-    extent = max(abs(row[k]) for row in rows for k in ("low", "high", "mad_minus_baro_top1"))
+    key_name = "xgboost_minus_logistic" if tabular else "mad_minus_baro_top1"
+    title = "XGBoost minus logistic regression" if tabular else "median-MAD minus BARO score"
+    favored = "logistic regression" if tabular else "BARO"
+    extent = max(abs(row[k]) for row in rows for k in ("low", "high", key_name))
     bound = max(5, ceil(extent * 20) * 5)
     scale = 200 / bound
     bottom = 122 + len(rows) * 51
@@ -71,7 +74,7 @@ def paired_chart(rows: list[dict[str, Any]]) -> str:
         "<title>RE1-OB training cases. Paired top-1 difference in percentage points.</title>",
         '<rect width="100%" height="100%" fill="#f6f9fc"/>',
         '<g font-family="Segoe UI, sans-serif" fill="#14263c">',
-        '<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · median-MAD minus BARO score</text>',
+        f'<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · {title}</text>',
         '<text x="26" y="61" font-size="14">RE1-OB training only · 75 incidents · 15 configuration groups · oracle onset</text>',
         '<g font-size="14" fill="#415873">',
         '<text x="26" y="97">Schedule</text>',
@@ -89,7 +92,7 @@ def paired_chart(rows: list[dict[str, Any]]) -> str:
     svg.append('</g><g font-size="15">')
     for i, row in enumerate(rows):
         y = 135 + 51 * i
-        low, high, value = (100 * row[key] for key in ("low", "high", "mad_minus_baro_top1"))
+        low, high, value = (100 * row[key] for key in ("low", "high", key_name))
         left, right, center = (415 + x * scale for x in (low, high, value))
         label = escape(f"{row['budget']} credits · {row['policy']}")
         svg.extend(
@@ -101,6 +104,6 @@ def paired_chart(rows: list[dict[str, Any]]) -> str:
             ]
         )
     svg.append(
-        f'<text x="26" y="{bottom + 24}" fill="#415873" font-size="14">Negative values favor BARO. Intervals resample entire configuration groups.</text>'
+        f'<text x="26" y="{bottom + 24}" fill="#415873" font-size="14">Negative values favor {favored}. Intervals resample entire configuration groups.</text>'
     )
     return "\n".join([*svg, "</g></g></svg>"])

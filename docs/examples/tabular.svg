@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="381" viewBox="0 0 920 381">
+<title>RE1-OB training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · XGBoost minus logistic regression</text>
+<text x="26" y="61" font-size="14">RE1-OB training only · 75 incidents · 15 configuration groups · oracle onset</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">Schedule</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-20 pp</text>
+<path d="M215.0 107V320" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V320" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">20 pp</text>
+<path d="M615.0 107V320" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">10 credits · fixed</text>
+<path d="M321.67 135H441.67 M321.67 129v12 M441.67 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="388.33" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">-2.7 [-9.3, +2.7] pp</text>
+<text x="26" y="191">20 credits · fixed</text>
+<path d="M281.67 186H401.67 M281.67 180v12 M401.67 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="348.33" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">-6.7 [-13.3, -1.3] pp</text>
+<text x="26" y="242">20 credits · random</text>
+<path d="M255.00 237H423.89 M255.00 231v12 M423.89 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="343.89" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">-7.1 [-16.0, +0.9] pp</text>
+<text x="26" y="293">50 credits · fixed</text>
+<path d="M268.33 288H415.00 M268.33 282v12 M415.00 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="361.67" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">-5.3 [-14.7, +0.0] pp</text>
+<text x="26" y="350" fill="#415873" font-size="14">Negative values favor logistic regression. Intervals resample entire configuration groups.</text>
+</g></g></svg>

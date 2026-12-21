@@ -1,0 +1,15 @@
+{
+  "protocol": "re1-ob-tabular-oof-v1",
+  "trace_digest": "8fbbe03327ab04b833ecb43fde40a2160ea08320091ecd19ffb6af42a70dec33",
+  "held_out_groups": [
+    ["2b0275ac-dc45-5cda-9f3a-1c580f41083b", "c4c46858-ac76-5024-9994-78f339b01419", "e61b7177-d409-5ab3-94b1-fd2b3a79b736"],
+    ["023fb0e0-348c-5864-a67e-6f07873b7b25", "5ba5dddc-bcc1-5413-8acc-0d6217dbb03c", "96409b1a-599a-556b-9664-ef063b31ec09"],
+    ["24fbf5bd-b786-534a-88da-27d6f0f836df", "80cf1136-89b8-5563-98a7-d96b8ad8d134", "e60b3df5-3a66-5af2-851a-4297d0c00951"],
+    ["11c6aa6b-20f6-53e0-ae5e-e07c6eee8ed8", "9c13a92d-15c3-5e90-97d3-a4f030b2feaa", "f5fdd2b9-05dc-55a6-a5e7-33f4567d1d0d"],
+    ["0f8e7b9e-a46d-5880-8994-9b1974f1acf4", "ad61e608-7f7b-52c0-8db1-6d248643b566", "cc6c5cc4-f299-5e74-a31a-b5b3a94ff794"]
+  ],
+  "channels": ["re1_cpu", "re1_mem", "re1_latency", "latency-90", "latency-50", "load", "workload"],
+  "features": ["requested", "observed", "signed_shift", "absolute_shift", "peak_shift", "relative_shift_rank"],
+  "logistic": {"C": 0.25, "solver": "lbfgs", "max_iter": 1000, "random_state": 73},
+  "xgboost": {"objective": "binary:logistic", "device": "cpu", "tree_method": "hist", "n_jobs": 1, "max_depth": 2, "learning_rate": 0.08, "n_estimators": 40, "min_child_weight": 3, "reg_lambda": 2.0, "subsample": 1.0, "colsample_bytree": 1.0, "random_state": 73}
+}
