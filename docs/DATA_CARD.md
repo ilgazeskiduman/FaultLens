@@ -1,4 +1,24 @@
-# RE1 Online Boutique · data card
+# RCAEval · data card
+
+## Sprint 05 · trace availability and RE2 Online Boutique
+
+Pham et al., [RCAEval Parquet dataset](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md), revision `8b6c06a7a15bcecdbf70b611a13b789c5925dc17`. The dataset card declares MIT for this distribution. The earlier Zenodo distribution has a separate license below. The project publishes aggregate measurements and [checksums](../configs/graph.json). No Parquet payloads are redistributed.
+
+The [verified index](examples/graph-inventory.json) contains 735 cases. The table counts records where the index reports traces and a positive span count. This is metadata coverage. Only the selected RE2-OB training traces were checked for viable parent-child links.
+
+| Suite | Online Boutique | Sock Shop | Train Ticket |
+| --- | ---: | ---: | ---: |
+| RE1 | 0/125 | 0/125 | 0/125 |
+| RE2 | 90/90 | 0/90 | 90/90 |
+| RE3 | 30/30 | 0/30 | 30/30 |
+
+The [training adapter](../src/faultlens/graph_data.py) verifies file sizes and SHA-256 against the pinned file metadata. The index contains annotations, so it stays on the trusted side of evaluation. The [split rule](adr/0006-graph.md) assigns 45/15/15/15 RE2-OB cases to training, validation, calibration and test. The manifest contains the index and just the training metrics and traces. No logs are needed. In the original 90 cases, only five application services receive injected faults. All ten application services remain candidates.
+
+Metric timestamps use Unix seconds. CPU is in source units. The existing `re1_cpu` feature key represents this same measurement in the RE2 adapter, with distinct source `re2-ob-v1`. Span timestamps use microseconds and must agree with the millisecond field. We assume duration in microseconds and immediate availability on span completion. Each snapshot uses completed parent-child pairs in the same trace, with unique eligible span IDs, a bounded time interval and distinct mapped services. The mapping uses `frontendservice` for metric prefix `frontend` and otherwise exact names. No Redis, external aliases, unknown endpoints or inferred edges enter the graph.
+
+Only seven application services appear in the training traces. A missing edge is ambiguous. Telemetry sampling, clock skew and exporter delays could all affect coverage. Message weights use counts. Reported p95 is the child span duration. Status codes were incomplete and error rates remain unknown. The graph can encode service roles even when explicit identity fields are removed. A result on this single deployment cannot establish cross-system transfer.
+
+# RE1 Online Boutique
 
 ## Source and permission
 

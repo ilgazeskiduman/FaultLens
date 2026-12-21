@@ -1,3 +1,60 @@
+# FaultLens · Sprint 05 reproducibility report
+
+**Version 0.5.0** · CPython 3.13.1 on Windows x64. CPU-only fitting, same locked dependencies. [Sprint scope](../SPRINT_05.md) · [Observed graph protocol](adr/0006-graph.md) · [Inventory](examples/graph-inventory.json) · [Measured aggregate](examples/graph.json)
+
+## Directed GraphSAGE on RE2-OB
+
+The [inventory adapter](../src/faultlens/graph_data.py) counted 240 traced cases in four of the nine RCAEval datasets. The [data card](DATA_CARD.md) describes the 735-case index, license, selection and trace assumptions. The local run verified 91 pinned Parquet files totaling 436,368,649 bytes. Only 45 training cases supplied metric and trace payloads. The remaining RE2-OB partitions each contain 15 cases. Their telemetry and the previous RE1 holdouts stayed sealed.
+
+| Model | Top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: |
+| Temporal GraphSAGE | 33/45 (73.3%) | 38/45 (84.4%) | .814 |
+| Same network without messages | 32/45 (71.1%) | 40/45 (88.9%) | .799 |
+
+Both models ranked the root first in 30 cases and missed it in ten. GraphSAGE alone succeeded in three and the control alone in two. The paired top-1 difference was +2.2 percentage points with a 95% bootstrap interval of [−8.9, +11.2]. The 2,000 draws resampled 15 configurations with predictions fixed. The control had better top-3 accuracy. There is insufficient evidence to select GraphSAGE over the control.
+
+- The [graph builder](../src/faultlens/graph_data.py) counted 168,216 eligible cross-service parent-child associations in the 32 seconds before known onset. In 44 cases nine directed edges connected seven services. In one case two edges connected three. All ten candidates remained eligible. The snapshots totaled 95,861 encoded bytes and were provided as initial context outside the CPU budget. Trace collection overhead is unpriced.
+- Ten one-credit CPU queries per case yielded 28,799 of 28,800 possible readings. The missing sample stayed masked. Average scanned and returned CPU bytes were 155,377 and 18,607 per incident. No failed queries, unavailable windows or abstentions.
+- The [model](../src/faultlens/graphsage.py) learns a temporal convolution and two directed message layers. The [evaluator](../src/faultlens/graph_eval.py) disables both directions in the control. Each fold uses 27 cases for optimization, nine for stopping and 36 for the fresh refit. The remaining nine supply outer predictions. Three seeds were averaged before ranking. The five folds produced 90 ensemble rankings from 45 distinct incidents.
+- These are uncalibrated rankings at known onset on one system. The graph can reveal structural roles. Counts reflect instrumentation and the assumption that completed spans were immediately available. The experiment does not establish causality or transfer. Next, audit Train Ticket service mapping and trace clocks and test whether the observed structure helps beyond service role and degree.
+
+## Commands and verification
+
+Use the [locked setup](../README.md) at the repository root. The index and training payloads were fetched once with the pinned downloader. Subsequent runs can omit `--fetch`. The timed offline invocation took 13.08 s, including 7.87 s for inventory, verification and replay, excluding interpreter startup and final manifest writing.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+faultlens graph --inventory --fetch
+faultlens graph --fetch --out artifacts/graph-verify
+python -W error::RuntimeWarning -m faultlens.cli graph
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+python -m pytest -q checks/test_graph_public.py
+```
+
+Ruff, formatting, strict mypy (35 files) and pip check passed. **124 offline tests passed in 8.22 s**. The [graph tests](../tests/test_graph.py) cover trace isolation, completed spans, missing edges, message direction, permutations, gradients and checksums. The [public reproduction](../checks/test_graph_public.py) independently reloaded both saved ensembles and checked the scores, acquisition hashes, timing boundaries, split membership and aggregate. Its standalone rerun passed in 24.48 s.
+
+The independent wheel environment used the same lockfile. **129 passed, 0 failed, 0 skipped in 123.28 s**, including four RE1 checks and one RE2 check. The synthetic demo matched byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint05-tests.xml
+faultlens demo
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+```
+
+Verified all 14 manifest entries under `artifacts/graph/`, including local fold models, predictions, acquisition traces, JSON and Parquet tables. Aggregate SHA-256 `64ba0555c7ed91c965b1862e4102d2f06fa1687e9e6af91592d0cedf877f80ef`. The [workflow](../.github/workflows/ci.yml) keeps PR checks offline and adds a separate manual `graph_data` option for the full reproduction.
+
 # FaultLens · Sprint 04 reproducibility report
 
 **Version 0.4.0** · Windows x64, CPython 3.13.1, single-threaded CPU fitting with the existing locked dependencies. [Sprint scope](../SPRINT_04.md) · [Protocol](adr/0005-temporal.md) · [Settings](../configs/temporal.json) · [Measured aggregate](examples/temporal.json)
