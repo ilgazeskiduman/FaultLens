@@ -1,4 +1,61 @@
-# FaultLens · Sprint 02 reproducibility report
+# FaultLens · Sprint 03 reproducibility report
+
+**Version 0.3.0** · CPython 3.13.1 on Windows 11 x64. The CPU-only [tabular comparison](../SPRINT_03.md) uses the existing training split. No validation, calibration or test payloads were opened. The [protocol](adr/0004-tabular.md) and [fold assignments](../configs/tabular.json) were fixed before fitting.
+
+## Grouped out-of-fold results
+
+[Aggregate JSON](examples/tabular.json) · [Paired differences](examples/tabular.svg) · [Data card](DATA_CARD.md)
+
+| Schedule | Credits | Logistic top-1 | Top-3 | MRR | XGBoost top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 10 | 74.7% | 82.7% | .808 | 72.0% | 82.7% | .801 |
+| CPU and memory | 20 | 78.7% | 84.0% | .832 | 72.0% | 84.0% | .797 |
+| CPU then random | 20 | 80.9% | 92.0% | .868 | 73.8% | 88.9% | .820 |
+| Full catalogue | 50 | 89.3% | 100.0% | .938 | 84.0% | 94.7% | .900 |
+
+On the primary 10-credit schedule, XGBoost had 54 correct first choices and logistic regression had 56. The paired difference was −2.7 percentage points with a 95% group bootstrap interval of [−9.3, +2.7]. The interval includes zero. At the exploratory fixed 20-credit schedule the difference was −6.7 points [−13.3, −1.3]. No multiple-comparison adjustment, refitting inside bootstrap draws or final test. Do not interpret the observed advantage as a release decision.
+
+Five folds each trained on 12 groups and scored the remaining three groups. Each configuration has five cases. Repeated acquisition seeds stay in the same fold and share one case's weight. Across four schedules and two models this gives 40 fits, 450 distinct trajectories and 1,800 output rows including both statistical references. The effective incident denominator remains 75. Both statistical baselines reproduced the previous metrics. No failed episodes or abstentions occurred. The costs are shared across rankers. These are oracle-onset, uncalibrated rankings.
+
+## Implementation and verification
+
+- [Input checks](../src/faultlens/folds.py) enforce the trace digest, scope, ledger, feature order, groups and seed completeness. [Feature projection and fitting](../src/faultlens/tabular.py) use numeric matrices. [Evaluation](../src/faultlens/crossfit.py) joins evaluation targets after prediction and saves the fold artifacts. Only the fit-side binary labels are passed to estimators.
+- Pinned scikit-learn 1.7.2, xgboost-cpu 3.1.3, NumPy 2.3.5 and SciPy 1.16.3. XGBoost reported CUDA disabled. The first run triggered a roundoff warning when scaling constant masks with uniform one-third weights. Using the equivalent unweighted moments for equal weights resolved it. Classifier weights remain unchanged. The rerun treated numerical warnings as errors and reproduced the aggregate exactly.
+- Default suite **98 passed**. Installed wheel **101 passed, 0 failed, 0 skipped in 40.47 s** including three archive-backed checks. Ruff, formatting, strict mypy (26 Python files), pip check and the synthetic demo comparison passed. The new tests verify saved model scores, train-only moments, grouped folds, seed weighting, evidence identity, statistical references and artifact hashes.
+- Outputs under `artifacts/tabular/` include eval.json, paired.svg, predictions.jsonl, metrics and per_case in JSON and Parquet, fits.json, 20 paired model files, timings and manifest.json. Local JUnit report at `artifacts/sprint03-tests.xml`. Aggregate SHA-256 `e532c732581dba4024874c4484bc09eb4f77f88b8d5aa9d15bf0d7798dd28785`.
+
+## Commands
+
+From the repository root with the Python 3.13 virtual environment on PATH. The local run reused the checksum-verified public archive and Sprint 02 traces. The [README](../README.md) includes fresh setup and download steps.
+
+```powershell
+python -m pip install --no-index --find-links .venv/wheelhouse -r requirements.lock
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tabular
+python -m pytest -q tests
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+```
+
+For the independent installation, use the locked environment described in Sprint 01 with updated dependencies.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --find-links .venv/wheelhouse -r requirements.lock
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pytest -q tests checks --junitxml=artifacts/sprint03-tests.xml
+faultlens demo
+```
+
+[CI](../.github/workflows/ci.yml) runs the offline suite on PRs to main and main pushes. Manual dispatch can add public data checks. The counts here refer to local execution. The owner controls merging. Next research task is to audit configuration support across systems before any external evaluation. Keep the original test sealed.
+
+---
+
+# Sprint 02 · historical reproducibility report
 
 **Version 0.2.0** · Windows 11 x64, CPython 3.13.1, CPU only. The [Sprint 02 scope](../SPRINT_02.md) follows the previous handoff. All results below use **training cases with oracle onset**. No tuning, training, calibrated decisions or held-out evaluation occurred.
 
