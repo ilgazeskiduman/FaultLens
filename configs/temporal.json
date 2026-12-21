@@ -1,0 +1,13 @@
+{
+  "protocol": "re1-ob-temporal-v1",
+  "fixed_budgets": [10, 20],
+  "primary_budget": 10,
+  "primary_contrast": "temporal_minus_summary",
+  "seeds": [7, 17, 27],
+  "width": 5,
+  "filters": 8,
+  "max_epochs": 40,
+  "patience": 6,
+  "learning_rate": 0.025,
+  "l2": 0.001
+}

@@ -60,7 +60,9 @@ def aggregate(
     """First average repeats of one incident across seeds, then resample whole groups."""
     metrics = []
     contrasts = []
-    expected = {(b, "fixed") for b in cfg["fixed_budgets"]} | {(cfg["random_budget"], "random")}
+    expected = {(b, "fixed") for b in cfg["fixed_budgets"]}
+    if cfg.get("random_budget") is not None:
+        expected.add((cfg["random_budget"], "random"))
     by_case: dict[tuple[int, str], dict[str, list[Row]]] = defaultdict(lambda: defaultdict(list))
     for row in rows:
         by_case[row["budget"], row["policy"]][row["incident_id"]].append(row)
