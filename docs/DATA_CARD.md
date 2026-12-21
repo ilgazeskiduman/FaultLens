@@ -8,6 +8,12 @@ The [upstream repository](https://github.com/phamquiluan/RCAEval/tree/3c3e25f3f5
 
 The dataset manifest lists OB, SS and TT archives for each of RE1, RE2 and RE3. The published counts of 375, 270 and 90 cases describe the source. This audit inspected only RE1-OB.zip, the smallest archive. The archive is the smallest independently checksummed unit. Its size is 30,966,778 bytes. Published MD5 47cce26ed24140e8974e68f9db2a5e9c matched. Local SHA-256 pinned in [the protocol](../configs/re1-ob.json) is 4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4.
 
+## Sprint 04 · acquired series
+
+The [temporal replay](adr/0005-temporal.md) uses the same training cases, service inventory and clock assumptions. Only CPU and memory requests can return points. The broker charges each accepted slot once and serializes second offsets with the eligible values and the summary. Unavailable responses carry an empty series. The ranker receives numeric shifts, masks, elapsed time and summaries. Identifiers and absolute times stay outside its inputs.
+
+The two schedules produced 2,250 paid slots including CPU slots repeated across schedules. All returned 64 points, so the public-data results cannot measure resilience to missing samples or delayed arrivals. Synthetic tests cover both. The models use training-side labels for optimization and inner stopping. The outer predictions are scored separately. RE1-OB provides no verified call graph for this comparison.
+
 ## Sprint 02 · training comparison
 
 The [training adapter](../src/faultlens/training.py) reads exactly the 75 training cases from the same pinned archive. This includes the original ten-case pilot. The archive-backed guard verified 150 payload reads, two per training case. It rejects any read outside the training allowlist. Validation, calibration and test payloads stay sealed.
