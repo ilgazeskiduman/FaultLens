@@ -1,4 +1,61 @@
-# Sprint 01 · Reproducibility report
+# FaultLens · Sprint 02 reproducibility report
+
+**Version 0.2.0** · Windows 11 x64, CPython 3.13.1, CPU only. The [Sprint 02 scope](../SPRINT_02.md) follows the previous handoff. All results below use **training cases with oracle onset**. No tuning, training, calibrated decisions or held-out evaluation occurred.
+
+## Results
+
+[Aggregate JSON](examples/re1-training.json) · [Paired intervals](examples/paired.svg) · [Frozen configuration](../configs/re1-training.json) · [Decision record](adr/0003-training-replay.md) · [Data card](DATA_CARD.md)
+
+75 RE1-OB training incidents in 15 groups produced 450 replay episodes and 900 paired-method output rows. Both methods reused the same evidence in each episode. There were 10,500 charged queries, 556 unavailable responses, zero failed episodes and zero abstentions. Every output was an uncalibrated candidate set. The validation, calibration and frozen test partitions remain sealed.
+
+| Schedule | Credits | MAD top-1 | MAD top-3 | MAD MRR | BARO score top-1 | BARO score top-3 | BARO score MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed CPU | 10 | 62.7% | 76.0% | .723 | 72.0% | 86.7% | .810 |
+| Fixed CPU and memory | 20 | 60.0% | 77.3% | .710 | 64.0% | 85.3% | .752 |
+| CPU then random | 20 | 62.2% | 83.1% | .743 | 65.3% | 90.7% | .784 |
+| Fixed full catalogue | 50 | 66.7% | 85.3% | .775 | 76.0% | 92.0% | .852 |
+
+MRR means mean reciprocal rank. Fixed runs have 75 cases each. Random acquisition uses seeds 7, 17 and 27 with seed-level outcomes averaged per incident. Full catalogue means the 50 allowed service-channel queries within 64 seconds. All paired 95% top-1 bootstrap intervals included zero. The CPU-only difference (MAD minus BARO score) was −9.3 percentage points with an interval from −22.7 to +4.0 points. The small, grouped training cohort cannot establish generalization or method superiority.
+
+An exploratory paired check of the fixed 10 and 20 credit results found 9 losses and 3 gains in correct BARO first choices after memory was added. MAD had 3 losses and 1 gain. Additional channels can change the maximum score, including when the new signal belongs to a non-root service. No budget or threshold was changed in response.
+
+## Reproduction and checks
+
+Use the [setup instructions](../README.md) from the project root. With the existing virtual environment, refresh the package after pulling. All dependencies remain pinned. The public archive is required only for the audit, benchmark and two integration checks.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+python -m pip install --no-deps --no-index --no-build-isolation -e .
+python -m pip check
+faultlens audit --fetch
+faultlens benchmark
+python -m pytest -q
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+```
+
+The run used the verified archive already present locally. A second isolated environment used the existing Sprint 01 locked dependencies and a rebuilt, non-editable wheel.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint02-tests.xml
+```
+
+- Offline tests passed 86/86. The installed wheel passed 88/88 including both archive checks, zero failures or skips in 27.37 s. Ruff lint, formatting and strict mypy passed across 21 Python files. Both environments passed pip check.
+- The [archive-backed comparison test](../checks/test_training_public.py) rejected any access outside the training split, checked paired hashes and observation references across all episodes and independently recomputed the CPU-only BARO service ranking from CSV for all 75 cases. The original synthetic JSON and SVG examples still match byte for byte.
+- The [benchmark command](../src/faultlens/benchmark.py) writes eval.json, paired.svg, per_case and metrics in JSON and Parquet, traces.jsonl, timing.json and manifest.json under artifacts/re1-training/. The two CLI runs matched across the six common deterministic outputs. The second added paired.svg. The installed-wheel check also reproduced the aggregate JSON and chart. Timing varies and is hashed separately.
+- Aggregate SHA-256 is `a354b0a129eb61e8e2d17a23e75e2b7af30401132376b652e95702c7606c4fb1`. Protocol SHA-256 is `55dd1701d6c1f7307b13aeb502fa2b21a3321f8241a3ff50875d09530c610e4a`. Keep the local data, per-case metrics, evidence traces and evaluator labels out of Git.
+
+**Limits and next step** — The [scoring code](../src/faultlens/scorers.py) implements a bounded adaptation of the upstream BARO ranking rule. No end-to-end paper reproduction, online detection or causal discovery. The original test partition has only two configurations from one fault family. Before further evaluation, pre-register a broader multi-system grouped design, retain the existing holdout and compare a train-only tabular baseline under matched retrieval. No Linux run has been performed.
+
+---
+
+# Sprint 01 · historical reproducibility report
 
 **Implemented and checked on Windows 11 x64 with CPython 3.13.1.** The sprint covers offline simulation and a limited public parser audit. No real benchmark accuracy, calibration, neural training, LLM, deployment or production-readiness claim. The [private repository](https://github.com/ilgazeskiduman/FaultLens) uses the `main` branch. Raw data, protected labels and local runs stay outside version control. The default synthetic example is included under [docs/examples](examples/).
 
@@ -82,7 +139,7 @@ python -m pip install --no-index --find-links .venv\wheelhouse -r requirements.l
 python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
 python -m pip check
 faultlens demo --out artifacts/clean
-python -m pytest -q tests checks --junitxml=artifacts/tests.xml
+python -m pytest -q tests/test_pipeline.py tests/test_replay.py tests/test_re1.py checks/test_public_pilot.py --junitxml=artifacts/tests.xml
 python -c "import json;from pathlib import Path; m=lambda x: json.loads((Path('artifacts')/x/'manifest.json').read_bytes()); assert len(m('demo')['files'])==6 and m('demo')['files']==m('clean')['files'];print('six checksums match')"
 ```
 
@@ -94,4 +151,4 @@ python -c "import json;from pathlib import Path; m=lambda x: json.loads((Path('a
 - Tests live in tests/ with the explicit real-data check in checks/. Local outputs, raw archive, staging and protected evaluator files are Git-ignored.
 - Limits include trusted in-process isolation, a synchronous deadline check without hard interruption, metrics-only summaries, no durable worker resume, no Linux execution and no release license selected. No user credentials or private telemetry are needed.
 
-**Recommended Sprint 02, pending approval** — Validate units, aliases and missing-channel masks on training data. Freeze a broader grouped protocol and measured tariff before comparing the statistical baseline with a compatible published reference under separately reported full and masked retrieval. Keep the pilot holdout sealed.
+**Original Sprint 02 recommendation** — Validate units, aliases and missing-channel masks on training data. Freeze a broader grouped protocol and measured tariff before comparing the statistical baseline with a compatible published reference under separately reported full and masked retrieval. Keep the pilot holdout sealed.
