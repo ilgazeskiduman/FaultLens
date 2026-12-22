@@ -16,7 +16,7 @@ from .benchmark import Row, aggregate, protocol
 from .comparison import Schedule
 from .contracts import digest, encoded
 from .crossfit import predictions, write_tables
-from .evaluation import score_service
+from .evaluation import score_service, top_tie
 from .folds import CONFIG_HASH, Episode, configuration, fit_batch, partitions, training_index
 from .re1 import SPLIT_HASH
 from .replay import EvidenceBroker
@@ -120,6 +120,8 @@ def record_predictions(
     targets: dict[UUID, UUID],
     methods: tuple[str, ...],
     nodes: tuple[UUID, ...] = INVENTORY,
+    *,
+    audit_ties: bool = False,
 ) -> list[Row]:
     rows: list[Row] = []
     for i, e in enumerate(held):
@@ -138,6 +140,7 @@ def record_predictions(
             rows.append(
                 {
                     **score_service(d, e.incident, targets[e.incident]),
+                    **(top_tie(d.ranking, targets[e.incident]) if audit_ties else {}),
                     **e.schedule.wire(),
                     "group": str(e.group),
                     "fold": e.fold,

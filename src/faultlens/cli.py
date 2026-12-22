@@ -52,8 +52,17 @@ def main() -> None:
     local.add_argument(
         "--fetch", action="store_true", help="Fetch missing training files for both systems"
     )
+    baselines = commands.add_parser("tt-baselines", help="Compare five local Train Ticket rankers")
+    baselines.add_argument("--out", type=Path, default=Path("artifacts/tt-baselines"))
+    baselines.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "in-domain":
+    if args.command == "tt-baselines":
+        from .tt_baselines import run_baselines
+
+        result = run_baselines(args.out, args.fetch)
+    elif args.command == "in-domain":
         from .in_domain import run_in_domain
 
         result = run_in_domain(args.out, args.fetch)

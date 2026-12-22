@@ -23,6 +23,10 @@ on:
         description: Compare local Train Ticket fits and frozen transfer (1.25 GB)
         type: boolean
         default: false
+      tt_baselines_data:
+        description: Compare five local Train Ticket rankers (813 MB)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,7 +74,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.public_data
         run: |
           faultlens audit --fetch
-          python -m pytest -q checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py
+          python -m pytest -q checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py --ignore=checks/test_tt_baselines_public.py
       - name: Reproduce the directed GraphSAGE comparison
         if: github.event_name == 'workflow_dispatch' && inputs.graph_data
         run: |
@@ -86,3 +90,8 @@ jobs:
         run: |
           faultlens in-domain --fetch
           python -m pytest -q checks/test_in_domain_public.py
+      - name: Reproduce the Train Ticket ranker comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.tt_baselines_data
+        run: |
+          faultlens tt-baselines --fetch
+          python -m pytest -q checks/test_tt_baselines_public.py

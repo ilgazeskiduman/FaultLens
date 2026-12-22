@@ -1,3 +1,67 @@
+# FaultLens · Sprint 08 reproducibility report
+
+**Version 0.8.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_08.md) · [Protocol](adr/0009-tt-baselines.md) · [Settings](../configs/tt-baselines.json) · [Aggregate](examples/tt-baselines.json) · [Paired intervals](examples/tt-baselines.svg)
+
+## Five rankers on Train Ticket
+
+GraphSAGE placed the injected service first in two more incidents than each tabular model. It gained seven cases and lost five against XGBoost. The difference is uncertain across configurations. Only the interval against Median-MAD excludes zero.
+
+| Ranker | Top-1 | Top-3 | MRR | Tied first | Expected top-1 with uniform ties |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GraphSAGE | 17/45 (37.8%) | 26/45 (57.8%) | .505 | 0 | 37.8% |
+| XGBoost | 15/45 (33.3%) | 24/45 (53.3%) | .471 | 8 | 34.4% |
+| Logistic regression | 15/45 (33.3%) | 23/45 (51.1%) | .473 | 0 | 33.3% |
+| BARO score | 13/45 (28.9%) | 21/45 (46.7%) | .441 | 0 | 28.9% |
+| Median-MAD | 7/45 (15.6%) | 13/45 (28.9%) | .282 | 0 | 15.6% |
+
+| GraphSAGE minus baseline | Gained / lost / unchanged | Top-1 difference in percentage points | Paired 95% interval |
+| --- | ---: | ---: | ---: |
+| XGBoost | 7 / 5 / 33 | +4.4 | [−11.1, +20.0] |
+| Logistic regression | 6 / 4 / 35 | +4.4 | [−6.7, +15.6] |
+| BARO score | 8 / 4 / 33 | +8.9 | [−2.2, +20.0] |
+| Median-MAD | 13 / 3 / 29 | +22.2 | [+6.7, +35.6] |
+
+The [runner](../src/faultlens/tt_baselines.py) verified the Sprint 07 trace before fitting. The five methods shared 1,845 paid CPU queries with 118,066 readings and 14 missing positions across 45 incidents. Mean scanned and returned bytes per case were 638,418 and 77,805. The up-front graph snapshots totaled 426,754 additional bytes. Two cases had no eligible links. All 225 rankings covered 41 services with zero failed acquisitions, unavailable responses or abstentions. The primary ranking breaks ties by inventory order. The final column estimates sensitivity to that choice.
+
+Each of five folds held out nine cases across three configurations. The tabular estimators used 1,476 service rows per fit with 36 positives. Only the six CPU fields can be nonzero. Logistic regression standardized on those training rows. XGBoost used unscaled features. GraphSAGE used ordered samples and call edges, selected epochs on a grouped 27/9 split and refit on all 36 cases for each of three seeds. The aggregate field `seeds` counts acquisition schedules. All 45 GraphSAGE rankings, including scores, matched the Sprint 07 local run exactly. BARO used the peak-over-IQR localization score at known onset. This experiment does not measure detection or isolate the effect of topology.
+
+The paired intervals use 2,000 bootstrap draws of 15 configurations with fixed predictions and no multiple-comparison adjustment. The earlier GraphSAGE results were known. Only five services were injected. These findings are exploratory and cover the training partition only. Validation, calibration and test telemetry stayed sealed. Next, compare query budgets on the same folds, including a check for how often the failing service receives a query.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md) from the repository root. For an empty cache, run `faultlens tt-baselines --fetch` to obtain the pinned Train Ticket subset. The measured run below used the existing cache and took 24.20 s including 13.88 s for acquisition and verification, excluding startup and final manifest writing.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-baselines
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+python -m pytest -q checks/test_tt_baselines_public.py --tb=short
+```
+
+Ruff, formatting, strict mypy (44 files) and pip check passed. **152 offline tests passed in 5.10 s** including [seven new tests](../tests/test_tt_baselines.py) covering candidate labels, training scope, tie handling, the chart and trace integrity. The [public check](../checks/test_tt_baselines_public.py) passed in 25.47 s. It reloads every learned model and recomputes statistical scores from individual measurements. It checks all 225 predictions, group membership, query costs, published metrics, chart and output checksums.
+
+The independent wheel installation passed **160 tests in 177.72 s** including eight public-data checks. No failures or skips. The synthetic demo matched the committed example byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint08-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+```
+
+Verified all 14 files plus timing under `artifacts/tt-baselines/`. The aggregate SHA-256 is `1ade44c20c9afd50f0137402366b04f0b987f833dfdf537bff62c36002502294`. Only the aggregate and chart are published. The [CI workflow](../.github/workflows/ci.yml) keeps pull requests offline and exposes the Train Ticket run through the manual `tt_baselines_data` option.
+
 # FaultLens · Sprint 07 reproducibility report
 
 **Version 0.7.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_07.md) · [Protocol](adr/0008-in-domain.md) · [Settings](../configs/in-domain.json) · [Measured aggregate](examples/in-domain.json)
