@@ -11,7 +11,7 @@ METHODS: tuple[Method, ...] = ("median-mad", "baro-score")
 
 
 class Schedule(Contract):
-    policy: Literal["fixed", "random"]
+    policy: Literal["fixed", "random", "centrality", "neighborhood"]
     budget: int
     seed: int | None = None
 
@@ -21,6 +21,8 @@ def order(count: int, initial: int, schedule: Schedule, rng: Random | None) -> l
         raise ValueError("invalid acquisition budget")
     if schedule.policy == "fixed":
         return list(range(schedule.budget))
+    if schedule.policy != "random":
+        raise ValueError("graph policies require a call snapshot")
     if rng is None:
         raise ValueError("missing random stream")
     return list(range(initial)) + rng.sample(range(initial, count), schedule.budget - initial)

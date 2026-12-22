@@ -18,6 +18,7 @@ from .contracts import digest, encoded
 from .crossfit import predictions, write_tables
 from .evaluation import score_service, top_tie
 from .folds import CONFIG_HASH, Episode, configuration, fit_batch, partitions, training_index
+from .graph_policy import choose, neighbors
 from .re1 import SPLIT_HASH
 from .replay import EvidenceBroker
 from .report import sha, write_json
@@ -61,7 +62,7 @@ def acquire_series(
         raise ValueError("schedule and broker limits differ")
     b.advance(b.spec.horizon_end)
     actions = b.available_actions()
-    if schedule.policy == "random":
+    if schedule.policy != "fixed":
         if (
             schedule.seed is None
             or permutation is None
@@ -71,8 +72,23 @@ def acquire_series(
     elif permutation is not None or schedule.seed is not None:
         raise ValueError("unexpected fixed order override")
     order = permutation if permutation is not None else tuple(range(len(actions)))
-    for index in order[:budget]:
-        b.request(actions[index])
+    if schedule.policy in ("centrality", "neighborhood"):
+        nodes = b.spec.allowed_service_ids
+        if (
+            b.spec.system_id != "RE2-TT"
+            or tuple(q.service_id for q in actions) != nodes
+            or any(q.feature != "re1_cpu" for q in actions)
+        ):
+            raise ValueError("unexpected graph policy catalogue")
+        links = neighbors(nodes, b.graph)
+        ties = tuple(nodes[i] for i in order)
+        for _ in range(budget):
+            node = choose(schedule.policy, ties, links, b.evidence)
+            if b.request(actions[nodes.index(node)]) is None:
+                raise ValueError("graph acquisition failed")
+    else:
+        for index in order[:budget]:
+            b.request(actions[index])
     trace = {
         "spec": b.spec.wire(),
         "schedule": schedule.wire(),

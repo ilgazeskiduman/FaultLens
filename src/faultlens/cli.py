@@ -64,8 +64,19 @@ def main() -> None:
     budgets.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    policies = commands.add_parser(
+        "tt-policies", help="Compare graph-guided and random Train Ticket queries"
+    )
+    policies.add_argument("--out", type=Path, default=Path("artifacts/tt-policies"))
+    policies.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-budgets":
+    if args.command == "tt-policies":
+        from .tt_policies import run_policies
+
+        result = run_policies(args.out, args.fetch)
+    elif args.command == "tt-budgets":
         from .tt_budgets import run_budgets
 
         result = run_budgets(args.out, args.fetch)

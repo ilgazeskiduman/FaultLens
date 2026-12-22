@@ -56,13 +56,14 @@ def aggregate(
     *,
     methods: tuple[str, ...] = METHODS,
     contrast: str = "mad_minus_baro_top1",
+    seeded_policy: str = "random",
 ) -> tuple[list[Row], list[Row]]:
     """First average repeats of one incident across seeds, then resample whole groups."""
     metrics = []
     contrasts = []
     expected = {(b, "fixed") for b in cfg["fixed_budgets"]}
     if cfg.get("random_budget") is not None:
-        expected.add((cfg["random_budget"], "random"))
+        expected.add((cfg["random_budget"], seeded_policy))
     by_case: dict[tuple[int, str], dict[str, list[Row]]] = defaultdict(lambda: defaultdict(list))
     for row in rows:
         by_case[row["budget"], row["policy"]][row["incident_id"]].append(row)
@@ -70,7 +71,7 @@ def aggregate(
         raise ValueError("missing or unexpected schedule")
     population: dict[str, str] | None = None
     for (budget, policy), cases in sorted(by_case.items()):
-        seeds = cfg["random_seeds"] if policy == "random" else [None]
+        seeds = cfg["random_seeds"] if policy == seeded_policy else [None]
         pairs = {(seed, m) for seed in seeds for m in methods}
         identities = {key: repeats[0]["group"] for key, repeats in cases.items()}
         if len(cases) != cfg["cases"] or (population is not None and population != identities):

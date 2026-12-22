@@ -4,7 +4,29 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Train Ticket budget results](docs/examples/tt-budgets.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Train Ticket policy results](docs/examples/tt-policies.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Which services should we query first?
+
+**With 20 queries, GraphSAGE placed the failing service first in 32.6% of replays using degree centrality, 31.1% using neighborhood expansion and 20.7% using random selection.** Centrality reached the injected service in 105 of 135 replays, compared with 67 for random. Reaching the service and ranking it first are separate outcomes.
+
+![Train Ticket query policies across five budgets. Root query coverage is shown separately from top-1 accuracy for each of the five rankers.](docs/examples/tt-policies.svg)
+
+| CPU queries | Random · GraphSAGE top-1 | Centrality | Neighborhood | Root queried · random / centrality / neighborhood |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 4.4% | 7.4% | 3.7% | 9.6% / 20.0% / 17.8% |
+| 10 | 7.4% | 10.4% | 12.6% | 20.7% / 36.3% / 38.5% |
+| 20 | 20.7% | 32.6% | 31.1% | 49.6% / 77.8% / 77.0% |
+| 30 | 27.4% | 34.1% | 34.1% | 74.1% / 84.4% / 84.4% |
+| 41 | 37.8% | 37.8% | 37.8% | 100% / 100% / 100% |
+
+Centrality picks services with the most distinct callers and callees. Neighborhood expansion follows the strongest CPU shift among services already queried and selects a well-connected neighbor. Both use the pre-alert call graph and break degree ties using the same random order as the reference. At 30 queries they covered the same service sets in all 135 replays. At 41 all policies share one complete endpoint.
+
+Across 5–41 queries, the normalized area under the GraphSAGE accuracy curve increased by **6.1 percentage points** with centrality and **5.9 points** with neighborhood expansion relative to random. BARO score also improved. The paired 95% intervals for XGBoost, logistic regression and Median-MAD included zero. The results do not establish a winner between the two graph policies.
+
+The experiment used 45 Train Ticket training incidents, three order seeds per partial budget and known onset. For each budget, seed and fold, we held the rankers trained on random purchases fixed while changing which services they observed. The graph was supplied outside the CPU query budget.
+
+[Sprint 10](SPRINT_10.md) · [Policy definitions](docs/adr/0011-tt-policies.md) · [All five models and paired intervals](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## How much accuracy do fewer queries cost?
 
@@ -197,6 +219,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Graph-guided versus random queries
+
+```sh
+faultlens tt-policies --fetch
+python -m pytest -q checks/test_tt_policies_public.py
+```
+
+Omit `--fetch` to use the existing Train Ticket cache offline. A fresh cache needs about 813 MB. The command rebuilds the Sprint 09 models, verifies the reference traces and scores all three policies. Open `artifacts/tt-policies/policies.svg` for the six plots and `eval.json` for the measured points and normalized areas. The public check reruns the experiment and verifies the query order at each step.
+
 ### RE2-TT · Accuracy versus CPU query cost
 
 ```sh
@@ -268,7 +299,9 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer, `in_domain_data` for local training versus transfer, `tt_baselines_data` for the five Train Ticket rankers and `tt_budgets_data` for the accuracy–cost curve. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
+
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve and `tt_policies_data` for graph-guided acquisition.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 
