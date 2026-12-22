@@ -4,7 +4,29 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Train Ticket results](docs/examples/tt-baselines.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Train Ticket budget results](docs/examples/tt-budgets.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## How much accuracy do fewer queries cost?
+
+**At 30 queries, logistic regression ranked the failing service first 30.4% of the time.** That used 26.8% fewer CPU queries than checking all 41 services. Its own full-budget accuracy was 33.3%. The paired difference was −3.0 percentage points with a 95% interval from −11.1 to +4.4. The data leave room for a substantial loss.
+
+![Train Ticket accuracy versus CPU queries. BARO score leads at 5 and 10 queries, GraphSAGE at 20 and 41, and logistic regression at 30.](docs/examples/tt-budgets.svg)
+
+| CPU queries | Root queried | GraphSAGE | XGBoost | Logistic regression | BARO score | Median-MAD |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 9.6% | 4.4% | 0.0% | 5.9% | **7.4%** | 3.7% |
+| 10 | 20.7% | 7.4% | 8.9% | 8.1% | **10.4%** | 5.2% |
+| 20 | 49.6% | **20.7%** | 20.0% | 19.3% | 17.8% | 12.6% |
+| 30 | 74.1% | 27.4% | 28.1% | **30.4%** | 24.4% | 17.8% |
+| 41 | 100.0% | **37.8%** | 33.3% | 33.3% | 28.9% | 15.6% |
+
+The five model columns show top-1 accuracy. **Root queried** counts how often a query reached the injected service. At five queries, that happened in only 13 of 135 replays. XGBoost tied for first place in 124 of those 135 replays. It scored 0% using inventory order to break ties and an expected 1.9% with uniform tie breaking.
+
+We replayed the same 45 Train Ticket training incidents at known onset. Each incident had three random service orders. Larger budgets extended the same orders, and all rankers saw the same purchases. The 41-query reference ran once per incident and reproduced Sprint 08. Each learned ranker was refit per budget and order seed with the same five grouped folds. All 41 services remained eligible. GraphSAGE also received the pre-alert call graph outside the query budget.
+
+The curve measures uniform random acquisition. The experiment did not test an adaptive policy or the exact 20% budget target. All results use the training partition.
+
+[Sprint 09](SPRINT_09.md) · [Protocol](docs/adr/0010-tt-budgets.md) · [Top-3, MRR, costs and paired intervals](docs/examples/tt-budgets.json) · [Reproduce the curve](#reproduce-the-rcaeval-comparisons)
 
 ## How does GraphSAGE compare with simpler rankers on Train Ticket?
 
@@ -175,6 +197,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Accuracy versus CPU query cost
+
+```sh
+faultlens tt-budgets --fetch
+python -m pytest -q checks/test_tt_budgets_public.py
+```
+
+Omit `--fetch` if the Train Ticket files are already cached. A fresh run downloads about 813 MB. The benchmark took 135 seconds on the local CPU with cached data. The public check runs the experiment again. Open `artifacts/tt-budgets/accuracy-cost.svg` for the curve or `eval.json` for all 25 points. The local `partial.jsonl` and `traces.jsonl` files contain the partial and full query ledgers.
+
 ### RE2-TT · Five rankers on Train Ticket
 
 ```sh
@@ -219,7 +250,7 @@ faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
 faultlens temporal
-python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py --ignore=checks/test_tt_baselines_public.py
+python -m pytest -q tests checks/test_public_pilot.py checks/test_training_public.py checks/test_tabular_public.py checks/test_temporal_public.py
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -237,7 +268,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer, `in_domain_data` for local training versus transfer and `tt_baselines_data` for the five Train Ticket rankers. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer, `in_domain_data` for local training versus transfer, `tt_baselines_data` for the five Train Ticket rankers and `tt_budgets_data` for the accuracy–cost curve. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

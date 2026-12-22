@@ -1,5 +1,9 @@
 # RCAEval · data card
 
+## Sprint 09 · Nested query budgets
+
+The [budget sweep](adr/0010-tt-budgets.md) reuses the Sprint 08 Train Ticket files, injection times, 41 candidates and five folds. Each incident contributes 12 partial replays and a single full reference. The 585 acquisitions and 2,925 model decisions still describe just 45 training incidents in 15 configurations. Each partial replay has a separate broker ledger. Hidden CPU channels remain masked. The evaluator uses labels after prediction to measure how often the sampled services include the injected one. No new data source or split was added.
+
 ## Sprint 08 · Five Train Ticket rankers
 
 The [comparison](adr/0009-tt-baselines.md) uses only the [Train Ticket pins](../configs/transfer.json) from Sprint 06. The common index and 90 training files total 812,581,656 bytes. The runner verifies the Sprint 07 target trace digest before fitting. A fresh run requires no Online Boutique telemetry. The 225 rankings share just 45 incidents, 15 service and fault configurations and five distinct injected services. Folds separate configurations. A service can recur in different folds under different faults.
