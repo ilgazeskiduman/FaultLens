@@ -45,8 +45,19 @@ def main() -> None:
     transfer.add_argument(
         "--fetch", action="store_true", help="Fetch missing source and target training files"
     )
+    local = commands.add_parser(
+        "in-domain", help="Compare grouped Train Ticket fits with frozen transfer"
+    )
+    local.add_argument("--out", type=Path, default=Path("artifacts/in-domain"))
+    local.add_argument(
+        "--fetch", action="store_true", help="Fetch missing training files for both systems"
+    )
     args = parser.parse_args()
-    if args.command == "transfer":
+    if args.command == "in-domain":
+        from .in_domain import run_in_domain
+
+        result = run_in_domain(args.out, args.fetch)
+    elif args.command == "transfer":
         from .transfer import run_transfer
 
         result = run_transfer(args.out, args.fetch)

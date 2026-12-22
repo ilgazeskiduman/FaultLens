@@ -1,0 +1,16 @@
+{
+  "protocol": "re2-tt-in-domain-v1",
+  "transfer_config_sha256": "58253881cc0b01501633e9b9e2c6d532ed44e7f6ae00fbbc234846348ff0cfe8",
+  "target_trace_sha256": "94a615abed0aaa7f77ac857eb4835d81762950416f388779539ebbe7e09c1c92",
+  "cases": 45,
+  "groups": 15,
+  "folds": 5,
+  "fixed_budgets": [41],
+  "contrasts": [
+    ["local-graphsage", "matched-graphsage"],
+    ["local-no-edge", "matched-no-edge"],
+    ["local-graphsage", "local-no-edge"],
+    ["local-graphsage", "full-graphsage"],
+    ["local-no-edge", "full-no-edge"]
+  ]
+}
