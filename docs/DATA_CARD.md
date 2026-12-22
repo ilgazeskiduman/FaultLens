@@ -1,5 +1,9 @@
 # RCAEval · data card
 
+## Sprint 11 · Policy-specific training
+
+The [refits](adr/0012-tt-retrain.md) reuse the 1,080 guided partial acquisitions from Sprint 10. The [reference pins](../configs/tt-retrain.json) cover the ordered evidence, per-case scores and aggregate. The training loader uses the verified index for group assignments and reconstructs inputs from charged CPU responses and pre-alert call edges. Each fit uses a single policy, budget and seed. Sprint 10 outcomes enter the comparison after prediction. The 17,550 replayed queries are shared across five rankers. Reusing the recordings incurs no additional telemetry purchases. No new cases or splits enter this comparison.
+
 ## Sprint 10 · Graph-guided acquisition
 
 The [policy comparison](adr/0011-tt-policies.md) uses the same pinned CPU and trace files as Sprint 09. Pre-alert snapshots cover 0–26 of the 41 candidates per incident. Two of the 45 graphs are empty. Keep these incidents, and retain every isolated service. The snapshots total 426,754 bytes across the 45 cases. This input is supplied before the first CPU purchase and accounted for separately. The graph policies use distinct neighbors from observed calls. Neighborhood expansion also uses the already purchased CPU summaries. No new files or held-out partitions are required.

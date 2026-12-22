@@ -1,3 +1,89 @@
+# FaultLens · Sprint 11 reproducibility report
+
+**Version 0.11.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_11.md) · [Protocol](adr/0012-tt-retrain.md) · [Settings](../configs/tt-retrain.json) · [Aggregate](examples/tt-retrain.json) · [Paired intervals](examples/tt-retrain.svg)
+
+## Training on Centrality and Neighborhood purchases
+
+The evaluation evidence stays fixed within each policy. Sprint 10 trained on uniformly random CPU queries. Sprint 11 trains on the same policy used for evaluation. Across the six learned comparisons, the normalized area under the top-1 accuracy curve improved by 2.84–5.90 percentage points. Five paired intervals exclude zero. The largest point estimate, GraphSAGE with Centrality, also has the widest interval.
+
+| Ranker | Query policy | Sprint 10 area | Sprint 11 area | Gain (pp) | Paired 95% interval (pp) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| GraphSAGE | Centrality | 27.44% | 33.33% | +5.90 | [−0.12, +12.59] |
+| GraphSAGE | Neighborhood | 27.23% | 32.92% | +5.69 | [+0.98, +11.45] |
+| XGBoost | Centrality | 20.75% | 24.58% | +3.83 | [+1.15, +6.82] |
+| XGBoost | Neighborhood | 20.19% | 24.63% | +4.44 | [+1.93, +6.99] |
+| Logistic regression | Centrality | 27.16% | 30.00% | +2.84 | [+1.11, +5.08] |
+| Logistic regression | Neighborhood | 26.13% | 29.74% | +3.61 | [+1.28, +6.41] |
+| BARO score | Centrality | 27.02% | 27.02% | +0.00 | [+0.00, +0.00] |
+| BARO score | Neighborhood | 25.63% | 25.63% | +0.00 | [+0.00, +0.00] |
+| Median-MAD | Centrality | 12.64% | 12.64% | +0.00 | [+0.00, +0.00] |
+| Median-MAD | Neighborhood | 12.85% | 12.85% | +0.00 | [+0.00, +0.00] |
+
+The primary summary integrates the five measured top-1 points by trapezoids over 5–41 paid CPU queries and divides by 36. Changes use unrounded values. Statistical controls are recomputed without fitting. At 41 every service is observed, so both versions use the original full-budget predictions. The 41-query point contributes no training difference.
+
+All six area gains remain positive if tied leaders share the top-1 credit equally. Under that sensitivity check, GraphSAGE gains 5.88 points for Centrality and 5.62 for Neighborhood. XGBoost gains 3.27 and 3.50, and logistic regression gains 2.74 and 3.54 respectively.
+
+## GraphSAGE by query budget
+
+| Policy | Queries | Previous top-1 | Refit top-1 | Gain (pp) | Paired 95% interval (pp) | Refit top-3 | Refit MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Centrality | 5 | 7.41% | 12.59% | +5.19 | [−3.72, +14.81] | 22.22% | 0.251 |
+| Centrality | 10 | 10.37% | 15.56% | +5.19 | [−3.70, +15.56] | 30.37% | 0.284 |
+| Centrality | 20 | 32.59% | 38.52% | +5.93 | [−3.70, +16.30] | 54.07% | 0.488 |
+| Centrality | 30 | 34.07% | 43.70% | +9.63 | [−0.74, +21.48] | 54.81% | 0.524 |
+| Centrality | 41 | 37.78% | 37.78% | +0.00 | [+0.00, +0.00] | 57.78% | 0.505 |
+| Neighborhood | 5 | 3.70% | 8.89% | +5.19 | [−0.74, +11.85] | 20.00% | 0.214 |
+| Neighborhood | 10 | 12.59% | 17.78% | +5.19 | [−0.74, +12.59] | 30.37% | 0.294 |
+| Neighborhood | 20 | 31.11% | 36.30% | +5.19 | [−4.44, +17.04] | 53.33% | 0.474 |
+| Neighborhood | 30 | 34.07% | 43.70% | +9.63 | [−0.74, +21.48] | 54.81% | 0.524 |
+| Neighborhood | 41 | 37.78% | 37.78% | +0.00 | [+0.00, +0.00] | 57.78% | 0.505 |
+
+At 30 queries GraphSAGE gained 17 correct first choices and lost four across 135 paired replays. Its new totals by acquisition seed were 19, 21 and 19 of 45. Both policies purchased identical service sets at 30 and produced 15 identical fold bundles. The 30-query result is higher than the full reference on top-1 and lower on top-3. An exploratory paired comparison against 41 gives +5.93 top-1 points [−1.48, +13.33]. This does not establish an advantage for fewer queries. At 20 queries Centrality moved from 44 to 52 correct first choices across 135 replays.
+
+The [runner](../src/faultlens/tt_retrain.py) verifies the Sprint 10 aggregate and guided ledger before fitting and checks the prior per-case results before pairing. Each of 120 bundles uses one policy, partial budget, acquisition seed and fold. Thirty-six training incidents supply 1,476 candidate rows per fit. Nine incidents from three held configurations remain outside fitting, scaling and stopping. GraphSAGE selects epochs on a grouped 27/9 split and refits on 36 for each of three model seeds. The original CPU windows, sample masks, pre-alert call graph and 41 candidates are unchanged. No new telemetry was purchased. The pre-alert graphs remain outside the CPU query budget.
+
+Replaying 1,080 acquisitions representing 17,550 charged queries produced 5,400 rankings, with no acquisition failures, unavailable responses or abstentions. The aggregate includes top-3, MRR, uniform tie sensitivity, root query coverage and byte counts. Prior results were known. The paired intervals resample 15 configurations 2,000 times with fixed predictions, equal seed counts within cases and no multiplicity correction. The 135 replays at each partial budget describe 45 incidents. All results use the training split at known onset. Validation, calibration and test telemetry remain sealed.
+
+Next, evaluate a learned acquisition rule against both policy-specific baselines using common budgets, including an explicit 8-query point for the roughly 20% retrieval target. Freeze that comparison before scoring.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md). From an empty cache run `faultlens tt-retrain --fetch`. The command builds the Sprint 10 reference if its directory is absent. If a prior run was interrupted or the reference pins fail, inspect the local files before rebuilding with `faultlens tt-policies`. The measured CPU run reused the pinned reference and took 293.79 s, including 8.24 s for verification and replay loading. Startup and final manifest writing are excluded. Other local checks ran concurrently.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-retrain
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (54 files) and pip check passed. **193 offline tests passed in 8.47 s**. The [14 new offline tests](../tests/test_tt_retrain.py) cover signed effects, interpolation, control invariance, mismatched pairs, reference integrity and output isolation. The [public check](../checks/test_tt_retrain_public.py) repeats the 120 fits, reconstructs training matrices from paid records, checks scaling and fold membership, and computes paired top-1 changes and areas from the saved decisions.
+
+The installed wheel passed **204 tests** across four runs. The offline suite plus eight earlier public checks passed 201/201 in 246.37 s. Separate public checks passed for Sprint 09 (186.72 s), Sprint 10 (243.78 s) and Sprint 11 (215.61 s). The initial Sprint 11 check ran before the example JSON was available. The complete rerun used the published aggregate and SVG. No failures or skips in the final runs. The demo matched byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+if ($LASTEXITCODE) {throw "build failed"}
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --junitxml=artifacts/sprint11-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint11-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint11-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint11-retrain.xml
+```
+
+A separate local audit verified all 221,400 service logits by reloading learned parameters and reconstructing statistical scores from raw purchased samples. All 2,160 statistical control decisions matched Sprint 10 exactly. Verified all 128 manifest entries, timing and the six plotted differences. Aggregate SHA-256 `15b0f0cff1e781485b461496ce536185d092b57d421a05688e9b58a7aed4ab07`. The [CI workflow](../.github/workflows/ci.yml) offers manual `tt_retrain_data` verification and keeps ordinary pull requests offline.
+
 # FaultLens · Sprint 10 reproducibility report
 
 **Version 0.10.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_10.md) · [Protocol](adr/0011-tt-policies.md) · [Settings](../configs/tt-policies.json) · [Aggregate](examples/tt-policies.json) · [Policy curves](examples/tt-policies.svg)
