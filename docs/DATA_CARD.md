@@ -1,5 +1,9 @@
 # RCAEval · data card
 
+## Sprint 08 · Five Train Ticket rankers
+
+The [comparison](adr/0009-tt-baselines.md) uses only the [Train Ticket pins](../configs/transfer.json) from Sprint 06. The common index and 90 training files total 812,581,656 bytes. The runner verifies the Sprint 07 target trace digest before fitting. A fresh run requires no Online Boutique telemetry. The 225 rankings share just 45 incidents, 15 service and fault configurations and five distinct injected services. Folds separate configurations. A service can recur in different folds under different faults.
+
 ## Sprint 07 · Same Train Ticket evidence, two training systems
 
 This experiment reuses the two Sprint 06 manifests without adding files. The [paired protocol](adr/0008-in-domain.md) fixes the Train Ticket acquisition trace SHA-256 before fitting. Each arm receives the same 41 CPU windows, pre-alert call snapshot, masking and candidates. The two incidents with no eligible links remain in the denominator. The configuration folds cover 15 groups with three repeated injections each. Model seeds, checkpoints and prediction arms add no independent incidents.

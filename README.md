@@ -4,7 +4,27 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Train Ticket results](docs/examples/in-domain.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Train Ticket results](docs/examples/tt-baselines.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## How does GraphSAGE compare with simpler rankers on Train Ticket?
+
+**GraphSAGE found the failing service first in 17 of 45 incidents. XGBoost and logistic regression each found it first in 15.** The two-incident lead is uncertain. Only the comparison with Median-MAD had a paired 95% interval entirely above zero.
+
+| Ranker | Top-1 | Top-3 | Mean reciprocal rank |
+| --- | ---: | ---: | ---: |
+| GraphSAGE | 17/45 (37.8%) | 26/45 (57.8%) | .505 |
+| XGBoost | 15/45 (33.3%) | 24/45 (53.3%) | .471 |
+| Logistic regression | 15/45 (33.3%) | 23/45 (51.1%) | .473 |
+| BARO score | 13/45 (28.9%) | 21/45 (46.7%) | .441 |
+| Median-MAD | 7/45 (15.6%) | 13/45 (28.9%) | .282 |
+
+![GraphSAGE top-1 gains in percentage points with paired 95% intervals. Only the gain over Median-MAD excludes zero.](docs/examples/tt-baselines.svg)
+
+Each method used the same 41 CPU queries per incident. GraphSAGE also used sample order and the supplied pre-alert call graph. The other methods used summaries of the acquired samples. We supplied the fault onset to all methods, so BARO evaluates its localization score only. XGBoost tied for first place on eight incidents. Choosing uniformly among tied services would raise its expected top-1 from 33.3% to 34.4%.
+
+These are exploratory training-partition results. Five folds kept all repeats of each service and fault combination together. The intervals resample 15 such groups with predictions fixed. Validation, calibration and test telemetry remain sealed.
+
+[Sprint 08](SPRINT_08.md) · [Comparison protocol](docs/adr/0009-tt-baselines.md) · [Settings](configs/tt-baselines.json) · [Reproduce the results](#reproduce-the-rcaeval-comparisons)
 
 ## Does training on Train Ticket help?
 
@@ -155,6 +175,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Five rankers on Train Ticket
+
+```sh
+faultlens tt-baselines --fetch
+python -m pytest -q checks/test_tt_baselines_public.py
+```
+
+An empty cache needs about 813 MB of pinned Train Ticket data. Omit `--fetch` to reuse the Sprint 06 or 07 cache offline. Under `artifacts/tt-baselines/`, open `paired.svg` for the four comparisons, `eval.json` for metrics and `fits.json` for fold membership. The check reconstructs all 225 rankings from exported models and acquired measurements.
+
 ### RE2-TT · Local training versus transfer
 
 ```sh
@@ -190,7 +219,7 @@ faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
 faultlens temporal
-python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py
+python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py --ignore=checks/test_tt_baselines_public.py
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -208,7 +237,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for the paired Train Ticket comparison. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer, `in_domain_data` for local training versus transfer and `tt_baselines_data` for the five Train Ticket rankers. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 
