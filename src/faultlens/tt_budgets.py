@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections import defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 from random import Random
 from statistics import fmean
@@ -81,9 +82,10 @@ def summarize(rows: list[Row], cfg: Row) -> list[Row]:
     return metrics
 
 
-def run_budgets(out: Path, fetch: bool = False) -> Row:
-    start = perf_counter()
-    cfg = protocol()
+def collect(
+    out: Path, fetch: bool, cfg: Row, start: float
+) -> tuple[Row, list[Row], list[Row], list[str], float]:
+    """Fit the random reference once and evaluate any paired held-out policies."""
     target = transfer.settings()
     system = transfer.ticket(target)
     nodes = system.nodes
@@ -95,12 +97,23 @@ def run_budgets(out: Path, fetch: bool = False) -> Row:
         Schedule(policy="random", budget=b, seed=s) for b in cfg["budgets"][:-1] for s in streams
     ]
     batches: dict[Schedule, list[Episode]] = {s: [] for s in [full, *schedules]}
+    challengers = {
+        schedule: [
+            Schedule(policy=p, budget=schedule.budget, seed=schedule.seed)
+            for p in cfg.get("policies", ["random"])[1:]
+        ]
+        for schedule in schedules
+    }
+    alternatives: dict[Schedule, list[Episode]] = {
+        s: [] for batch in challengers.values() for s in batch
+    }
     graphs = {}
     graph_bytes = 0
     with (
         duckdb.connect(config={"threads": 2}) as db,
         (out / "traces.jsonl").open("wb") as traces,
         (out / "partial.jsonl").open("wb") as partial,
+        (out / "guided.jsonl").open("wb") if alternatives else nullcontext() as guided,
     ):
         _, cases = graph_data.inventory(db, target, system)
         for case in cases:
@@ -121,8 +134,22 @@ def run_budgets(out: Path, fetch: bool = False) -> Row:
                         None if s.seed is None else permutations[s.seed],
                     )
                 )
+                if guided is not None and s.seed is not None:
+                    for other in challengers[s]:
+                        alternatives[other].append(
+                            acquire_series(
+                                create(s.budget),
+                                case.group,
+                                case.fold,
+                                guided,
+                                other,
+                                permutations[s.seed],
+                            )
+                        )
     if sha(out / "traces.jsonl") != cfg["target_trace_sha256"]:
         raise ValueError("Train Ticket full acquisition drift")
+    if alternatives and sha(out / "partial.jsonl") != cfg["random_trace_sha256"]:
+        raise ValueError("Train Ticket random acquisition drift")
     replay_s = perf_counter() - start
     groups = [sorted({str(c.group) for c in cases if c.fold == k}) for k in range(cfg["folds"])]
     targets = {c.incident: c.root for c in cases}
@@ -130,6 +157,7 @@ def run_budgets(out: Path, fetch: bool = False) -> Row:
     rows: list[Row] = []
     with threadpool_limits(limits=1), (out / "predictions.jsonl").open("wb") as stream:
         for schedule, episodes in batches.items():
+            extra = tuple(alternatives[s] for s in challengers.get(schedule, []))
             models, predictions = tt_baselines.evaluate_schedule(
                 out,
                 stream,
@@ -140,17 +168,20 @@ def run_budgets(out: Path, fetch: bool = False) -> Row:
                 cfg,
                 nodes,
                 prefix=f"{schedule.budget}/{schedule.seed or 'fixed'}/",
+                alternatives=extra,
             )
-            acquired = {e.audit: {r.query.service_id for r in e.evidence} for e in episodes}
+            acquired = {
+                e.audit: {r.query.service_id for r in e.evidence}
+                for batch in (episodes, *extra)
+                for e in batch
+            }
             by_id = {str(e.incident): targets[e.incident] for e in episodes}
             for row in predictions:
                 row["root_queried"] = by_id[row["incident_id"]] in acquired[row["audit_hash"]]
             fits.extend(models)
             rows.extend(predictions)
-    metrics = summarize(rows, cfg)
     result = {
         "protocol": cfg["protocol"],
-        "config_sha256": CONFIG_HASH,
         "target_trace_sha256": cfg["target_trace_sha256"],
         "system": system.name,
         "split": "train",
@@ -161,20 +192,32 @@ def run_budgets(out: Path, fetch: bool = False) -> Row:
         "snapshot_bytes": graph_bytes,
         "random_seeds": cfg["random_seeds"],
         "predictions": len(rows),
-        "queries": sum(e.cost.queries for batch in batches.values() for e in batch),
-        "metrics": metrics,
+        "queries": sum(
+            e.cost.queries for batch in (*batches.values(), *alternatives.values()) for e in batch
+        ),
     }
-    write_json(out / "eval.json", result)
-    (out / "accuracy-cost.svg").write_bytes(chart(metrics).encode())
     files = [
         "eval.json",
         "fits.json",
-        "accuracy-cost.svg",
         "predictions.jsonl",
         "traces.jsonl",
         "partial.jsonl",
     ]
+    if alternatives:
+        files.append("guided.jsonl")
     files.extend(f["artifact"] for f in fits)
+    return result, rows, fits, files, replay_s
+
+
+def run_budgets(out: Path, fetch: bool = False) -> Row:
+    start = perf_counter()
+    cfg = protocol()
+    result, rows, fits, files, replay_s = collect(out, fetch, cfg, start)
+    metrics = summarize(rows, cfg)
+    result.update(config_sha256=CONFIG_HASH, metrics=metrics)
+    write_json(out / "eval.json", result)
+    (out / "accuracy-cost.svg").write_bytes(chart(metrics).encode())
+    files.append("accuracy-cost.svg")
     tt_baselines.finish(out, files, fits, metrics, rows, start, replay_s, CONFIG_HASH)
     return result
 

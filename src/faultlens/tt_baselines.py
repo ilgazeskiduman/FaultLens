@@ -4,6 +4,7 @@ import hashlib
 import json
 import platform
 from importlib.metadata import version
+from itertools import groupby
 from pathlib import Path
 from statistics import fmean
 from time import perf_counter
@@ -59,8 +60,14 @@ def fit_rankers(
     scores, models = fit_fold(training, held, graphs, labels, cfg, nodes, include_control=False)
     x, y, weights = folds.fit_batch(training, labels, nodes)
     fitted = fit(x, y, weights, cfg)
-    margins = fitted.margins(np.concatenate([e.matrix for e in held]))
-    scores.update({k: v.reshape(len(held), len(nodes)) for k, v in margins.items()})
+    # Keep the original fold batch size for every policy. Changing BLAS batch
+    # boundaries can perturb exact ties between identical unqueried rows.
+    batches = [
+        fitted.margins(np.concatenate([e.matrix for e in batch]))
+        for _, batch in groupby(held, key=lambda e: e.schedule)
+    ]
+    for name in batches[0]:
+        scores[name] = np.concatenate([b[name] for b in batches]).reshape(len(held), len(nodes))
     models["tabular"] = fitted.export()
     return scores, models
 
@@ -88,17 +95,31 @@ def evaluate_schedule(
     nodes: tuple[UUID, ...],
     *,
     prefix: str = "",
+    alternatives: tuple[list[folds.Episode], ...] = (),
 ) -> tuple[list[Row], list[Row]]:
     schedule = episodes[0].schedule
     if any(e.schedule != schedule for e in episodes):
         raise ValueError("mixed acquisition schedules")
+    # Alternative acquisitions are inference inputs only. Join by the same case and fold.
+    for batch in alternatives:
+        if (
+            schedule.policy != "random"
+            or len(batch) != len(episodes)
+            or any(
+                (a.incident, a.group, a.fold, a.schedule.budget, a.schedule.seed)
+                != (b.incident, b.group, b.fold, b.schedule.budget, b.schedule.seed)
+                for a, b in zip(episodes, batch, strict=True)
+            )
+        ):
+            raise ValueError("unpaired policy inputs")
     methods = tuple(cfg["methods"])
     fits: list[Row] = []
     rows: list[Row] = []
     replay = {**cfg, "random_seeds": [schedule.seed]}
     for fold, training, held in folds.partitions(episodes, {"held_out_groups": groups}, replay):
         labels = {e.incident: targets[e.incident] for e in training}
-        scores, models = fit_rankers(training, held, graphs, labels, cfg, nodes)
+        scoring = held + [e for batch in alternatives for e in batch if e.fold == fold]
+        scores, models = fit_rankers(training, scoring, graphs, labels, cfg, nodes)
         name = f"models/{prefix}{fold}.json"
         write_json(out / name, models)
         fits.append(
@@ -114,7 +135,7 @@ def evaluate_schedule(
             }
         )
         rows.extend(
-            record_predictions(stream, held, scores, targets, methods, nodes, audit_ties=True)
+            record_predictions(stream, scoring, scores, targets, methods, nodes, audit_ties=True)
         )
     return fits, rows
 

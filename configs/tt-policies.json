@@ -1,0 +1,10 @@
+{
+  "protocol": "re2-tt-policies-v1",
+  "budget_config_sha256": "6e8c1bbcb9c2c69743dba4b468353d2682c9d593d72c4bdb58c17ce779b265c3",
+  "random_trace_sha256": "adb91e5622c57aeaf7d6181f97af98165a62248c04e51be35f703978a82a1fab",
+  "policies": ["random", "centrality", "neighborhood"],
+  "fit_policy": "random",
+  "centrality": "distinct-undirected-degree",
+  "neighborhood": "positive-median-mad-then-degree",
+  "primary": "normalized-trapezoidal-top1"
+}

@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="676" viewBox="0 0 1020 676">
+<title>Train Ticket root query coverage and top-1 accuracy by policy</title>
+<rect width="100%" height="100%" fill="#f7f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#172e49">
+<text x="26" y="36" font-size="23" font-weight="600">Train Ticket · Which services should we query?</text>
+<text x="26" y="64" font-size="15">Root query coverage and top-1 accuracy · 45 training incidents · 41 services · known onset</text>
+<path d="M28 96h39" stroke="#53627b" stroke-width="3" stroke-dasharray="5 4"/><text x="77" y="101" font-size="16">Random</text>
+<path d="M233 96h39" stroke="#0064ae" stroke-width="3" stroke-dasharray="none"/><text x="282" y="101" font-size="16">Centrality</text>
+<path d="M438 96h39" stroke="#b44313" stroke-width="3" stroke-dasharray="10 3 2 3"/><text x="487" y="101" font-size="16">Neighborhood</text>
+<text x="64" y="151" font-size="18" font-weight="600">Root queried</text>
+<path d="M64 322.0h244" stroke="#ccd7e4"/><text x="55" y="327.0" text-anchor="end" font-size="14">0%</text>
+<path d="M64 249.0h244" stroke="#ccd7e4"/><text x="55" y="254.0" text-anchor="end" font-size="14">50%</text>
+<path d="M64 176.0h244" stroke="#ccd7e4"/><text x="55" y="181.0" text-anchor="end" font-size="14">100%</text>
+<text x="64.00" y="346" text-anchor="middle" font-size="14">5</text>
+<text x="97.89" y="346" text-anchor="middle" font-size="14">10</text>
+<text x="165.67" y="346" text-anchor="middle" font-size="14">20</text>
+<text x="233.44" y="346" text-anchor="middle" font-size="14">30</text>
+<text x="308.00" y="346" text-anchor="middle" font-size="14">41</text>
+<circle cx="64.00" cy="307.94" r="3.5" fill="#53627b"><title>Random · 5 queries · 9.6%</title></circle>
+<circle cx="97.89" cy="291.72" r="3.5" fill="#53627b"><title>Random · 10 queries · 20.7%</title></circle>
+<circle cx="165.67" cy="249.54" r="3.5" fill="#53627b"><title>Random · 20 queries · 49.6%</title></circle>
+<circle cx="233.44" cy="213.85" r="3.5" fill="#53627b"><title>Random · 30 queries · 74.1%</title></circle>
+<circle cx="308.00" cy="176.00" r="3.5" fill="#53627b"><title>Random · 41 queries · 100.0%</title></circle>
+<polyline points="64.00,307.94 97.89,291.72 165.67,249.54 233.44,213.85 308.00,176.00" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="64.00" cy="292.80" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 20.0%</title></circle>
+<circle cx="97.89" cy="269.01" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 36.3%</title></circle>
+<circle cx="165.67" cy="208.44" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 77.8%</title></circle>
+<circle cx="233.44" cy="198.71" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 84.4%</title></circle>
+<circle cx="308.00" cy="176.00" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 100.0%</title></circle>
+<polyline points="64.00,292.80 97.89,269.01 165.67,208.44 233.44,198.71 308.00,176.00" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="64.00" cy="296.04" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 17.8%</title></circle>
+<circle cx="97.89" cy="265.76" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 38.5%</title></circle>
+<circle cx="165.67" cy="209.53" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 77.0%</title></circle>
+<circle cx="233.44" cy="198.71" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 84.4%</title></circle>
+<circle cx="308.00" cy="176.00" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 100.0%</title></circle>
+<polyline points="64.00,296.04 97.89,265.76 165.67,209.53 233.44,198.71 308.00,176.00" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="400" y="151" font-size="18" font-weight="600">GraphSAGE</text>
+<path d="M400 322.0h244" stroke="#ccd7e4"/><text x="391" y="327.0" text-anchor="end" font-size="14">0%</text>
+<path d="M400 249.0h244" stroke="#ccd7e4"/><text x="391" y="254.0" text-anchor="end" font-size="14">25%</text>
+<path d="M400 176.0h244" stroke="#ccd7e4"/><text x="391" y="181.0" text-anchor="end" font-size="14">50%</text>
+<text x="400.00" y="346" text-anchor="middle" font-size="14">5</text>
+<text x="433.89" y="346" text-anchor="middle" font-size="14">10</text>
+<text x="501.67" y="346" text-anchor="middle" font-size="14">20</text>
+<text x="569.44" y="346" text-anchor="middle" font-size="14">30</text>
+<text x="644.00" y="346" text-anchor="middle" font-size="14">41</text>
+<circle cx="400.00" cy="309.02" r="3.5" fill="#53627b"><title>Random · 5 queries · 4.4%</title></circle>
+<circle cx="433.89" cy="300.37" r="3.5" fill="#53627b"><title>Random · 10 queries · 7.4%</title></circle>
+<circle cx="501.67" cy="261.44" r="3.5" fill="#53627b"><title>Random · 20 queries · 20.7%</title></circle>
+<circle cx="569.44" cy="241.97" r="3.5" fill="#53627b"><title>Random · 30 queries · 27.4%</title></circle>
+<circle cx="644.00" cy="211.69" r="3.5" fill="#53627b"><title>Random · 41 queries · 37.8%</title></circle>
+<polyline points="400.00,309.02 433.89,300.37 501.67,261.44 569.44,241.97 644.00,211.69" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="400.00" cy="300.37" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 7.4%</title></circle>
+<circle cx="433.89" cy="291.72" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 10.4%</title></circle>
+<circle cx="501.67" cy="226.83" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 32.6%</title></circle>
+<circle cx="569.44" cy="222.50" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 34.1%</title></circle>
+<circle cx="644.00" cy="211.69" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 37.8%</title></circle>
+<polyline points="400.00,300.37 433.89,291.72 501.67,226.83 569.44,222.50 644.00,211.69" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="400.00" cy="311.19" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 3.7%</title></circle>
+<circle cx="433.89" cy="285.23" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 12.6%</title></circle>
+<circle cx="501.67" cy="231.16" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 31.1%</title></circle>
+<circle cx="569.44" cy="222.50" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 34.1%</title></circle>
+<circle cx="644.00" cy="211.69" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 37.8%</title></circle>
+<polyline points="400.00,311.19 433.89,285.23 501.67,231.16 569.44,222.50 644.00,211.69" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="736" y="151" font-size="18" font-weight="600">XGBoost</text>
+<path d="M736 322.0h244" stroke="#ccd7e4"/><text x="727" y="327.0" text-anchor="end" font-size="14">0%</text>
+<path d="M736 249.0h244" stroke="#ccd7e4"/><text x="727" y="254.0" text-anchor="end" font-size="14">25%</text>
+<path d="M736 176.0h244" stroke="#ccd7e4"/><text x="727" y="181.0" text-anchor="end" font-size="14">50%</text>
+<text x="736.00" y="346" text-anchor="middle" font-size="14">5</text>
+<text x="769.89" y="346" text-anchor="middle" font-size="14">10</text>
+<text x="837.67" y="346" text-anchor="middle" font-size="14">20</text>
+<text x="905.44" y="346" text-anchor="middle" font-size="14">30</text>
+<text x="980.00" y="346" text-anchor="middle" font-size="14">41</text>
+<circle cx="736.00" cy="322.00" r="3.5" fill="#53627b"><title>Random · 5 queries · 0.0%</title></circle>
+<circle cx="769.89" cy="296.04" r="3.5" fill="#53627b"><title>Random · 10 queries · 8.9%</title></circle>
+<circle cx="837.67" cy="263.60" r="3.5" fill="#53627b"><title>Random · 20 queries · 20.0%</title></circle>
+<circle cx="905.44" cy="239.81" r="3.5" fill="#53627b"><title>Random · 30 queries · 28.1%</title></circle>
+<circle cx="980.00" cy="224.67" r="3.5" fill="#53627b"><title>Random · 41 queries · 33.3%</title></circle>
+<polyline points="736.00,322.00 769.89,296.04 837.67,263.60 905.44,239.81 980.00,224.67" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="736.00" cy="322.00" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 0.0%</title></circle>
+<circle cx="769.89" cy="291.72" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 10.4%</title></circle>
+<circle cx="837.67" cy="252.79" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 23.7%</title></circle>
+<circle cx="905.44" cy="252.79" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 23.7%</title></circle>
+<circle cx="980.00" cy="224.67" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 33.3%</title></circle>
+<polyline points="736.00,322.00 769.89,291.72 837.67,252.79 905.44,252.79 980.00,224.67" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="736.00" cy="319.84" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 0.7%</title></circle>
+<circle cx="769.89" cy="291.72" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 10.4%</title></circle>
+<circle cx="837.67" cy="259.27" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 21.5%</title></circle>
+<circle cx="905.44" cy="252.79" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 23.7%</title></circle>
+<circle cx="980.00" cy="224.67" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 33.3%</title></circle>
+<polyline points="736.00,319.84 769.89,291.72 837.67,259.27 905.44,252.79 980.00,224.67" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="64" y="391" font-size="18" font-weight="600">Logistic regression</text>
+<path d="M64 562.0h244" stroke="#ccd7e4"/><text x="55" y="567.0" text-anchor="end" font-size="14">0%</text>
+<path d="M64 489.0h244" stroke="#ccd7e4"/><text x="55" y="494.0" text-anchor="end" font-size="14">25%</text>
+<path d="M64 416.0h244" stroke="#ccd7e4"/><text x="55" y="421.0" text-anchor="end" font-size="14">50%</text>
+<text x="64.00" y="586" text-anchor="middle" font-size="14">5</text>
+<text x="97.89" y="586" text-anchor="middle" font-size="14">10</text>
+<text x="165.67" y="586" text-anchor="middle" font-size="14">20</text>
+<text x="233.44" y="586" text-anchor="middle" font-size="14">30</text>
+<text x="308.00" y="586" text-anchor="middle" font-size="14">41</text>
+<circle cx="64.00" cy="544.70" r="3.5" fill="#53627b"><title>Random · 5 queries · 5.9%</title></circle>
+<circle cx="97.89" cy="538.21" r="3.5" fill="#53627b"><title>Random · 10 queries · 8.1%</title></circle>
+<circle cx="165.67" cy="505.76" r="3.5" fill="#53627b"><title>Random · 20 queries · 19.3%</title></circle>
+<circle cx="233.44" cy="473.32" r="3.5" fill="#53627b"><title>Random · 30 queries · 30.4%</title></circle>
+<circle cx="308.00" cy="464.67" r="3.5" fill="#53627b"><title>Random · 41 queries · 33.3%</title></circle>
+<polyline points="64.00,544.70 97.89,538.21 165.67,505.76 233.44,473.32 308.00,464.67" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="64.00" cy="518.74" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 14.8%</title></circle>
+<circle cx="97.89" cy="512.25" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 17.0%</title></circle>
+<circle cx="165.67" cy="468.99" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 31.9%</title></circle>
+<circle cx="233.44" cy="475.48" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 29.6%</title></circle>
+<circle cx="308.00" cy="464.67" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 33.3%</title></circle>
+<polyline points="64.00,518.74 97.89,512.25 165.67,468.99 233.44,475.48 308.00,464.67" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="64.00" cy="527.39" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 11.9%</title></circle>
+<circle cx="97.89" cy="512.25" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 17.0%</title></circle>
+<circle cx="165.67" cy="477.64" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 28.9%</title></circle>
+<circle cx="233.44" cy="475.48" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 29.6%</title></circle>
+<circle cx="308.00" cy="464.67" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 33.3%</title></circle>
+<polyline points="64.00,527.39 97.89,512.25 165.67,477.64 233.44,475.48 308.00,464.67" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="400" y="391" font-size="18" font-weight="600">BARO score</text>
+<path d="M400 562.0h244" stroke="#ccd7e4"/><text x="391" y="567.0" text-anchor="end" font-size="14">0%</text>
+<path d="M400 489.0h244" stroke="#ccd7e4"/><text x="391" y="494.0" text-anchor="end" font-size="14">25%</text>
+<path d="M400 416.0h244" stroke="#ccd7e4"/><text x="391" y="421.0" text-anchor="end" font-size="14">50%</text>
+<text x="400.00" y="586" text-anchor="middle" font-size="14">5</text>
+<text x="433.89" y="586" text-anchor="middle" font-size="14">10</text>
+<text x="501.67" y="586" text-anchor="middle" font-size="14">20</text>
+<text x="569.44" y="586" text-anchor="middle" font-size="14">30</text>
+<text x="644.00" y="586" text-anchor="middle" font-size="14">41</text>
+<circle cx="400.00" cy="540.37" r="3.5" fill="#53627b"><title>Random · 5 queries · 7.4%</title></circle>
+<circle cx="433.89" cy="531.72" r="3.5" fill="#53627b"><title>Random · 10 queries · 10.4%</title></circle>
+<circle cx="501.67" cy="510.09" r="3.5" fill="#53627b"><title>Random · 20 queries · 17.8%</title></circle>
+<circle cx="569.44" cy="490.62" r="3.5" fill="#53627b"><title>Random · 30 queries · 24.4%</title></circle>
+<circle cx="644.00" cy="477.64" r="3.5" fill="#53627b"><title>Random · 41 queries · 28.9%</title></circle>
+<polyline points="400.00,540.37 433.89,531.72 501.67,510.09 569.44,490.62 644.00,477.64" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="400.00" cy="518.74" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 14.8%</title></circle>
+<circle cx="433.89" cy="501.44" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 20.7%</title></circle>
+<circle cx="501.67" cy="464.67" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 33.3%</title></circle>
+<circle cx="569.44" cy="481.97" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 27.4%</title></circle>
+<circle cx="644.00" cy="477.64" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 28.9%</title></circle>
+<polyline points="400.00,518.74 433.89,501.44 501.67,464.67 569.44,481.97 644.00,477.64" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="400.00" cy="525.23" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 12.6%</title></circle>
+<circle cx="433.89" cy="510.09" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 17.8%</title></circle>
+<circle cx="501.67" cy="471.16" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 31.1%</title></circle>
+<circle cx="569.44" cy="481.97" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 27.4%</title></circle>
+<circle cx="644.00" cy="477.64" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 28.9%</title></circle>
+<polyline points="400.00,525.23 433.89,510.09 501.67,471.16 569.44,481.97 644.00,477.64" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="736" y="391" font-size="18" font-weight="600">Median-MAD</text>
+<path d="M736 562.0h244" stroke="#ccd7e4"/><text x="727" y="567.0" text-anchor="end" font-size="14">0%</text>
+<path d="M736 489.0h244" stroke="#ccd7e4"/><text x="727" y="494.0" text-anchor="end" font-size="14">25%</text>
+<path d="M736 416.0h244" stroke="#ccd7e4"/><text x="727" y="421.0" text-anchor="end" font-size="14">50%</text>
+<text x="736.00" y="586" text-anchor="middle" font-size="14">5</text>
+<text x="769.89" y="586" text-anchor="middle" font-size="14">10</text>
+<text x="837.67" y="586" text-anchor="middle" font-size="14">20</text>
+<text x="905.44" y="586" text-anchor="middle" font-size="14">30</text>
+<text x="980.00" y="586" text-anchor="middle" font-size="14">41</text>
+<circle cx="736.00" cy="551.19" r="3.5" fill="#53627b"><title>Random · 5 queries · 3.7%</title></circle>
+<circle cx="769.89" cy="546.86" r="3.5" fill="#53627b"><title>Random · 10 queries · 5.2%</title></circle>
+<circle cx="837.67" cy="525.23" r="3.5" fill="#53627b"><title>Random · 20 queries · 12.6%</title></circle>
+<circle cx="905.44" cy="510.09" r="3.5" fill="#53627b"><title>Random · 30 queries · 17.8%</title></circle>
+<circle cx="980.00" cy="516.58" r="3.5" fill="#53627b"><title>Random · 41 queries · 15.6%</title></circle>
+<polyline points="736.00,551.19 769.89,546.86 837.67,525.23 905.44,510.09 980.00,516.58" stroke="#53627b" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/>
+<circle cx="736.00" cy="542.53" r="3.5" fill="#0064ae"><title>Centrality · 5 queries · 6.7%</title></circle>
+<circle cx="769.89" cy="533.88" r="3.5" fill="#0064ae"><title>Centrality · 10 queries · 9.6%</title></circle>
+<circle cx="837.67" cy="520.90" r="3.5" fill="#0064ae"><title>Centrality · 20 queries · 14.1%</title></circle>
+<circle cx="905.44" cy="523.07" r="3.5" fill="#0064ae"><title>Centrality · 30 queries · 13.3%</title></circle>
+<circle cx="980.00" cy="516.58" r="3.5" fill="#0064ae"><title>Centrality · 41 queries · 15.6%</title></circle>
+<polyline points="736.00,542.53 769.89,533.88 837.67,520.90 905.44,523.07 980.00,516.58" stroke="#0064ae" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="736.00" cy="542.53" r="3.5" fill="#b44313"><title>Neighborhood · 5 queries · 6.7%</title></circle>
+<circle cx="769.89" cy="525.23" r="3.5" fill="#b44313"><title>Neighborhood · 10 queries · 12.6%</title></circle>
+<circle cx="837.67" cy="525.23" r="3.5" fill="#b44313"><title>Neighborhood · 20 queries · 12.6%</title></circle>
+<circle cx="905.44" cy="523.07" r="3.5" fill="#b44313"><title>Neighborhood · 30 queries · 13.3%</title></circle>
+<circle cx="980.00" cy="516.58" r="3.5" fill="#b44313"><title>Neighborhood · 41 queries · 15.6%</title></circle>
+<polyline points="736.00,542.53 769.89,525.23 837.67,525.23 905.44,523.07 980.00,516.58" stroke="#b44313" stroke-width="2.5" stroke-dasharray="10 3 2 3" fill="none"/>
+<text x="510" y="620" font-size="16" text-anchor="middle">Paid CPU queries per incident</text>
+<text x="26" y="654" font-size="14">Three order seeds per partial budget. All policies share fitted rankers and the 41-query endpoint. Pre-alert graph supplied up front.</text></g></svg>
