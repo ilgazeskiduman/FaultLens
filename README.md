@@ -4,7 +4,23 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Transfer results](docs/examples/transfer.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Train Ticket results](docs/examples/in-domain.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does training on Train Ticket help?
+
+**GraphSAGE ranked the failing service first in 17 of 45 Train Ticket incidents after local training, compared with 10 after transfer from Online Boutique.** Both sides averaged three models and scored the same 41 candidates from identical evidence. Each local model scored only configurations excluded from its training and early stopping.
+
+| Training system | Models per prediction | GraphSAGE top-1 | Without edges top-1 |
+| --- | ---: | ---: | ---: |
+| Train Ticket | 3 | 17/45 (37.8%) | 14/45 (31.1%) |
+| Online Boutique · matched | 3 | 10/45 (22.2%) | 12/45 (26.7%) |
+| Online Boutique · full Sprint 06 ensemble | 15 | 8/45 (17.8%) | 13/45 (28.9%) |
+
+Local GraphSAGE gained ten correct first choices and lost three against matched transfer. Its advantage was **15.6 percentage points** with a paired 95% group bootstrap interval of **0.0 to 31.1**. Local training helped on this sample, though the interval reaches zero. The locally trained model still missed 28 first choices. Differences in training domain alone cannot explain all the errors.
+
+Among locally trained models, GraphSAGE placed the root in the top three in 26 incidents versus 20 without edges. Its top-1 advantage was 6.7 points (−4.4 to +17.8). The graph's contribution remains uncertain. These comparisons reuse 15 training configurations at known onset. The validation, calibration and test partitions remain sealed.
+
+[Sprint 07](SPRINT_07.md) · [Paired protocol](docs/adr/0008-in-domain.md) · [Top-3, MRR and intervals](docs/examples/in-domain.json)
 
 ## Does the graph model transfer to another system?
 
@@ -139,6 +155,15 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Local training versus transfer
+
+```sh
+faultlens in-domain --fetch
+python -m pytest -q checks/test_in_domain_public.py
+```
+
+The command reuses the Sprint 06 cache. A fresh run needs about 1.25 GB of pinned training data. Omit `--fetch` for offline runs. It rebuilds the Online Boutique ensembles, verifies the Train Ticket trace hash and fits five local folds. Inspect `artifacts/in-domain/eval.json` and `fits.json` for results and split membership. The `models/` directory holds the local fits and `source/models/` holds the frozen transfer weights.
+
 ### RE2-OB to RE2-TT · Frozen transfer
 
 ```sh
@@ -165,7 +190,7 @@ faultlens audit --fetch
 faultlens benchmark
 faultlens tabular
 faultlens temporal
-python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py
+python -m pytest -q tests checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py
 ```
 
 The first command verifies the pinned 31 MB archive and audits the ten-case parser pilot. It downloads the file only if absent. The benchmark then reads the 75 training cases from that archive offline. The extra tests in `checks/` require the archive. Data by Luan Pham, [RCAEval on Zenodo](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -183,7 +208,7 @@ mypy src tests checks
 python -m pytest -q
 ```
 
-[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB and `transfer_data` for the two-system comparison independently. The default job needs no dataset or API keys.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for the paired Train Ticket comparison. The default job needs no dataset or API keys.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

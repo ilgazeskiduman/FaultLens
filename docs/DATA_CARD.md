@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 07 · Same Train Ticket evidence, two training systems
+
+This experiment reuses the two Sprint 06 manifests without adding files. The [paired protocol](adr/0008-in-domain.md) fixes the Train Ticket acquisition trace SHA-256 before fitting. Each arm receives the same 41 CPU windows, pre-alert call snapshot, masking and candidates. The two incidents with no eligible links remain in the denominator. The configuration folds cover 15 groups with three repeated injections each. Model seeds, checkpoints and prediction arms add no independent incidents.
+
+Train Ticket labels now enter local optimization and early stopping within the training partition. For every prediction the entire incident group stays outside both stages. The transfer models continue to use only Online Boutique labels. The [settings](../configs/in-domain.json) specify the contrasts and reference the prior manifests. This repeated use of training cases is exploratory. The untouched telemetry partitions remain reserved for later work.
+
 ## Sprint 06 · Train Ticket transfer
 
 The target uses the same [MIT-labeled RCAEval Parquet revision](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md) as the source below. The [target pins](../configs/transfer.json) cover the common index and 90 new files. Together, the manifests contain 181 unique files totaling 1,248,919,148 bytes. The two training partitions have 45 cases each with disjoint, system-scoped groups. Only the index is shared. No log files or validation, calibration or test telemetry were fetched.

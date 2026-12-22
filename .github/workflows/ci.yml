@@ -19,6 +19,10 @@ on:
         description: Reproduce Online Boutique to Train Ticket transfer (1.25 GB)
         type: boolean
         default: false
+      in_domain_data:
+        description: Compare local Train Ticket fits and frozen transfer (1.25 GB)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,7 +70,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.public_data
         run: |
           faultlens audit --fetch
-          python -m pytest -q checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py
+          python -m pytest -q checks --ignore=checks/test_graph_public.py --ignore=checks/test_transfer_public.py --ignore=checks/test_in_domain_public.py
       - name: Reproduce the directed GraphSAGE comparison
         if: github.event_name == 'workflow_dispatch' && inputs.graph_data
         run: |
@@ -77,3 +81,8 @@ jobs:
         run: |
           faultlens transfer --fetch
           python -m pytest -q checks/test_transfer_public.py
+      - name: Verify paired Train Ticket training and transfer
+        if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
+        run: |
+          faultlens in-domain --fetch
+          python -m pytest -q checks/test_in_domain_public.py
