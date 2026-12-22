@@ -130,7 +130,7 @@ def partitions(
     if not episodes:
         raise ValueError("empty schedule")
     schedule = episodes[0].schedule
-    seeds = set(replay["random_seeds"]) if schedule.policy == "random" else {None}
+    seeds = {None} if schedule.policy == "fixed" else set(replay["random_seeds"])
     members: dict[UUID, set[tuple[UUID, int]]] = defaultdict(set)
     for e in episodes:
         if (e.schedule.budget, e.schedule.policy) != (schedule.budget, schedule.policy):

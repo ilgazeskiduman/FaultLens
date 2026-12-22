@@ -1,0 +1,12 @@
+{
+  "protocol": "re2-tt-retrain-v1",
+  "policy_config_sha256": "df4503aa64facf3f942814366e20b658123da22b6a77b2c49ba16b834a48e248",
+  "reference_files": {
+    "guided.jsonl": "ed606afb9109aebe752fb0d5d6398c9969b31923683a050fdb92013b366dfe20",
+    "per_case.json": "19f189a836dcaad512087137f6fedf3351b7717bc1322d10b11cb9a02a0cb81c",
+    "eval.json": "e7a59ba41c3e998488a431bec71efc981ae806e37e413e0ca5ad71027b1b5f3a"
+  },
+  "refit_policies": ["centrality", "neighborhood"],
+  "learned": ["graphsage", "xgboost", "logistic"],
+  "primary": "paired-normalized-top1-area-vs-random-trained-same-policy"
+}

@@ -156,6 +156,8 @@ def interval_chart(
     heading: str,
     labels: list[str],
     caption: str,
+    *,
+    outcome: str = "Top-1 difference",
 ) -> str:
     """Draw signed comparisons with one shared zero and scale."""
     if not rows or len(rows) != len(labels):
@@ -167,10 +169,10 @@ def interval_chart(
     height = bottom + 55
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}">',
-        f"<title>{escape(subtitle.split(' ')[0])} training cases. Paired top-1 difference in percentage points.</title>",
+        f"<title>{escape(subtitle.split(' ')[0])} training cases. Paired {escape(outcome.lower())} in percentage points.</title>",
         '<rect width="100%" height="100%" fill="#f6f9fc"/>',
         '<g font-family="Segoe UI, sans-serif" fill="#14263c">',
-        f'<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · {escape(title)}</text>',
+        f'<text x="26" y="35" font-size="21" font-weight="600">{escape(outcome)} · {escape(title)}</text>',
         f'<text x="26" y="61" font-size="14">{escape(subtitle)}</text>',
         '<g font-size="14" fill="#415873">',
         f'<text x="26" y="97">{escape(heading)}</text>',
