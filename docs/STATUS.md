@@ -1,3 +1,70 @@
+# FaultLens · Sprint 09 reproducibility report
+
+**Version 0.9.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_09.md) · [Protocol](adr/0010-tt-budgets.md) · [Settings](../configs/tt-budgets.json) · [Aggregate](examples/tt-budgets.json) · [Accuracy–cost curve](examples/tt-budgets.svg)
+
+## Train Ticket accuracy at five CPU budgets
+
+Reducing the budget from 41 to 30 cut paid queries by 26.8%. Logistic regression had the highest observed top-1 at 30, down 3.0 percentage points from its own full-budget result. The paired 95% interval [−11.1, +4.4] includes substantial losses. GraphSAGE lost 10.4 points [−17.0, −4.4]. At 20 queries, GraphSAGE led XGBoost by just one first-place hit across 135 replays. BARO score led on top-3 at that budget (35.6%).
+
+| Paid queries | GraphSAGE top-1 | XGBoost | Logistic regression | BARO score | Median-MAD |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 4.4% | 0.0% | 5.9% | 7.4% | 3.7% |
+| 10 | 7.4% | 8.9% | 8.1% | 10.4% | 5.2% |
+| 20 | 20.7% | 20.0% | 19.3% | 17.8% | 12.6% |
+| 30 | 27.4% | 28.1% | 30.4% | 24.4% | 17.8% |
+| 41 | 37.8% | 33.3% | 33.3% | 28.9% | 15.6% |
+
+| Paid queries | Replays reaching the root | Mean logical bytes scanned | Mean bytes returned |
+| ---: | ---: | ---: | ---: |
+| 5 | 13/135 (9.6%) | 77,874 | 9,502 |
+| 10 | 28/135 (20.7%) | 155,699 | 18,961 |
+| 20 | 67/135 (49.6%) | 311,414 | 37,952 |
+| 30 | 100/135 (74.1%) | 467,145 | 56,942 |
+| 41 | 45/45 (100%) | 638,418 | 77,805 |
+
+The [runner](../src/faultlens/tt_budgets.py) replayed 45 training incidents in 15 service and fault groups. Acquisition seeds 7, 17 and 27 each generate one random order per incident. Each order supplies four nested prefixes. The full reference runs once in the original order. Each replay starts with a fresh broker and all 41 candidates. The pre-alert graphs totaled 426,754 bytes across the 45 incidents, supplied outside the CPU tariff. Only GraphSAGE uses their edges. BARO uses its localization score with onset supplied. There were 585 acquisitions, 10,620 paid queries and 2,925 decisions, with zero failures, unavailable responses or abstentions.
+
+The 13 schedules each use five grouped folds. Each fit uses 36 cases with nine held out and retains Sprint 08 graph stopping and refitting. Outcomes are averaged over order seeds within each incident. The aggregate fields `delta_vs_full`, `low` and `high` give the difference in top-1 probability from the same model at 41 and its paired 95% interval. The intervals use 2,000 resamples of whole configurations with predictions fixed, without multiplicity adjustment. They do not establish equivalence or superiority between methods.
+
+Five-query XGBoost had 124 first-place ties across 135 replays. All 36 unqueried services tied for first in 87 replays, with identical zero feature rows. The root was among the leaders in 78 replays, but inventory order never put it first. Uniform tie breaking gives 1.9% expected top-1. At 20 queries, it raises XGBoost from 20.0% to 21.5%, enough to change the point estimate ordering with GraphSAGE. Treat small gaps cautiously.
+
+The full reference was known. This experiment measures random acquisition and matched retraining at known onset. It does not evaluate an adaptive policy or an exact 20% budget. Validation, calibration and test telemetry remain sealed. Next, compare an acquisition policy using only pre-alert information against these same budgets, tracking root query coverage separately from ranking accuracy.
+
+## Reproduction and checks
+
+Follow the [locked setup](../README.md). Run `faultlens tt-budgets --fetch` for a fresh cache. The cached CPU run took **134.89 s** including **29.12 s** for verification and replay, excluding interpreter startup and final manifest work.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-budgets
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (47 files) and pip check passed. **165 offline tests passed in 4.57 s**. The [13 new offline tests](../tests/test_tt_budgets.py) cover hidden samples, broker limits, reproducible orders, mismatched evidence, paired differences and chart geometry. The [public check](../checks/test_tt_budgets_public.py) rebuilds all 65 fold bundles, verifies the purchased prefixes against the full trace, checks held groups and recomputes accuracy, MRR and root coverage from the decisions.
+
+The installed wheel passed **174 tests** in two separate invocations. The offline suite and eight existing public checks passed 173/173 in 167.94 s. The new budget reproduction passed 1/1 in 128.15 s. No failures or skips in these final runs. The demo matched byte for byte. An earlier check caught a text encoding regression in the Sprint 08 SVG subtitle. The corrected build reproduces the original chart.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_budgets_public.py --junitxml=artifacts/sprint09-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint09-budgets.xml
+```
+
+All 225 full-budget decisions matched the prior local Sprint 08 run. A separate local audit reloaded the learned weights, recomputed the statistical scores from acquired samples and matched all 119,925 service logits within absolute and relative tolerances of 1e-10. Verified 75 manifest entries plus timing. Aggregate SHA-256 `ba374afac3d13199ceca537dfd455093e5e2a468f43f45c91fb3f5b71eda17af`. Only the aggregate and SVG are published. The [CI workflow](../.github/workflows/ci.yml) includes a manual `tt_budgets_data` option and keeps default pull requests offline.
+
 # FaultLens · Sprint 08 reproducibility report
 
 **Version 0.8.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_08.md) · [Protocol](adr/0009-tt-baselines.md) · [Settings](../configs/tt-baselines.json) · [Aggregate](examples/tt-baselines.json) · [Paired intervals](examples/tt-baselines.svg)

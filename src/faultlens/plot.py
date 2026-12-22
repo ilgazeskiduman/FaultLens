@@ -8,6 +8,79 @@ from .contracts import Feature
 from .controller import Trace
 
 
+def accuracy_cost(rows: list[dict[str, Any]], labels: dict[str, str]) -> str:
+    """Use linear scales and measured mean query cost, including overlapping points."""
+    budgets: list[int] = sorted({r["budget"] for r in rows})
+    values = {(r["method"], r["budget"]): r for r in rows}
+    if (
+        not budgets
+        or len(rows) != len(values)
+        or set(values) != {(m, b) for m in labels for b in budgets}
+        or any(r["queries"] != r["budget"] or not 0 <= r["top1"] <= 1 for r in rows)
+    ):
+        raise ValueError("invalid accuracy-cost series")
+    extent: int = max(10, ceil(max(r["top1"] for r in rows) * 10) * 10)
+
+    def x(b: int) -> float:
+        return 78 + 544 * (b - budgets[0]) / max(1, budgets[-1] - budgets[0])
+
+    def y(v: float) -> float:
+        return 405 - 280 * v * 100 / extent
+
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="940" height="508" viewBox="0 0 940 508">',
+        "<title>Train Ticket top-1 service accuracy by CPU query cost</title>",
+        '<rect width="100%" height="100%" fill="#f8fafc"/>',
+        '<g font-family="Segoe UI, sans-serif" fill="#14263c">',
+        '<text x="30" y="40" font-size="23" font-weight="600">Train Ticket · Accuracy versus query cost</text>',
+        '<text x="30" y="68" font-size="15">45 training incidents · 41 candidate services · 5 grouped folds · known onset</text>',
+        '<g font-size="14" fill="#43566c">',
+        '<text x="30" y="102">Top-1 accuracy</text>',
+        '<text x="675" y="102">Ranker</text><text x="905" y="102" text-anchor="end">At 41</text>',
+    ]
+    for tick in range(0, extent + 1, 10):
+        ty = y(tick / 100)
+        svg.extend(
+            [
+                f'<path d="M78 {ty:.2f}H622" stroke="#ced8e4"/>',
+                f'<text x="62" y="{ty + 5:.2f}" text-anchor="end">{tick}%</text>',
+            ]
+        )
+    for b in budgets:
+        svg.append(f'<text x="{x(b):.2f}" y="430" text-anchor="middle">{b}</text>')
+    svg.append(
+        '<text x="350" y="456" text-anchor="middle">Paid CPU queries per incident</text></g>'
+    )
+    styles = [
+        ("#005eb8", "none"),
+        ("#bc4e00", "9 4"),
+        ("#08775c", "3 3"),
+        ("#8149aa", "10 3 2 3"),
+        ("#5b6476", "5 5"),
+    ]
+    for i, (method, (color, dash)) in enumerate(zip(labels, styles, strict=True)):
+        label = escape(labels[method])
+        points = [(x(b), y(values[method, b]["top1"])) for b in budgets]
+        coords = " ".join(f"{px:.2f},{py:.2f}" for px, py in points)
+        ly = 143 + i * 53
+        svg.extend(
+            [
+                f'<g stroke="{color}" fill="none" stroke-width="3" stroke-dasharray="{dash}">',
+                f'<polyline points="{coords}"/><path d="M675 {ly}h33"/></g>',
+                f'<text x="718" y="{ly + 5}" font-size="14">{label}</text>',
+                f'<text x="905" y="{ly + 5}" text-anchor="end" font-size="14" fill="{color}" font-weight="600">{values[method, budgets[-1]]["top1"]:.1%}</text>',
+            ]
+        )
+        for b, (px, py) in zip(budgets, points, strict=True):
+            svg.append(
+                f'<circle cx="{px:.2f}" cy="{py:.2f}" r="4" fill="{color}" stroke="white"><title>{label} · {b} queries · {values[method, b]["top1"]:.1%}</title></circle>'
+            )
+    svg.append(
+        '<text x="30" y="488" fill="#43566c" font-size="14">Three random orders per incident at 5–30 queries. All services queried once at 41. The initial graph is outside the tariff.</text></g></svg>'
+    )
+    return "\n".join(svg)
+
+
 def chart(trace: Trace) -> str:
     services = trace.spec.allowed_service_ids
     records = {(e.query.service_id, e.query.feature): e for e in trace.evidence}
