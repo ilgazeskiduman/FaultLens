@@ -39,17 +39,25 @@ def fit_fold(
     graphs: dict[UUID, Matrix],
     labels: dict[UUID, UUID],
     cfg: Row,
+    nodes: tuple[UUID, ...] = INVENTORY,
 ) -> tuple[dict[str, Matrix], Row]:
     if set(labels) != {e.incident for e in training} or set(labels) & {e.incident for e in held}:
         raise ValueError("label scope mismatch")
+    if not set(labels.values()) <= set(nodes):
+        raise ValueError("root outside training inventory")
+    if (
+        not held
+        or len({e.fold for e in held}) != 1
+        or {e.group for e in training} & {e.group for e in held}
+        or held[0].fold in {e.fold for e in training}
+    ):
+        raise ValueError("overlapping or invalid held fold")
     stop_fold = (held[0].fold + 1) % 5
     inner = [i for i, e in enumerate(training) if e.fold != stop_fold]
     stopping = [i for i, e in enumerate(training) if e.fold == stop_fold]
-    y = np.array(
-        [[sid == labels[e.incident] for sid in INVENTORY] for e in training], dtype=np.float64
-    )
+    y = np.array([[sid == labels[e.incident] for sid in nodes] for e in training], dtype=np.float64)
     episodes = training + held
-    inputs = cpu_inputs(episodes, INVENTORY, cfg["width"])
+    inputs = cpu_inputs(episodes, nodes, cfg["width"])
     assert inputs.windows is not None
     summaries, windows = inputs.summary, inputs.windows
     edges = np.stack([graphs[e.incident] for e in episodes])
