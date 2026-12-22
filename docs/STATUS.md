@@ -1,3 +1,68 @@
+# FaultLens · Sprint 07 reproducibility report
+
+**Version 0.7.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_07.md) · [Protocol](adr/0008-in-domain.md) · [Settings](../configs/in-domain.json) · [Measured aggregate](examples/in-domain.json)
+
+## Training system comparison on fixed Train Ticket incidents
+
+Local GraphSAGE improved from 10 to 17 correct first choices against a size-matched transfer ensemble. It gained ten incidents and lost three. Across 15 configurations, seven improved, two declined and six had unchanged top-1 counts. The paired 95% interval reaches zero. Local training looks promising on this sample. It leaves 28 first-choice errors, and the comparison cannot separate the effects of data distribution, topology, task difficulty and model limitations.
+
+| Training system | Architecture | Models per prediction | Top-1 | Top-3 | MRR |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Train Ticket | GraphSAGE | 3 | 17/45 (37.8%) | 26/45 (57.8%) | .505 |
+| Train Ticket | No edges | 3 | 14/45 (31.1%) | 20/45 (44.4%) | .438 |
+| Online Boutique | GraphSAGE | 3 | 10/45 (22.2%) | 20/45 (44.4%) | .372 |
+| Online Boutique | No edges | 3 | 12/45 (26.7%) | 23/45 (51.1%) | .429 |
+| Online Boutique | GraphSAGE | 15 | 8/45 (17.8%) | 20/45 (44.4%) | .356 |
+| Online Boutique | No edges | 15 | 13/45 (28.9%) | 23/45 (51.1%) | .442 |
+
+| Paired top-1 difference | Gained / lost | Percentage points | 95% interval |
+| --- | ---: | ---: | ---: |
+| Local minus matched transfer, GraphSAGE (primary) | 10 / 3 | +15.6 | [0.0, +31.1] |
+| Local minus matched transfer, no edges | 3 / 1 | +4.4 | [−4.4, +13.3] |
+| Local GraphSAGE minus local no edges | 6 / 3 | +6.7 | [−4.4, +17.8] |
+| Local minus full transfer, GraphSAGE | 10 / 1 | +20.0 | [+8.9, +33.3] |
+| Local minus full transfer, no edges | 4 / 3 | +2.2 | [−8.9, +15.6] |
+
+The [runner](../src/faultlens/in_domain.py) rebuilt the frozen Online Boutique checkpoints, then scored the same Train Ticket incidents with those checkpoints and local models. Each local fold held out three service and fault groups (nine cases). The remaining 36 cases supplied 27 for optimization and nine for early stopping, followed by a fresh 36-case fit. The matched reference uses the same fold index and seeds from Online Boutique. Both sides average three logits per candidate. The 15-model reference uses all five source folds. Its 90 rankings and logits exactly matched the prior Sprint 06 run.
+
+All six arms shared 45 incident traces and 1,845 paid CPU queries. The trace SHA-256 matched the previous run before any target fitting. All 270 rankings used 41 candidates. There were 118,066 readings, 14 missing sample positions, no failed acquisitions and no abstentions. Mean scanned and returned bytes were 638,418 and 77,805 per incident. Initial graph snapshots totaled 426,754 additional bytes outside the query tariff. Cases without supported edges remained in the cohort.
+
+The intervals use 2,000 resamples of 15 target configurations, holding predictions fixed. The matched source fold assignment is deterministic and does not align service roles. Model count, source mix and training-system effects can interact. No multiplicity adjustment, refitting per draw or calibration. Previous transfer results were known when designing this training-only comparison. Validation, calibration and test telemetry stayed sealed. Next, compare simple statistical and tabular baselines on the same 41-service replay before considering a more complex ranker.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md) at the repository root. To populate an empty cache run `faultlens in-domain --fetch`. Both training subsets were already cached locally. The timed invocation took 49.59 s, including 14.11 s for source preparation and 14.24 s for target replay, excluding startup and final manifest writing.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli in-domain
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (41 files) and pip check passed. **145 offline tests passed in 5.36 s**. [New tests](../tests/test_in_domain.py) cover source fold selection, label scope, configuration isolation, evidence drift and paired counts. The [public reproduction](../checks/test_in_domain_public.py) checks each fold, the prior transfer metrics and the saved predictions for all six arms.
+
+The independent wheel environment used the same dependency lock. **152 passed, 0 failed, 0 skipped in 161.08 s**, including seven public-data checks. The synthetic demo matched byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --junitxml=artifacts/sprint07-tests.xml
+faultlens demo
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+```
+
+Verified 14 local and 14 source manifest entries under `artifacts/in-domain/`. Aggregate SHA-256 `03f7ded158345d30f02bfae98238a8b28c63f6738a8b1f6d1b663e8a7fa69e51`. The [workflow](../.github/workflows/ci.yml) supports manual `in_domain_data` reproduction while keeping default PR checks offline.
+
 # FaultLens · Sprint 06 reproducibility report
 
 **Version 0.6.0** · CPython 3.13.1 on Windows x64, CPU only. [Sprint scope](../SPRINT_06.md) · [Protocol](adr/0007-transfer.md) · [Target pins](../configs/transfer.json) · [Measured aggregate](examples/transfer.json)

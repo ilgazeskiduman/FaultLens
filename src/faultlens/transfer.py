@@ -98,20 +98,21 @@ def frozen_models(folder: Path) -> dict[str, list[Weights]]:
     return models
 
 
+def mean_logits(batch: Batch, edges: Matrix, weights: list[Weights]) -> Matrix:
+    graph = GraphBatch(batch, edges)
+    logits: Matrix = np.mean([predict(graph, w)[0] for w in weights], axis=0)
+    return logits
+
+
 def score_frozen(
     batch: Batch, counts: list[Matrix], models: dict[str, list[Weights]], cfg: Row
 ) -> tuple[dict[str, Matrix], float]:
     """No target labels, split keys or adaptation. One prediction per arm and case."""
 
-    def ensemble(method: str, edges: Matrix) -> Matrix:
-        graph = GraphBatch(batch, edges)
-        logits: Matrix = np.mean([predict(graph, w)[0] for w in models[method]], axis=0)
-        return logits
-
     observed = np.stack([normalize(c) for c in counts])
     scores = {
-        "graphsage": ensemble("graphsage", observed),
-        "no-edge": ensemble("no-edge", np.zeros_like(observed)),
+        "graphsage": mean_logits(batch, observed, models["graphsage"]),
+        "no-edge": mean_logits(batch, np.zeros_like(observed), models["no-edge"]),
     }
     null = []
     changed = total = 0
@@ -123,7 +124,7 @@ def score_frozen(
             changed += int(np.count_nonzero((c > 0) & (swapped == 0)))
             total += int(np.count_nonzero(c))
             edges.append(normalize(swapped))
-        null.append(ensemble("graphsage", np.stack(edges)))
+        null.append(mean_logits(batch, np.stack(edges), models["graphsage"]))
     scores["rewired"] = np.mean(null, axis=0)
     return scores, changed / total if total else 0.0
 
@@ -158,17 +159,11 @@ def trace_audit(cfg: Row, system: System) -> Row:
     }
 
 
-def run_transfer(out: Path, fetch: bool = False) -> Row:
-    start = perf_counter()
-    cfg = settings()
-    source_cfg = graph_data.settings()
-    system = ticket(cfg)
+def acquire_target(
+    out: Path, cfg: Row, system: System, fetch: bool
+) -> tuple[list[graph_data.Case], list[Episode], list[Matrix], int, int]:
+    """Replay the target once, using the same ledger and node order for every comparison."""
     budget = len(system.nodes)
-    write_json(out / "manifest.json", {"complete": False})
-    source = out / "source"
-    run_graph(source, fetch)
-    models = frozen_models(source)
-    source_s = perf_counter() - start
     episodes: list[Episode] = []
     counts = []
     samples = graph_bytes = 0
@@ -182,6 +177,21 @@ def run_transfer(out: Path, fetch: bool = False) -> Row:
             counts.append(call_counts(system.nodes, b.graph))
             samples += sum(r.summary.before_count + r.summary.after_count for r in e.evidence)
             graph_bytes += len(encoded([edge.wire() for edge in b.graph]))
+    return cases, episodes, counts, samples, graph_bytes
+
+
+def run_transfer(out: Path, fetch: bool = False) -> Row:
+    start = perf_counter()
+    cfg = settings()
+    source_cfg = graph_data.settings()
+    system = ticket(cfg)
+    budget = len(system.nodes)
+    write_json(out / "manifest.json", {"complete": False})
+    source = out / "source"
+    run_graph(source, fetch)
+    models = frozen_models(source)
+    source_s = perf_counter() - start
+    cases, episodes, counts, samples, graph_bytes = acquire_target(out, cfg, system, fetch)
     replay_s = perf_counter() - start - source_s
     with threadpool_limits(limits=1):
         inputs = cpu_inputs(episodes, system.nodes, source_cfg["width"])
