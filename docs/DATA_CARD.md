@@ -1,5 +1,9 @@
 # RCAEval · data card
 
+## Sprint 10 · Graph-guided acquisition
+
+The [policy comparison](adr/0011-tt-policies.md) uses the same pinned CPU and trace files as Sprint 09. Pre-alert snapshots cover 0–26 of the 41 candidates per incident. Two of the 45 graphs are empty. Keep these incidents, and retain every isolated service. The snapshots total 426,754 bytes across the 45 cases. This input is supplied before the first CPU purchase and accounted for separately. The graph policies use distinct neighbors from observed calls. Neighborhood expansion also uses the already purchased CPU summaries. No new files or held-out partitions are required.
+
 ## Sprint 09 · Nested query budgets
 
 The [budget sweep](adr/0010-tt-budgets.md) reuses the Sprint 08 Train Ticket files, injection times, 41 candidates and five folds. Each incident contributes 12 partial replays and a single full reference. The 585 acquisitions and 2,925 model decisions still describe just 45 training incidents in 15 configurations. Each partial replay has a separate broker ledger. Hidden CPU channels remain masked. The evaluator uses labels after prediction to measure how often the sampled services include the injected one. No new data source or split was added.

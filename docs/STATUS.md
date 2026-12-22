@@ -1,3 +1,77 @@
+# FaultLens · Sprint 10 reproducibility report
+
+**Version 0.10.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_10.md) · [Protocol](adr/0011-tt-policies.md) · [Settings](../configs/tt-policies.json) · [Aggregate](examples/tt-policies.json) · [Policy curves](examples/tt-policies.svg)
+
+## Does graph-guided acquisition help?
+
+With 20 CPU queries, centrality reached the injected service in 105 of 135 replays, neighborhood expansion in 104 and random selection in 67. GraphSAGE placed it first in 44, 42 and 28 replays respectively. Its paired top-1 gains over random were 11.9 percentage points [5.9, 19.3] for centrality and 10.4 [4.4, 16.3] for neighborhood expansion. The highest observed top-1 at 20 was BARO score with centrality (33.3%).
+
+| Queries | Random root coverage | Centrality | Neighborhood | Mean CPU bytes returned, random / centrality / neighborhood |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 9.6% | 20.0% | 17.8% | 9,502 / 9,253 / 9,245 |
+| 10 | 20.7% | 36.3% | 38.5% | 18,961 / 18,461 / 18,545 |
+| 20 | 49.6% | 77.8% | 77.0% | 37,952 / 37,225 / 37,250 |
+| 30 | 74.1% | 84.4% | 84.4% | 56,942 / 56,470 / 56,470 |
+| 41 | 100% | 100% | 100% | 77,805 / 77,805 / 77,805 |
+
+The two [graph policies](../src/faultlens/graph_policy.py) selected identical service sets in 24, 7, 41 and 135 of 135 paired replays at 5, 10, 20 and 30 queries respectively. Every snapshot touched at most 26 candidates. Once both policies had queried all connected services, they selected isolates in the same seeded order. Two incidents had no eligible links and used the random order throughout. Call edges represent observed traffic.
+
+## Normalized area under the top-1 accuracy curve
+
+The [comparison](../src/faultlens/tt_policies.py) integrates accuracy between 5 and 41 queries using trapezoids and divides by the 36-query span. Higher values indicate greater average accuracy over that range. The last two columns show percentage-point changes against random with paired 95% group bootstrap intervals.
+
+| Ranker | Random | Centrality | Neighborhood | Centrality gain | Neighborhood gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GraphSAGE | 21.38% | 27.44% | 27.23% | +6.06 [+3.14, +8.82] | +5.85 [+2.72, +8.92] |
+| XGBoost | 20.71% | 20.75% | 20.19% | +0.04 [−5.41, +5.05] | −0.52 [−4.80, +3.36] |
+| Logistic regression | 21.41% | 27.16% | 26.13% | +5.75 [−0.21, +12.35] | +4.72 [−0.34, +9.51] |
+| BARO score | 19.16% | 27.02% | 25.63% | +7.86 [+1.68, +14.15] | +6.47 [+1.33, +11.63] |
+| Median-MAD | 12.40% | 12.64% | 12.85% | +0.25 [−2.90, +3.06] | +0.45 [−2.08, +2.97] |
+
+GraphSAGE and BARO score had positive area differences with both intervals above zero. For the other three rankers, the intervals include zero. The comparisons use 2,000 draws of whole configuration groups with fixed predictions. No multiple-comparison adjustment or direct test of centrality against neighborhood expansion. The graph policies receive a supplied pre-alert snapshot, totaling 426,754 bytes over the 45 cases outside the query tariff. Known onset makes BARO a localization score only.
+
+The experiment reuses 45 training incidents in 15 configurations with five held-out folds. At each partial budget the three acquisition seeds supply three paired orders per incident. Each order has its own capped broker. The full reference runs once per incident. There were 1,665 acquisitions, 28,170 paid queries and 8,325 rankings with zero failed acquisitions, unavailable responses or abstentions. The table and chart repeat the common 41-query reference for clarity. The 65 model bundles use only random training acquisitions at partial budgets. Holding weights fixed isolates the change in the observed services. The distribution shift may affect learned rankers. Scores use the original inventory-order tie rule. Expected top-1 with uniform ties is in the aggregate.
+
+These are exploratory training results with a previously known random baseline. No validation, calibration or test telemetry was opened. Next, compare policy-specific retraining against these fixed rankers on identical purchases, then evaluate learned acquisition against the same reference grid.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md). For an empty cache run `faultlens tt-policies --fetch`. The final cached run took 179.39 s including 71.38 s for verification and acquisition, with other local checks running concurrently, excluding startup and final manifest writing.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-policies
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q
+```
+
+Ruff, formatting, strict mypy (51 files) and pip check passed. **179 offline tests passed in 5.01 s**. The [14 new tests](../tests/test_tt_policies.py) cover distinct degree, fallback on empty graphs, evidence isolation, shifts and ties, query order, inference batch boundaries, pairing, area and chart geometry. The [public check](../checks/test_tt_policies_public.py) reconstructs every partial purchase, checks budget ledgers, held groups and baseline parity, and recomputes coverage, top-1 and normalized areas.
+
+An initial run combined multiple policies in a single logistic regression prediction batch. Sub-1e-15 rounding differences shifted a tie and changed the 20-query reference MRR. The correction preserves the original prediction batch size per policy. All 65 fitted bundles and 2,925 reference decisions now match the prior local Sprint 09 artifacts exactly. The 90 plotted coordinates were checked against the measured values.
+
+The final wheel passed **189 tests** in three concurrent invocations. The offline suite plus eight previous public checks passed 187/187 in 194.15 s. The Sprint 09 budget check passed 1/1 in 144.38 s. The new policy reproduction passed 1/1 in 190.19 s. No failures or skips. The synthetic demo matched byte for byte. An independent local audit reconstructed all 341,325 service logits from the saved parameters and acquired samples within absolute and relative tolerances of 1e-10.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --junitxml=artifacts/sprint10-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint10-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint10-policies.xml
+```
+
+Verified all 76 artifact checksums plus timing. Aggregate SHA-256 `e7a59ba41c3e998488a431bec71efc981ae806e37e413e0ca5ad71027b1b5f3a`. Only the aggregate and plot are published. The [workflow](../.github/workflows/ci.yml) adds manual `tt_policies_data` reproduction. Pull requests still run the offline checks.
+
 # FaultLens · Sprint 09 reproducibility report
 
 **Version 0.9.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_09.md) · [Protocol](adr/0010-tt-budgets.md) · [Settings](../configs/tt-budgets.json) · [Aggregate](examples/tt-budgets.json) · [Accuracy–cost curve](examples/tt-budgets.svg)
