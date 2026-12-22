@@ -7,6 +7,7 @@ from importlib.metadata import version
 from pathlib import Path
 from statistics import fmean
 from time import perf_counter
+from typing import BinaryIO
 from uuid import UUID
 
 import numpy as np
@@ -76,6 +77,48 @@ def chart(contrasts: list[Row]) -> str:
     )
 
 
+def evaluate_schedule(
+    out: Path,
+    stream: BinaryIO,
+    episodes: list[folds.Episode],
+    groups: list[list[str]],
+    graphs: dict[UUID, Matrix],
+    targets: dict[UUID, UUID],
+    cfg: Row,
+    nodes: tuple[UUID, ...],
+    *,
+    prefix: str = "",
+) -> tuple[list[Row], list[Row]]:
+    schedule = episodes[0].schedule
+    if any(e.schedule != schedule for e in episodes):
+        raise ValueError("mixed acquisition schedules")
+    methods = tuple(cfg["methods"])
+    fits: list[Row] = []
+    rows: list[Row] = []
+    replay = {**cfg, "random_seeds": [schedule.seed]}
+    for fold, training, held in folds.partitions(episodes, {"held_out_groups": groups}, replay):
+        labels = {e.incident: targets[e.incident] for e in training}
+        scores, models = fit_rankers(training, held, graphs, labels, cfg, nodes)
+        name = f"models/{prefix}{fold}.json"
+        write_json(out / name, models)
+        fits.append(
+            {
+                **(schedule.wire() if prefix else {}),
+                "fold": fold,
+                "artifact": name,
+                "fit_groups": sorted({str(e.group) for e in training}),
+                "graph_stop_groups": groups[(fold + 1) % cfg["folds"]],
+                "held_groups": groups[fold],
+                "training_cases": len(training),
+                "held_cases": len(held),
+            }
+        )
+        rows.extend(
+            record_predictions(stream, held, scores, targets, methods, nodes, audit_ties=True)
+        )
+    return fits, rows
+
+
 def run_baselines(out: Path, fetch: bool = False) -> Row:
     start = perf_counter()
     cfg = protocol()
@@ -94,31 +137,11 @@ def run_baselines(out: Path, fetch: bool = False) -> Row:
     targets = {c.incident: c.root for c in cases}
     replay_s = perf_counter() - start
     files = ["eval.json", "fits.json", "paired.svg", "predictions.jsonl", "traces.jsonl"]
-    rows: list[Row] = []
-    fits = []
     with threadpool_limits(limits=1), (out / "predictions.jsonl").open("wb") as stream:
-        for fold, training, held in folds.partitions(episodes, {"held_out_groups": groups}, cfg):
-            labels = {e.incident: targets[e.incident] for e in training}
-            scores, models = fit_rankers(training, held, graphs, labels, cfg, system.nodes)
-            name = f"models/{fold}.json"
-            write_json(out / name, models)
-            files.append(name)
-            fits.append(
-                {
-                    "fold": fold,
-                    "artifact": name,
-                    "fit_groups": sorted({str(e.group) for e in training}),
-                    "graph_stop_groups": groups[(fold + 1) % cfg["folds"]],
-                    "held_groups": groups[fold],
-                    "training_cases": len(training),
-                    "held_cases": len(held),
-                }
-            )
-            rows.extend(
-                record_predictions(
-                    stream, held, scores, targets, methods, system.nodes, audit_ties=True
-                )
-            )
+        fits, rows = evaluate_schedule(
+            out, stream, episodes, groups, graphs, targets, cfg, system.nodes
+        )
+    files.extend(f["artifact"] for f in fits)
     metrics, contrasts = in_domain.summarize(rows, cfg, methods)
     for m in metrics:
         subset = [r for r in rows if r["method"] == m["method"]]
@@ -141,15 +164,29 @@ def run_baselines(out: Path, fetch: bool = False) -> Row:
         "paired_top1": contrasts,
     }
     write_json(out / "eval.json", result)
-    write_json(out / "fits.json", fits)
     (out / "paired.svg").write_bytes(chart(contrasts).encode())
+    finish(out, files, fits, metrics, rows, start, replay_s, CONFIG_HASH)
+    return result
+
+
+def finish(
+    out: Path,
+    files: list[str],
+    fits: list[Row],
+    metrics: list[Row],
+    rows: list[Row],
+    start: float,
+    replay_s: float,
+    config: str,
+) -> None:
+    write_json(out / "fits.json", fits)
     files.extend(write_tables(out, metrics, rows))
     write_json(out / "timing.json", {"replay_s": replay_s, "total_s": perf_counter() - start})
     write_json(
         out / "manifest.json",
         {
             "complete": True,
-            "config": CONFIG_HASH,
+            "config": config,
             "target_config": transfer.TRANSFER_HASH,
             "tabular_config": folds.CONFIG_HASH,
             "python": platform.python_version(),
@@ -163,4 +200,3 @@ def run_baselines(out: Path, fetch: bool = False) -> Row:
             "timing_sha256": sha(out / "timing.json"),
         },
     )
-    return result

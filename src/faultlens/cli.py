@@ -57,8 +57,19 @@ def main() -> None:
     baselines.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    budgets = commands.add_parser(
+        "tt-budgets", help="Plot Train Ticket accuracy versus CPU query cost"
+    )
+    budgets.add_argument("--out", type=Path, default=Path("artifacts/tt-budgets"))
+    budgets.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-baselines":
+    if args.command == "tt-budgets":
+        from .tt_budgets import run_budgets
+
+        result = run_budgets(args.out, args.fetch)
+    elif args.command == "tt-baselines":
         from .tt_baselines import run_baselines
 
         result = run_baselines(args.out, args.fetch)

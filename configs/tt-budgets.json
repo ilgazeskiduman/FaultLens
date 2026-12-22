@@ -1,0 +1,8 @@
+{
+  "protocol": "re2-tt-budgets-v1",
+  "baseline_config_sha256": "8922e1337a597e9d1e527768ebd63711b884f6021e9e3d80cd7a5254a2bbefba",
+  "budgets": [5, 10, 20, 30, 41],
+  "random_seeds": [7, 17, 27],
+  "allocation": "nested-uniform-without-replacement",
+  "reference": 41
+}

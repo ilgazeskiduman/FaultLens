@@ -43,11 +43,36 @@ def acquire(w: Window, group: UUID, fold: int, budget: int, stream: BinaryIO) ->
 
 
 def acquire_fixed(b: EvidenceBroker, group: UUID, fold: int, stream: BinaryIO) -> Episode:
+    return acquire_series(
+        b, group, fold, stream, Schedule(policy="fixed", budget=b.spec.budget_vector.credits)
+    )
+
+
+def acquire_series(
+    b: EvidenceBroker,
+    group: UUID,
+    fold: int,
+    stream: BinaryIO,
+    schedule: Schedule,
+    permutation: tuple[int, ...] | None = None,
+) -> Episode:
     budget = b.spec.budget_vector.credits
+    if schedule.budget != budget or b.spec.budget_vector.queries != budget:
+        raise ValueError("schedule and broker limits differ")
     b.advance(b.spec.horizon_end)
-    schedule = Schedule(policy="fixed", budget=budget)
-    for action in b.available_actions()[:budget]:
-        b.request(action)
+    actions = b.available_actions()
+    if schedule.policy == "random":
+        if (
+            schedule.seed is None
+            or permutation is None
+            or sorted(permutation) != list(range(len(actions)))
+        ):
+            raise ValueError("invalid random action order")
+    elif permutation is not None or schedule.seed is not None:
+        raise ValueError("unexpected fixed order override")
+    order = permutation if permutation is not None else tuple(range(len(actions)))
+    for index in order[:budget]:
+        b.request(actions[index])
     trace = {
         "spec": b.spec.wire(),
         "schedule": schedule.wire(),

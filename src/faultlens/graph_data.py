@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -195,6 +196,13 @@ def topology(
 def broker(
     db: duckdb.DuckDBPyConnection, case: Case, budget: int, system: System = BOUTIQUE
 ) -> EvidenceBroker:
+    return broker_factory(db, case, system)(budget)
+
+
+def broker_factory(
+    db: duckdb.DuckDBPyConnection, case: Case, system: System
+) -> Callable[[int], EvidenceBroker]:
+    """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
     graph = topology(db, folder / "traces.parquet", case.onset, system)
     boundary = datetime.fromtimestamp(case.onset, UTC)
@@ -208,7 +216,7 @@ def broker(
         permitted_modality_mask=("metrics",),
         allowed_service_ids=system.nodes,
         topology_source="observed" if graph else "unknown",
-        budget_vector=Budget(credits=budget, queries=budget),
+        budget_vector=Budget(credits=0, queries=0),
     )
     columns = ", ".join(f'"{s}_cpu"' for s in system.services)
     rows = db.execute(
@@ -232,4 +240,10 @@ def broker(
                     )
                 )
     provider = ReplayProvider(spec, tuple(samples), catalogue=RE2_CPU)
-    return EvidenceBroker(spec, provider, graph, series=True)
+
+    def create(budget: int) -> EvidenceBroker:
+        limit = Budget(credits=budget, queries=budget)
+        scoped = spec.model_copy(update={"budget_vector": limit})
+        return EvidenceBroker(scoped, provider, graph, series=True)
+
+    return create

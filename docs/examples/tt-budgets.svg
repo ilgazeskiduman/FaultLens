@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="508" viewBox="0 0 940 508">
+<title>Train Ticket top-1 service accuracy by CPU query cost</title>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="30" y="40" font-size="23" font-weight="600">Train Ticket · Accuracy versus query cost</text>
+<text x="30" y="68" font-size="15">45 training incidents · 41 candidate services · 5 grouped folds · known onset</text>
+<g font-size="14" fill="#43566c">
+<text x="30" y="102">Top-1 accuracy</text>
+<text x="675" y="102">Ranker</text><text x="905" y="102" text-anchor="end">At 41</text>
+<path d="M78 405.00H622" stroke="#ced8e4"/>
+<text x="62" y="410.00" text-anchor="end">0%</text>
+<path d="M78 335.00H622" stroke="#ced8e4"/>
+<text x="62" y="340.00" text-anchor="end">10%</text>
+<path d="M78 265.00H622" stroke="#ced8e4"/>
+<text x="62" y="270.00" text-anchor="end">20%</text>
+<path d="M78 195.00H622" stroke="#ced8e4"/>
+<text x="62" y="200.00" text-anchor="end">30%</text>
+<path d="M78 125.00H622" stroke="#ced8e4"/>
+<text x="62" y="130.00" text-anchor="end">40%</text>
+<text x="78.00" y="430" text-anchor="middle">5</text>
+<text x="153.56" y="430" text-anchor="middle">10</text>
+<text x="304.67" y="430" text-anchor="middle">20</text>
+<text x="455.78" y="430" text-anchor="middle">30</text>
+<text x="622.00" y="430" text-anchor="middle">41</text>
+<text x="350" y="456" text-anchor="middle">Paid CPU queries per incident</text></g>
+<g stroke="#005eb8" fill="none" stroke-width="3" stroke-dasharray="none">
+<polyline points="78.00,373.89 153.56,353.15 304.67,259.81 455.78,213.15 622.00,140.56"/><path d="M675 143h33"/></g>
+<text x="718" y="148" font-size="14">GraphSAGE</text>
+<text x="905" y="148" text-anchor="end" font-size="14" fill="#005eb8" font-weight="600">37.8%</text>
+<circle cx="78.00" cy="373.89" r="4" fill="#005eb8" stroke="white"><title>GraphSAGE · 5 queries · 4.4%</title></circle>
+<circle cx="153.56" cy="353.15" r="4" fill="#005eb8" stroke="white"><title>GraphSAGE · 10 queries · 7.4%</title></circle>
+<circle cx="304.67" cy="259.81" r="4" fill="#005eb8" stroke="white"><title>GraphSAGE · 20 queries · 20.7%</title></circle>
+<circle cx="455.78" cy="213.15" r="4" fill="#005eb8" stroke="white"><title>GraphSAGE · 30 queries · 27.4%</title></circle>
+<circle cx="622.00" cy="140.56" r="4" fill="#005eb8" stroke="white"><title>GraphSAGE · 41 queries · 37.8%</title></circle>
+<g stroke="#bc4e00" fill="none" stroke-width="3" stroke-dasharray="9 4">
+<polyline points="78.00,405.00 153.56,342.78 304.67,265.00 455.78,207.96 622.00,171.67"/><path d="M675 196h33"/></g>
+<text x="718" y="201" font-size="14">XGBoost</text>
+<text x="905" y="201" text-anchor="end" font-size="14" fill="#bc4e00" font-weight="600">33.3%</text>
+<circle cx="78.00" cy="405.00" r="4" fill="#bc4e00" stroke="white"><title>XGBoost · 5 queries · 0.0%</title></circle>
+<circle cx="153.56" cy="342.78" r="4" fill="#bc4e00" stroke="white"><title>XGBoost · 10 queries · 8.9%</title></circle>
+<circle cx="304.67" cy="265.00" r="4" fill="#bc4e00" stroke="white"><title>XGBoost · 20 queries · 20.0%</title></circle>
+<circle cx="455.78" cy="207.96" r="4" fill="#bc4e00" stroke="white"><title>XGBoost · 30 queries · 28.1%</title></circle>
+<circle cx="622.00" cy="171.67" r="4" fill="#bc4e00" stroke="white"><title>XGBoost · 41 queries · 33.3%</title></circle>
+<g stroke="#08775c" fill="none" stroke-width="3" stroke-dasharray="3 3">
+<polyline points="78.00,363.52 153.56,347.96 304.67,270.19 455.78,192.41 622.00,171.67"/><path d="M675 249h33"/></g>
+<text x="718" y="254" font-size="14">Logistic regression</text>
+<text x="905" y="254" text-anchor="end" font-size="14" fill="#08775c" font-weight="600">33.3%</text>
+<circle cx="78.00" cy="363.52" r="4" fill="#08775c" stroke="white"><title>Logistic regression · 5 queries · 5.9%</title></circle>
+<circle cx="153.56" cy="347.96" r="4" fill="#08775c" stroke="white"><title>Logistic regression · 10 queries · 8.1%</title></circle>
+<circle cx="304.67" cy="270.19" r="4" fill="#08775c" stroke="white"><title>Logistic regression · 20 queries · 19.3%</title></circle>
+<circle cx="455.78" cy="192.41" r="4" fill="#08775c" stroke="white"><title>Logistic regression · 30 queries · 30.4%</title></circle>
+<circle cx="622.00" cy="171.67" r="4" fill="#08775c" stroke="white"><title>Logistic regression · 41 queries · 33.3%</title></circle>
+<g stroke="#8149aa" fill="none" stroke-width="3" stroke-dasharray="10 3 2 3">
+<polyline points="78.00,353.15 153.56,332.41 304.67,280.56 455.78,233.89 622.00,202.78"/><path d="M675 302h33"/></g>
+<text x="718" y="307" font-size="14">BARO score</text>
+<text x="905" y="307" text-anchor="end" font-size="14" fill="#8149aa" font-weight="600">28.9%</text>
+<circle cx="78.00" cy="353.15" r="4" fill="#8149aa" stroke="white"><title>BARO score · 5 queries · 7.4%</title></circle>
+<circle cx="153.56" cy="332.41" r="4" fill="#8149aa" stroke="white"><title>BARO score · 10 queries · 10.4%</title></circle>
+<circle cx="304.67" cy="280.56" r="4" fill="#8149aa" stroke="white"><title>BARO score · 20 queries · 17.8%</title></circle>
+<circle cx="455.78" cy="233.89" r="4" fill="#8149aa" stroke="white"><title>BARO score · 30 queries · 24.4%</title></circle>
+<circle cx="622.00" cy="202.78" r="4" fill="#8149aa" stroke="white"><title>BARO score · 41 queries · 28.9%</title></circle>
+<g stroke="#5b6476" fill="none" stroke-width="3" stroke-dasharray="5 5">
+<polyline points="78.00,379.07 153.56,368.70 304.67,316.85 455.78,280.56 622.00,296.11"/><path d="M675 355h33"/></g>
+<text x="718" y="360" font-size="14">Median-MAD</text>
+<text x="905" y="360" text-anchor="end" font-size="14" fill="#5b6476" font-weight="600">15.6%</text>
+<circle cx="78.00" cy="379.07" r="4" fill="#5b6476" stroke="white"><title>Median-MAD · 5 queries · 3.7%</title></circle>
+<circle cx="153.56" cy="368.70" r="4" fill="#5b6476" stroke="white"><title>Median-MAD · 10 queries · 5.2%</title></circle>
+<circle cx="304.67" cy="316.85" r="4" fill="#5b6476" stroke="white"><title>Median-MAD · 20 queries · 12.6%</title></circle>
+<circle cx="455.78" cy="280.56" r="4" fill="#5b6476" stroke="white"><title>Median-MAD · 30 queries · 17.8%</title></circle>
+<circle cx="622.00" cy="296.11" r="4" fill="#5b6476" stroke="white"><title>Median-MAD · 41 queries · 15.6%</title></circle>
+<text x="30" y="488" fill="#43566c" font-size="14">Three random orders per incident at 5–30 queries. All services queried once at 41. The initial graph is outside the tariff.</text></g></svg>
