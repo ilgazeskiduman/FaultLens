@@ -1,0 +1,12 @@
+{
+  "protocol": "re2-tt-baselines-v1",
+  "in_domain_config_sha256": "e78763096a5484dd48111ec5683cdf612a8df484dc0771720fe79dd3ea620e39",
+  "tabular_config_sha256": "290cd07e55cea6602acfd9a2ee7a60b0bb02d5045b5fd2dfd8435523e7eab22b",
+  "methods": ["graphsage", "xgboost", "logistic", "baro-score", "median-mad"],
+  "contrasts": [
+    ["graphsage", "xgboost"],
+    ["graphsage", "logistic"],
+    ["graphsage", "baro-score"],
+    ["graphsage", "median-mad"]
+  ]
+}

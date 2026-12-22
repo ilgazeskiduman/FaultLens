@@ -2,7 +2,16 @@
 
 from uuid import UUID
 
-from .contracts import Contract, Diagnosis, Time
+from .contracts import Contract, Diagnosis, Score, Time
+
+
+def top_tie(ranking: tuple[Score, ...], root: UUID) -> dict[str, float | int]:
+    """Expected top-1 under uniform choice among exact maximum logits."""
+    leaders = [s.service_id for s in ranking if s.logit == ranking[0].logit]
+    return {
+        "first_place_size": len(leaders),
+        "uniform_top1": 1.0 / len(leaders) if root in leaders else 0.0,
+    }
 
 
 class GroundTruth(Contract):

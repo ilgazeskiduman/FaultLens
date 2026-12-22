@@ -40,6 +40,8 @@ def fit_fold(
     labels: dict[UUID, UUID],
     cfg: Row,
     nodes: tuple[UUID, ...] = INVENTORY,
+    *,
+    include_control: bool = True,
 ) -> tuple[dict[str, Matrix], Row]:
     if set(labels) != {e.incident for e in training} or set(labels) & {e.incident for e in held}:
         raise ValueError("label scope mismatch")
@@ -64,7 +66,7 @@ def fit_fold(
     n = len(training)
     scores: dict[str, Matrix] = {}
     models: Row = {}
-    for method in METHODS:
+    for method in METHODS if include_control else ("graphsage",):
         graph = edges if method == "graphsage" else np.zeros_like(edges)
         x = GraphBatch(Batch(summaries[:n], windows[:n]), graph[:n])
         test = GraphBatch(Batch(summaries[n:], windows[n:]), graph[n:])

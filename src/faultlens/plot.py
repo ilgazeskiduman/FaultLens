@@ -64,6 +64,29 @@ def paired_chart(rows: list[dict[str, Any]], *, tabular: bool = False) -> str:
     key_name = "xgboost_minus_logistic" if tabular else "mad_minus_baro_top1"
     title = "XGBoost minus logistic regression" if tabular else "median-MAD minus BARO score"
     favored = "logistic regression" if tabular else "BARO"
+    return interval_chart(
+        rows,
+        key_name,
+        title,
+        "RE1-OB training only · 75 incidents · 15 configuration groups · oracle onset",
+        "Schedule",
+        [f"{r['budget']} credits · {r['policy']}" for r in rows],
+        f"Negative values favor {favored}. Intervals resample entire configuration groups.",
+    )
+
+
+def interval_chart(
+    rows: list[dict[str, Any]],
+    key_name: str,
+    title: str,
+    subtitle: str,
+    heading: str,
+    labels: list[str],
+    caption: str,
+) -> str:
+    """Draw signed comparisons with one shared zero and scale."""
+    if not rows or len(rows) != len(labels):
+        raise ValueError("missing chart rows or labels")
     extent = max(abs(row[k]) for row in rows for k in ("low", "high", key_name))
     bound = max(5, ceil(extent * 20) * 5)
     scale = 200 / bound
@@ -71,13 +94,13 @@ def paired_chart(rows: list[dict[str, Any]], *, tabular: bool = False) -> str:
     height = bottom + 55
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}">',
-        "<title>RE1-OB training cases. Paired top-1 difference in percentage points.</title>",
+        f"<title>{escape(subtitle.split(' ')[0])} training cases. Paired top-1 difference in percentage points.</title>",
         '<rect width="100%" height="100%" fill="#f6f9fc"/>',
         '<g font-family="Segoe UI, sans-serif" fill="#14263c">',
-        f'<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · {title}</text>',
-        '<text x="26" y="61" font-size="14">RE1-OB training only · 75 incidents · 15 configuration groups · oracle onset</text>',
+        f'<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · {escape(title)}</text>',
+        f'<text x="26" y="61" font-size="14">{escape(subtitle)}</text>',
         '<g font-size="14" fill="#415873">',
-        '<text x="26" y="97">Schedule</text>',
+        f'<text x="26" y="97">{escape(heading)}</text>',
         '<text x="669" y="97">Difference [95% interval]</text>',
     ]
     for tick in (-bound, 0, bound):
@@ -94,7 +117,7 @@ def paired_chart(rows: list[dict[str, Any]], *, tabular: bool = False) -> str:
         y = 135 + 51 * i
         low, high, value = (100 * row[key] for key in ("low", "high", key_name))
         left, right, center = (415 + x * scale for x in (low, high, value))
-        label = escape(f"{row['budget']} credits · {row['policy']}")
+        label = escape(labels[i])
         svg.extend(
             [
                 f'<text x="26" y="{y + 5}">{label}</text>',
@@ -104,6 +127,6 @@ def paired_chart(rows: list[dict[str, Any]], *, tabular: bool = False) -> str:
             ]
         )
     svg.append(
-        f'<text x="26" y="{bottom + 24}" fill="#415873" font-size="14">Negative values favor {favored}. Intervals resample entire configuration groups.</text>'
+        f'<text x="26" y="{bottom + 24}" fill="#415873" font-size="14">{escape(caption)}</text>'
     )
     return "\n".join([*svg, "</g></g></svg>"])

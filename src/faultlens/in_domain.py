@@ -61,8 +61,10 @@ def source_scores(
     return result
 
 
-def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
-    metrics, _ = aggregate(rows, cfg, methods=ARMS, contrast="local_graph_effect")
+def summarize(
+    rows: list[Row], cfg: Row, methods: tuple[str, ...] = ARMS
+) -> tuple[list[Row], list[Row]]:
+    metrics, _ = aggregate(rows, cfg, methods=methods)
     cases: dict[str, dict[str, int]] = {}
     for row in rows:
         cases.setdefault(row["incident_id"], {})[row["method"]] = row["top1"]

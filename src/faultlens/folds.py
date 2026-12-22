@@ -155,12 +155,18 @@ def partitions(
         yield fold, train, predict
 
 
-def fit_batch(train: list[Episode], targets: dict[UUID, UUID]) -> tuple[Matrix, Matrix, Matrix]:
+def fit_batch(
+    train: list[Episode], targets: dict[UUID, UUID], nodes: tuple[UUID, ...] = INVENTORY
+) -> tuple[Matrix, Matrix, Matrix]:
     repeats = Counter(e.incident for e in train)
+    if set(targets) != set(repeats):
+        raise ValueError("training label scope mismatch")
+    if len(set(nodes)) != len(nodes) or any(len(e.matrix) != len(nodes) for e in train):
+        raise ValueError("training inventory mismatch")
     valid = [e for e in train if not e.failed and e.matrix[:, 1 :: len(FIELDS)].any()]
     x = np.concatenate([e.matrix for e in valid])
-    y = np.array([sid == targets[e.incident] for e in valid for sid in INVENTORY], dtype=np.float64)
-    weight = np.repeat([1 / repeats[e.incident] for e in valid], len(INVENTORY))
+    y = np.array([sid == targets[e.incident] for e in valid for sid in nodes], dtype=np.float64)
+    weight = np.repeat([1 / repeats[e.incident] for e in valid], len(nodes))
     if int(y.sum()) != len(valid):
         raise ValueError("expected one root per incident")
     return x, y, weight
