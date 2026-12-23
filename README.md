@@ -4,7 +4,28 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Train Ticket policy results](docs/examples/tt-policies.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Train Ticket retraining results](docs/examples/tt-retrain.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does training on the query policy improve diagnosis?
+
+**At 30 queries, GraphSAGE ranked the failing service first in 59 of 135 replays after retraining, up from 46.** Both policies selected the same services at this budget. The gain was 9.6 percentage points, with a paired 95% interval from −0.7 to +21.5. The full 41-query reference scored 37.8%. The observed 43.7% at 30 queries does not establish that collecting less data is better.
+
+Sprint 10 trained models on random queries. Sprint 11 trained separate models on Centrality and Neighborhood queries. We tested both versions on the same recorded evidence for each policy. The table summarizes top-1 accuracy over 5–41 queries using the normalized area under each curve. A gain of one point means a one-percentage-point increase in average accuracy across this range.
+
+| Ranker | Query policy | Sprint 10 | Sprint 11 | Gain (pp) | Paired 95% interval (pp) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| GraphSAGE | Centrality | 27.44% | 33.33% | +5.90 | [−0.12, +12.59] |
+| GraphSAGE | Neighborhood | 27.23% | 32.92% | +5.69 | [+0.98, +11.45] |
+| XGBoost | Centrality | 20.75% | 24.58% | +3.83 | [+1.15, +6.82] |
+| XGBoost | Neighborhood | 20.19% | 24.63% | +4.44 | [+1.93, +6.99] |
+| Logistic regression | Centrality | 27.16% | 30.00% | +2.84 | [+1.11, +5.08] |
+| Logistic regression | Neighborhood | 26.13% | 29.74% | +3.61 | [+1.28, +6.41] |
+
+![Paired changes in normalized top-1 area for three rankers and two query policies. Five of the six intervals lie above zero.](docs/examples/tt-retrain.svg)
+
+All six estimates increased. The GraphSAGE interval for Centrality includes zero. BARO score and Median-MAD have no fitted parameters and reproduced every control decision. These exploratory results cover 45 training incidents with known onset, three order seeds at partial budgets and 15 service and fault groups. The intervals are unadjusted for multiple comparisons. Validation, calibration and test telemetry remain sealed.
+
+[Sprint 11](SPRINT_11.md) · [Paired protocol](docs/adr/0012-tt-retrain.md) · [Results at each budget](docs/examples/tt-retrain.json) · [Reproduce the refits](#reproduce-the-rcaeval-comparisons)
 
 ## Which services should we query first?
 
@@ -219,6 +240,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Train each model on the policy it will use
+
+```sh
+faultlens tt-retrain --fetch
+python -m pytest -q checks/test_tt_retrain_public.py
+```
+
+An empty cache needs about 813 MB of verified Train Ticket data. The command builds the Sprint 10 reference if `artifacts/tt-policies/` is absent. To use an existing reference and cached index offline, omit `--fetch`. A changed reference fails verification. Rebuild it with `faultlens tt-policies` after checking the local files. The public check repeats the refits.
+
+Open `artifacts/tt-retrain/retraining.svg` for paired differences, `eval.json` for budget-level results and `fits.json` for fold membership. The reference supplies the 41-query endpoint. The new predictions cover the four partial budgets.
+
 ### RE2-TT · Graph-guided versus random queries
 
 ```sh
@@ -301,7 +333,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve and `tt_policies_data` for graph-guided acquisition.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition and `tt_retrain_data` for policy-specific training.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

@@ -35,6 +35,10 @@ on:
         description: Compare graph-guided and random Train Ticket queries (813 MB)
         type: boolean
         default: false
+      tt_retrain_data:
+        description: Refit Train Ticket models on Centrality and Neighborhood queries (813 MB)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,7 +51,7 @@ jobs:
   check:
     name: Python 3.13 · CPU
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 40 || 12 }}
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 55 || 12 }}
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -109,7 +113,14 @@ jobs:
           faultlens tt-budgets --fetch
           python -m pytest -q checks/test_tt_budgets_public.py
       - name: Verify graph-guided Train Ticket queries
-        if: github.event_name == 'workflow_dispatch' && inputs.tt_policies_data
+        if: github.event_name == 'workflow_dispatch' && (inputs.tt_policies_data || inputs.tt_retrain_data)
         run: |
           faultlens tt-policies --fetch
+      - name: Audit graph-guided Train Ticket queries
+        if: github.event_name == 'workflow_dispatch' && inputs.tt_policies_data
+        run: |
           python -m pytest -q checks/test_tt_policies_public.py
+      - name: Verify Train Ticket policy-specific retraining
+        if: github.event_name == 'workflow_dispatch' && inputs.tt_retrain_data
+        run: |
+          python -m pytest -q checks/test_tt_retrain_public.py

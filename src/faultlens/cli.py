@@ -71,8 +71,19 @@ def main() -> None:
     policies.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    retrain = commands.add_parser(
+        "tt-retrain", help="Refit Train Ticket models on graph-guided queries"
+    )
+    retrain.add_argument("--out", type=Path, default=Path("artifacts/tt-retrain"))
+    retrain.add_argument(
+        "--fetch", action="store_true", help="Fetch missing files to build the Sprint 10 reference"
+    )
     args = parser.parse_args()
-    if args.command == "tt-policies":
+    if args.command == "tt-retrain":
+        from .tt_retrain import run_retrain
+
+        result = run_retrain(args.out, args.fetch)
+    elif args.command == "tt-policies":
         from .tt_policies import run_policies
 
         result = run_policies(args.out, args.fetch)
