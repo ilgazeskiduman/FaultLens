@@ -107,7 +107,7 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
     return metrics, areas
 
 
-def chart(metrics: list[Row]) -> str:
+def chart(metrics: list[Row], *, utility: bool = False) -> str:
     """Share the horizontal scale and keep all five accuracy panels on the same axis."""
     styles = {
         "random": ("#53627b", "5 4"),
@@ -116,6 +116,9 @@ def chart(metrics: list[Row]) -> str:
     }
     labels = {"coverage": "Root queried", "graphsage": "GraphSAGE", **tt_baselines.LABELS}
     budgets = protocol()["budgets"]
+    if utility:
+        styles["utility"] = ("#7b32a8", "none")
+        budgets = sorted([*budgets, 8])
     points = {(m["method"], m["policy"], m["budget"]): m for m in metrics}
     if len(points) != len(metrics) or set(points) != {
         (m, p, b) for m in list(labels)[1:] for p in styles for b in budgets

@@ -19,7 +19,7 @@ from .contracts import encoded
 from .folds import Episode
 from .graphsage import adjacency
 from .report import sha, write_json
-from .temporal_eval import acquire_series
+from .temporal_eval import Selector, acquire_series
 
 CONFIG_HASH = "6e8c1bbcb9c2c69743dba4b468353d2682c9d593d72c4bdb58c17ce779b265c3"
 
@@ -83,7 +83,7 @@ def summarize(rows: list[Row], cfg: Row) -> list[Row]:
 
 
 def collect(
-    out: Path, fetch: bool, cfg: Row, start: float
+    out: Path, fetch: bool, cfg: Row, start: float, selectors: dict[int, Selector] | None = None
 ) -> tuple[Row, list[Row], list[Row], list[str], float]:
     """Fit the random reference once and evaluate any paired held-out policies."""
     target = transfer.settings()
@@ -144,11 +144,18 @@ def collect(
                                 guided,
                                 other,
                                 permutations[s.seed],
+                                selectors[case.fold]
+                                if selectors and other.policy == "utility"
+                                else None,
                             )
                         )
     if sha(out / "traces.jsonl") != cfg["target_trace_sha256"]:
         raise ValueError("Train Ticket full acquisition drift")
-    if alternatives and sha(out / "partial.jsonl") != cfg["random_trace_sha256"]:
+    if (
+        alternatives
+        and selectors is None
+        and sha(out / "partial.jsonl") != cfg["random_trace_sha256"]
+    ):
         raise ValueError("Train Ticket random acquisition drift")
     replay_s = perf_counter() - start
     groups = [sorted({str(c.group) for c in cases if c.fold == k}) for k in range(cfg["folds"])]

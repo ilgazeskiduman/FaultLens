@@ -1,0 +1,15 @@
+{
+  "protocol": "re2-tt-utility-v1",
+  "policy_config_sha256": "df4503aa64facf3f942814366e20b658123da22b6a77b2c49ba16b834a48e248",
+  "guided_trace_sha256": "ed606afb9109aebe752fb0d5d6398c9969b31923683a050fdb92013b366dfe20",
+  "budgets": [5, 8, 10, 20, 30, 41],
+  "policies": ["random", "centrality", "neighborhood", "utility"],
+  "primary": "graphsage-top1-at-8-vs-random",
+  "primary_budget": 8,
+  "depths": [0, 1, 4, 7, 9, 14, 19, 24, 29],
+  "utility_model": {
+    "objective": "reg:squarederror", "device": "cpu", "tree_method": "hist",
+    "n_jobs": 1, "random_state": 73, "n_estimators": 48, "max_depth": 3,
+    "min_child_weight": 20, "learning_rate": 0.06, "reg_lambda": 3.0
+  }
+}

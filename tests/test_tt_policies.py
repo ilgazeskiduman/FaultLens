@@ -16,7 +16,7 @@ from faultlens.folds import Episode
 from faultlens.graph_policy import neighbors
 from faultlens.replay import RE2_CPU, EvidenceBroker, ReplayProvider
 from faultlens.tabular import Matrix
-from faultlens.temporal_eval import acquire_series
+from faultlens.temporal_eval import Selector, acquire_series
 from faultlens.tt_policies import area, chart, protocol, summarize
 
 NODES = tuple(UUID(int=i + 1) for i in range(7))
@@ -38,12 +38,13 @@ EDGES = (edge(0, 1), edge(1, 0), edge(0, 2), edge(3, 4), edge(3, 5))
 
 
 def episode(
-    policy: Literal["centrality", "neighborhood"],
+    policy: Literal["centrality", "neighborhood", "utility"],
     order: tuple[int, ...],
     budget: int = 2,
     edges: tuple[DependencyEdge, ...] = EDGES,
     anchor: int = 3,
     hidden: int = 4,
+    selector: Selector | None = None,
 ) -> Episode:
     spec = IncidentSpec(
         incident_id=UUID(int=111),
@@ -75,12 +76,58 @@ def episode(
     )
     b = EvidenceBroker(spec, ReplayProvider(spec, samples, catalogue=RE2_CPU), edges, series=True)
     return acquire_series(
-        b, UUID(int=222), 0, BytesIO(), Schedule(policy=policy, budget=budget, seed=7), order
+        b,
+        UUID(int=222),
+        0,
+        BytesIO(),
+        Schedule(policy=policy, budget=budget, seed=7),
+        order,
+        selector,
     )
 
 
 def services(e: Episode) -> list[int]:
     return [NODES.index(r.query.service_id) for r in e.evidence]
+
+
+def test_only_utility_can_supply_a_selector() -> None:
+    order = tuple(range(7))
+    with pytest.raises(ValueError, match="selector"):
+        episode("utility", order)
+    with pytest.raises(ValueError, match="selector"):
+        episode("centrality", order, selector=lambda *args: NODES[0])
+    for invalid in (NODES[0], UUID(int=999)):
+        with pytest.raises(ValueError, match="ineligible"):
+            episode("utility", order, selector=lambda *args, node=invalid: node)
+
+
+def test_utility_sees_only_paid_prefix_and_ignores_hidden_changes() -> None:
+    from xgboost import XGBRegressor
+
+    from faultlens.utility import COLUMNS, Policy
+
+    # A constant signed prediction forces the seeded tie break, even below zero.
+    model = XGBRegressor(n_estimators=1, n_jobs=1).fit(np.zeros((10, len(COLUMNS))), -np.ones(10))
+    choose = Policy(model)
+    order = (0, 2, 3, 4, 5, 1, 6)
+    for hidden in (0, 99, 10000):
+        for budget in (1, 3, 6):
+            e = episode("utility", order, budget, hidden=hidden, selector=choose)
+            assert services(e) == list(order[:budget])
+            assert e.cost.queries == e.cost.credits == budget
+    assert choose.decisions == choose.negative == 30
+
+
+def test_counterfactual_masks_match_projection_of_paid_records() -> None:
+    from faultlens.tabular import features
+    from faultlens.utility import masked
+
+    full = episode("centrality", tuple(range(7)), 7)
+    masks = np.asarray([[bool(i & (1 << j)) for j in range(7)] for i in range(128)])
+    states = masked(full.matrix, masks)
+    for selection, state in zip(masks, states, strict=True):
+        paid = tuple(r for r in full.evidence if selection[NODES.index(r.query.service_id)])
+        np.testing.assert_array_equal(state, features(NODES, paid)[:, :6])
 
 
 def test_tabular_inference_keeps_policy_batch_boundaries(monkeypatch: pytest.MonkeyPatch) -> None:
