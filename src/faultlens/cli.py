@@ -83,8 +83,19 @@ def main() -> None:
     utility.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    held_root = commands.add_parser(
+        "tt-held-root", help="Hold out one injected Train Ticket service at a time"
+    )
+    held_root.add_argument("--out", type=Path, default=Path("artifacts/tt-held-root"))
+    held_root.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-utility":
+    if args.command == "tt-held-root":
+        from .tt_held_root import run_held_root
+
+        result = run_held_root(args.out, args.fetch)
+    elif args.command == "tt-utility":
         from .tt_utility import run_utility
 
         result = run_utility(args.out, args.fetch)

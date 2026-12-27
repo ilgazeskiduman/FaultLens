@@ -29,6 +29,14 @@ def test_tt_utility_public(tmp_path: Path) -> None:
     assert (tmp_path / "utility.svg").read_bytes() == Path(
         "docs/examples/tt-utility.svg"
     ).read_bytes()
+    previous = json.loads(Path("docs/examples/tt-policies.json").read_bytes())
+    assert previous["metrics"] == [
+        m for m in result["metrics"] if m["policy"] != "utility" and m["budget"] != 8
+    ]
+    audit_replay(tmp_path, cfg, result)
+
+
+def audit_replay(tmp_path: Path, cfg: Row, result: Row) -> None:
     assert result["queries"] == 41265 and result["predictions"] == 13725
     assert result["decisions"] == 9855 and result["training_queries"] == 1845
     assert (
@@ -36,14 +44,17 @@ def test_tt_utility_public(tmp_path: Path) -> None:
         == sha(tmp_path / "traces.jsonl")
         == cfg["target_trace_sha256"]
     )
-    previous = json.loads(Path("docs/examples/tt-policies.json").read_bytes())
-    assert previous["metrics"] == [
-        m for m in result["metrics"] if m["policy"] != "utility" and m["budget"] != 8
-    ]
     target = transfer.settings()
     system = transfer.ticket(target)
     with duckdb.connect() as db:
         _, cases = graph_data.inventory(db, target, system)
+    if cfg.get("split_unit") == "root":
+        from dataclasses import replace
+
+        # Derive assignments directly from the original manifest, independent of root_folds.
+        roots = sorted({c.root for c in cases}, key=system.nodes.index)
+        assert len(roots) == 5
+        cases = [replace(c, fold=roots.index(c.root)) for c in cases]
     groups = [{str(c.group) for c in cases if c.fold == k} for k in range(5)]
     audit = json.loads((tmp_path / "teacher/audit.json").read_bytes())
     assert len(audit) == 5
@@ -66,6 +77,7 @@ def test_tt_utility_public(tmp_path: Path) -> None:
         assert f["policy"] == ("random" if f["budget"] < 41 else "fixed")
         assert set(f["fit_groups"]) == set.union(*groups) - groups[f["fold"]]
         assert set(f["held_groups"]) == groups[f["fold"]]
+        assert set(f["graph_stop_groups"]) == groups[(f["fold"] + 1) % 5]
     nodes = system.nodes
     streams = {s: Random(s) for s in cfg["random_seeds"]}
     traces: dict[str, tuple[Row, set[str], str]] = {}

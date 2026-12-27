@@ -116,6 +116,8 @@ def collect(
         (out / "guided.jsonl").open("wb") if alternatives else nullcontext() as guided,
     ):
         _, cases = graph_data.inventory(db, target, system)
+        if cfg.get("split_unit") == "root":
+            cases = graph_data.root_folds(cases, system)
         for case in cases:
             create = graph_data.broker_factory(db, case, system)
             permutations = orders(len(nodes), streams)

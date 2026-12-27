@@ -43,6 +43,10 @@ on:
         description: Verify learned CPU query values on Train Ticket (813 MB)
         type: boolean
         default: false
+      tt_held_root_data:
+        description: Hold out each Train Ticket root service (813 MB)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -128,8 +132,15 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.tt_retrain_data
         run: |
           python -m pytest -q checks/test_tt_retrain_public.py
+      - name: Reproduce learned Train Ticket queries
+        if: github.event_name == 'workflow_dispatch' && (inputs.tt_utility_data || inputs.tt_held_root_data)
+        run: |
+          faultlens tt-utility --fetch
       - name: Verify learned Train Ticket queries
         if: github.event_name == 'workflow_dispatch' && inputs.tt_utility_data
         run: |
-          faultlens tt-utility --fetch
           python -m pytest -q checks/test_tt_utility_public.py
+      - name: Audit held root services in Train Ticket
+        if: github.event_name == 'workflow_dispatch' && inputs.tt_held_root_data
+        run: |
+          python -m pytest -q checks/test_tt_held_root_public.py

@@ -33,7 +33,9 @@ def train(out: Path, cfg: Row, fetch: bool) -> tuple[dict[int, Policy], list[Row
     system = transfer.ticket(target)
     graph_data.verified("cases.parquet", target, fetch)
     out.mkdir(parents=True, exist_ok=True)
-    cases, episodes, counts, _, _ = transfer.acquire_target(out, target, system, fetch)
+    cases, episodes, counts, _, _ = transfer.acquire_target(
+        out, target, system, fetch, by_root=cfg.get("split_unit") == "root"
+    )
     if sha(out / "traces.jsonl") != cfg["target_trace_sha256"]:
         raise ValueError("teacher acquisition drift")
     streams = {s: Random(s) for s in cfg["random_seeds"]}
@@ -113,9 +115,10 @@ def contrasts(rows: list[Row], cfg: Row) -> list[Row]:
     return result
 
 
-def run_utility(out: Path, fetch: bool = False) -> Row:
+def evaluate(
+    out: Path, fetch: bool, cfg: Row, config_hash: str
+) -> tuple[Row, list[Row], list[Row], list[str], float]:
     start = perf_counter()
-    cfg = protocol()
     write_json(out / "manifest.json", {"complete": False})
     models, details = train(out / "teacher", cfg, fetch)
     ready = perf_counter()
@@ -123,22 +126,25 @@ def run_utility(out: Path, fetch: bool = False) -> Row:
         out, fetch, cfg, ready, selectors={k: v for k, v in models.items()}
     )
     verify_controls(out, cfg)
-    metrics, areas = tt_policies.summarize(rows, cfg)
+    # Preserve configuration IDs in the ledgers. Only the resampling unit changes.
+    by_root = cfg.get("split_unit") == "root"
+    clustered = [{**r, "group": str(r["fold"])} for r in rows] if by_root else rows
+    spec = {**cfg, "groups": cfg["folds"]} if by_root else cfg
+    metrics, areas = tt_policies.summarize(clustered, spec)
     decisions = sum(p.decisions for p in models.values())
     if decisions != (result["queries"] - cfg["cases"] * cfg["reference"]) // len(cfg["policies"]):
         raise ValueError("utility decision count drift")
     result.update(
-        config_sha256=CONFIG_HASH,
+        config_sha256=config_hash,
         fit_policy=cfg["fit_policy"],
         metrics=metrics,
         areas=areas,
         primary=cfg["primary"],
-        contrasts=contrasts(rows, cfg),
+        contrasts=contrasts(clustered, spec),
         training_queries=cfg["cases"] * cfg["reference"],
         decisions=decisions,
         negative_choices=sum(p.negative for p in models.values()),
     )
-    write_json(out / "eval.json", result)
     write_json(out / "teacher/audit.json", details)
     write_json(
         out / "policy-timing.json",
@@ -147,15 +153,22 @@ def run_utility(out: Path, fetch: bool = False) -> Row:
             "selection_s": sum(p.seconds for p in models.values()),
         },
     )
-    (out / "utility.svg").write_bytes(tt_policies.chart(metrics, utility=True).encode())
     files.extend(
         [
-            "utility.svg",
             "teacher/audit.json",
             "teacher/traces.jsonl",
             "policy-timing.json",
             *(f"teacher/{k}.json" for k in models),
         ]
     )
-    tt_baselines.finish(out, files, fits, metrics, rows, start, replay_s, CONFIG_HASH)
+    return result, rows, fits, files, replay_s
+
+
+def run_utility(out: Path, fetch: bool = False) -> Row:
+    start = perf_counter()
+    result, rows, fits, files, replay_s = evaluate(out, fetch, protocol(), CONFIG_HASH)
+    write_json(out / "eval.json", result)
+    (out / "utility.svg").write_bytes(tt_policies.chart(result["metrics"], utility=True).encode())
+    files.append("utility.svg")
+    tt_baselines.finish(out, files, fits, result["metrics"], rows, start, replay_s, CONFIG_HASH)
     return result

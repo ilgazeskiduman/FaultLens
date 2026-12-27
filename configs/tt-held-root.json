@@ -1,0 +1,7 @@
+{
+  "protocol": "re2-tt-held-root-v1",
+  "utility_config_sha256": "c9424d16cd140dbccac5a01be347e58bb15053a87977037f6d1f0284017299e0",
+  "previous_rows_sha256": "df25f880e2f56d045f8f617d04668e7ee5741e41fa388725d8be0d30c6910a7b",
+  "split_unit": "root",
+  "primary": "graphsage-utility-top1-at-8-held-root-minus-configuration"
+}
