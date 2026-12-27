@@ -11,7 +11,7 @@ METHODS: tuple[Method, ...] = ("median-mad", "baro-score")
 
 
 class Schedule(Contract):
-    policy: Literal["fixed", "random", "centrality", "neighborhood"]
+    policy: Literal["fixed", "random", "centrality", "neighborhood", "utility"]
     budget: int
     seed: int | None = None
 

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import platform
+from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
@@ -14,7 +15,7 @@ from threadpoolctl import threadpool_limits  # type: ignore[import-untyped]
 
 from .benchmark import Row, aggregate, protocol
 from .comparison import Schedule
-from .contracts import digest, encoded
+from .contracts import DependencyEdge, EvidenceRecord, digest, encoded
 from .crossfit import predictions, write_tables
 from .evaluation import score_service, top_tie
 from .folds import CONFIG_HASH, Episode, configuration, fit_batch, partitions, training_index
@@ -49,6 +50,11 @@ def acquire_fixed(b: EvidenceBroker, group: UUID, fold: int, stream: BinaryIO) -
     )
 
 
+Selector = Callable[
+    [tuple[UUID, ...], tuple[DependencyEdge, ...], tuple[EvidenceRecord, ...]], UUID
+]
+
+
 def acquire_series(
     b: EvidenceBroker,
     group: UUID,
@@ -56,7 +62,10 @@ def acquire_series(
     stream: BinaryIO,
     schedule: Schedule,
     permutation: tuple[int, ...] | None = None,
+    selector: Selector | None = None,
 ) -> Episode:
+    if (schedule.policy == "utility") != (selector is not None):
+        raise ValueError("utility schedule requires exactly one selector")
     budget = b.spec.budget_vector.credits
     if schedule.budget != budget or b.spec.budget_vector.queries != budget:
         raise ValueError("schedule and broker limits differ")
@@ -72,7 +81,7 @@ def acquire_series(
     elif permutation is not None or schedule.seed is not None:
         raise ValueError("unexpected fixed order override")
     order = permutation if permutation is not None else tuple(range(len(actions)))
-    if schedule.policy in ("centrality", "neighborhood"):
+    if schedule.policy in ("centrality", "neighborhood", "utility"):
         nodes = b.spec.allowed_service_ids
         if (
             b.spec.system_id != "RE2-TT"
@@ -83,7 +92,13 @@ def acquire_series(
         links = neighbors(nodes, b.graph)
         ties = tuple(nodes[i] for i in order)
         for _ in range(budget):
-            node = choose(schedule.policy, ties, links, b.evidence)
+            node = (
+                selector(ties, b.graph, b.evidence)
+                if selector is not None
+                else choose(schedule.policy, ties, links, b.evidence)
+            )
+            if node not in nodes or any(r.query.service_id == node for r in b.evidence):
+                raise ValueError("ineligible service")
             if b.request(actions[nodes.index(node)]) is None:
                 raise ValueError("graph acquisition failed")
     else:

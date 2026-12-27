@@ -78,8 +78,17 @@ def main() -> None:
     retrain.add_argument(
         "--fetch", action="store_true", help="Fetch missing files to build the Sprint 10 reference"
     )
+    utility = commands.add_parser("tt-utility", help="Learn one-step Train Ticket CPU query values")
+    utility.add_argument("--out", type=Path, default=Path("artifacts/tt-utility"))
+    utility.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-retrain":
+    if args.command == "tt-utility":
+        from .tt_utility import run_utility
+
+        result = run_utility(args.out, args.fetch)
+    elif args.command == "tt-retrain":
         from .tt_retrain import run_retrain
 
         result = run_retrain(args.out, args.fetch)
