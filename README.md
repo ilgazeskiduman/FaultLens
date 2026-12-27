@@ -4,7 +4,28 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Train Ticket retraining results](docs/examples/tt-retrain.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Learned query results](docs/examples/tt-utility.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can a model learn which service to query next?
+
+**With 8 of 41 queries, the learned policy reached the failing service in 88 of 135 replays. Random selection reached it in 20.** GraphSAGE ranked the service first in 18 and 10 replays respectively. That primary difference was +5.93 percentage points, with a paired 95% interval from −2.96 to +15.56. The evidence for a top-1 gain at eight queries remains inconclusive.
+
+| Policy at 8 queries | Root queried | GraphSAGE top-1 | XGBoost | Logistic regression | BARO score | Median-MAD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 14.81% | 7.41% | 2.96% | 6.67% | 11.11% | 5.93% |
+| Centrality | 29.63% | 6.67% | 5.93% | 15.56% | 17.78% | 8.89% |
+| Neighborhood | 30.37% | 8.15% | 7.41% | 15.56% | 17.78% | 11.11% |
+| Utility | **65.19%** | 13.33% | 14.07% | 32.59% | **34.07%** | 28.89% |
+
+Utility estimates how much each possible CPU query will reduce a logistic model’s loss on the true service. During training, a separate model scores examples from groups it has never seen. During replay, a small tree ensemble chooses from the remaining services using the pre-alert call graph and measurements already purchased. All four policies share the same rankers trained on random purchases.
+
+![Root query coverage and top-1 accuracy for four policies, five rankers and six CPU budgets on Train Ticket.](docs/examples/tt-utility.svg)
+
+Across 5–41 queries, GraphSAGE’s normalized top-1 area reached 27.78% with Utility and 21.46% with Random. Differences from the two graph heuristics were under one point. At 20 queries, Centrality still led Utility for GraphSAGE, 32.59% to 26.67%.
+
+These are training-only results from 45 incidents with known onset and three order seeds at each partial budget. Only five of the 41 services appear as injected roots. Every held service also appears in the training folds under another fault configuration. The policy may recognize familiar graph roles. Generalization to unseen services remains open.
+
+[Sprint 12](SPRINT_12.md) · [Training protocol](docs/adr/0013-tt-utility.md) · [Paired effects](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Does training on the query policy improve diagnosis?
 
@@ -240,6 +261,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Learn which CPU query to buy next
+
+```sh
+faultlens tt-utility --fetch
+python -m pytest -q checks/test_tt_utility_public.py
+```
+
+The first command verifies about 813 MB of training data. Omit `--fetch` with a populated cache. The [protocol](configs/tt-utility.json) fixes six budgets and the regressor settings. The public check reruns the experiment, reloads the five saved policies and verifies every learned purchase against its paid prefix.
+
+Open `artifacts/tt-utility/utility.svg` for the curves and `eval.json` for paired effects. The `teacher/` directory holds the offline training replay, inner fold audit and fitted policies. The evaluation ledgers, predictions, ranker weights and timings stay local.
+
 ### RE2-TT · Train each model on the policy it will use
 
 ```sh
@@ -333,7 +365,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition and `tt_retrain_data` for policy-specific training.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training and `tt_utility_data` for the learned policy.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

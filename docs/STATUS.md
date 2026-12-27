@@ -1,3 +1,89 @@
+# FaultLens · Sprint 12 reproducibility report
+
+**Version 0.12.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_12.md) · [ADR 0013](adr/0013-tt-utility.md) · [Configuration](../configs/tt-utility.json) · [Results](examples/tt-utility.json) · [Curves](examples/tt-utility.svg)
+
+## Eight queries out of 41
+
+Utility bought the injected service’s CPU window 88 times in 135 replays. GraphSAGE ranked it first 18 times. The corresponding counts for Random were 20 and 10. The planned difference in GraphSAGE top-1 was +5.93 percentage points [−2.96, +15.56]. The primary comparison is inconclusive. The best observed top-1 at eight queries was BARO score with Utility (46/135), followed by logistic regression with Utility (44/135). Both are exploratory comparisons.
+
+| Query rule | Root queried | GraphSAGE top-1 | Top-3 | MRR | Top-1 with shared tie credit | Mean bytes returned |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 14.81% | 7.41% | 18.52% | 0.198 | 7.82% | 15,175 |
+| Centrality | 29.63% | 6.67% | 16.30% | 0.184 | 7.08% | 14,776 |
+| Neighborhood | 30.37% | 8.15% | 20.74% | 0.213 | 9.30% | 14,818 |
+| Utility | 65.19% | 13.33% | 22.96% | 0.250 | 13.38% | 14,768 |
+
+All rankers can rank unqueried candidates. GraphSAGE selected the correct service without buying its CPU window in four Random replays and zero Utility replays. Mean overlap at eight queries was 4.03 services between Utility and Centrality, 3.82 with Neighborhood and 2.16 with Random. The average undirected degree of purchased services was 3.96 for Utility, 5.60 for Centrality, 4.96 for Neighborhood and 1.90 for Random.
+
+## How the comparison changes with budget
+
+| CPU queries | GraphSAGE with Random | Centrality | Neighborhood | Utility | Root queried by Utility |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 4.44% | 7.41% | 3.70% | 11.11% | 60.74% |
+| 8 | 7.41% | 6.67% | 8.15% | 13.33% | 65.19% |
+| 10 | 7.41% | 10.37% | 12.59% | 22.22% | 66.67% |
+| 20 | 20.74% | 32.59% | 31.11% | 26.67% | 78.52% |
+| 30 | 27.41% | 34.07% | 34.07% | 32.59% | 85.19% |
+| 41 | 37.78% | 37.78% | 37.78% | 37.78% | 100% |
+
+| Normalized top-1 area | Random | Centrality | Neighborhood | Utility | Utility minus Random in points [95% interval] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GraphSAGE | 21.46% | 27.26% | 27.17% | 27.78% | +6.32 [+2.90, +10.26] |
+| XGBoost | 20.55% | 20.73% | 20.25% | 26.71% | +6.16 [+1.22, +10.96] |
+| Logistic regression | 21.37% | 27.12% | 26.17% | 32.85% | +11.48 [+4.82, +17.91] |
+| BARO score | 19.29% | 26.98% | 25.77% | 27.77% | +8.48 [+3.18, +13.65] |
+| Median-MAD | 12.49% | 12.67% | 12.91% | 20.91% | +8.42 [+3.08, +14.45] |
+
+For GraphSAGE, Utility minus Centrality was +6.67 points [+2.22, +11.11] at eight and +0.51 [−3.15, +4.13] across the curve. Utility minus Neighborhood was +5.19 [−0.74, +12.59] at eight and +0.61 [−3.67, +5.18] across the curve. The areas use trapezoids on the six measured budgets divided by 36. The new point changes the integration grid. All 75 control rows on the original grid matched Sprint 10 exactly. Sprint 11 used policy-specific training, so its results are separate.
+
+Each partial point uses three seeded orders per incident (7, 17 and 27). The shared full point has 45 observations. Paired 95% intervals use 2,000 bootstrap draws over 15 configuration groups after averaging order seeds and repetitions. Predictions stay fixed and intervals are unadjusted for multiplicity. The 135 replays per partial budget represent 45 incidents. All five injected service identities recur in every outer training partition. The graph alone can carry information about service roles. No claim of transfer to unseen roots follows.
+
+## Training, inference and cost
+
+The [runner](../src/faultlens/tt_utility.py) replays the 45 training incidents at known onset with 32 seconds of CPU measurements on each side. For each outer fold the [learner](../src/faultlens/utility.py) uses 36 incidents. Four inner logistic teachers each train on 27 and label the other nine. The signed reduction in true-service log loss trains a shallow XGBoost regressor using only observable action descriptors. Each regressor sees 972 prefixes and 28,296 action targets. Across five fits, 32,112 of 141,480 correlated targets were negative. Ranking uses the original random-mask training scheme with 80 fold bundles shared by all four policies.
+
+A post-run diagnostic summed predicted gains for the first eight purchases and compared them with realized changes in true-service log probability. For each trajectory we averaged log probability changes from the four inner teachers in its outer fold, relative to the uniform empty state. Mean predicted / realized totals in natural log units were 0.123 / 0.132 for Random, 0.278 / 0.302 for Centrality, 0.321 / 0.333 for Neighborhood and 0.761 / 0.711 for Utility. These teachers optimize a different objective from GraphSAGE top-1. The diagnostic uses evaluation labels after selection and supplies no signal to the selector.
+
+There were 1,845 offline training queries and 41,265 evaluation queries across 2,745 acquisitions, producing 13,725 rankings. No failed requests, unavailable results or abstentions. At 66 of 9,855 Utility decisions even the largest predicted gain was negative. Acquisition continued under the fixed budget. Each query cost one credit. Pre-alert snapshots totaled 426,754 encoded bytes across 45 cases outside the tariff. Equal query counts do not imply equal bytes or elapsed time.
+
+The CPU command took **308.62 s** from a verified cache, including 18.46 s for policy training with its replay and 112.76 s for evaluation replay. Selection took 8.26 s within replay (0.84 ms per Utility choice). Timings exclude interpreter startup and final manifest writing. Other checks ran concurrently. Validation, calibration and test telemetry remain sealed. A useful next check is to hold out entire root services and compare Utility against a graph-only version on the same training inventory.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md). With an empty cache run `faultlens tt-utility --fetch`. The commands below used the verified local cache.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-utility
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff, formatting, strict mypy (58 files) and pip check passed. The editable installation passed 206 offline tests in 8.22 s. New tests cover the broker boundary, all 128 masks on a seven-service fixture, signed action gains, fold isolation, graph permutation and control drift.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --junitxml=artifacts/sprint12-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint12-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint12-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint12-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint12-utility.xml
+```
+
+The installed wheel passed **218 tests** across five runs. The offline suite and eight public checks passed 214/214 in 242.60 s. The separate public checks passed for Sprint 09 (187.86 s), Sprint 10 (249.84 s), Sprint 11 (333.88 s) and [Sprint 12](../checks/test_tt_utility_public.py) (331.19 s). Zero failures or skips. The synthetic demo matched byte for byte. The independent rerun reproduced the aggregate and SVG, verified all 9,855 Utility choices from paid prefixes, audited folds and checked rankings against the ledgers. Verified 99 manifest entries plus timing and 144 chart points on 24 curves. Aggregate SHA-256 `392c701e1e7c13617ce7d3bbffe885ef11479e31742ce707ba006c558e5f721e`. The [workflow](../.github/workflows/ci.yml) adds manual `tt_utility_data` verification. Ordinary pull requests remain offline.
+
 # FaultLens · Sprint 11 reproducibility report
 
 **Version 0.11.0** · Windows x64, CPython 3.13.1, CPU only. [Sprint scope](../SPRINT_11.md) · [Protocol](adr/0012-tt-retrain.md) · [Settings](../configs/tt-retrain.json) · [Aggregate](examples/tt-retrain.json) · [Paired intervals](examples/tt-retrain.svg)

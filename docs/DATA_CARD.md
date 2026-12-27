@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 12 · Learning which CPU query to buy
+
+The [one-step policy](adr/0013-tt-utility.md) uses the same pinned RE2-TT training files as Sprint 10. A separate 1,845-query replay provides the offline teacher inputs. Each outer policy uses only 36 incidents from 12 configurations. The four inner splits hold out three configurations at a time for generating training targets. The same incident contributes many correlated prefixes and candidate actions. The unit for the bootstrap remains a configuration.
+
+Each prefix is a subset of charged CPU windows at the original fixed horizon. Adding a candidate changes its availability and measured values and can change the relative ranks of previously observed services. The offline projection recomputes those ranks. At decision time the regressor sees only graph counts, connectivity and summaries of acquired responses. Graph structure may still identify frequently injected services. Queries cost one credit each, with the pre-alert call snapshot supplied separately. Time spent learning and running the selector is measured outside the credit tariff.
+
 ## Sprint 11 · Policy-specific training
 
 The [refits](adr/0012-tt-retrain.md) reuse the 1,080 guided partial acquisitions from Sprint 10. The [reference pins](../configs/tt-retrain.json) cover the ordered evidence, per-case scores and aggregate. The training loader uses the verified index for group assignments and reconstructs inputs from charged CPU responses and pre-alert call edges. Each fit uses a single policy, budget and seed. Sprint 10 outcomes enter the comparison after prediction. The 17,550 replayed queries are shared across five rankers. Reusing the recordings incurs no additional telemetry purchases. No new cases or splits enter this comparison.
