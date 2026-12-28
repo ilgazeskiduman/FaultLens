@@ -4,7 +4,38 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Learned query results](docs/examples/tt-utility.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Held-service results](docs/examples/tt-held-root.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can the model find a service it has never seen fail?
+
+**GraphSAGE with Utility ranked the correct service first in 4 of 135 replays at eight queries, down from 18 in Sprint 12.** The paired change was −10.37 percentage points, with a descriptive 95% interval from −22.96 to −2.22. Even when the broker queried all 41 services, GraphSAGE fell from 17/45 to 11/45. Query selection alone cannot explain the drop.
+
+Sprint 13 held out all nine failures of one service at a time. The policy and rankers trained on failures of the other four. All 41 services remained eligible, so the held service could still appear in the graph and in measurements taken during other incidents. Sprint 12 allowed training on other failure types of the same service.
+
+| Held service | Sprint 12 root queried | Sprint 13 root queried | Sprint 12 GraphSAGE top-1 | Sprint 13 GraphSAGE top-1 |
+| --- | ---: | ---: | ---: | ---: |
+| `ts-auth-service` | 1/27 | 0/27 | 0/27 | 0/27 |
+| `ts-order-service` | 15/27 | 6/27 | 1/27 | 0/27 |
+| `ts-route-service` | 24/27 | 27/27 | 6/27 | 3/27 |
+| `ts-train-service` | 21/27 | 24/27 | 2/27 | 1/27 |
+| `ts-travel-service` | 27/27 | 0/27 | 9/27 | 0/27 |
+| **All services** | **88/135** | **57/135** | **18/135** | **4/135** |
+
+At eight queries, Utility reached Route every time but GraphSAGE ranked it first just three times. Utility missed Travel even at 30 queries. Centrality reached Travel in all 27 replays at eight queries.
+
+![Change in top-1 accuracy with Utility at eight queries when the entire root service is held out.](docs/examples/tt-held-root.svg)
+
+| Ranker with Utility | Sprint 12 at 8 queries | Sprint 13 at 8 queries | Sprint 13 at 41 queries |
+| --- | ---: | ---: | ---: |
+| GraphSAGE | 13.33% | 2.96% | 24.44% |
+| XGBoost | 14.07% | 9.63% | 31.11% |
+| Logistic regression | 32.59% | 20.74% | **33.33%** |
+| BARO score | 34.07% | 22.22% | 28.89% |
+| Median-MAD | 28.89% | **22.96%** | 15.56% |
+
+Median-MAD led BARO score by one correct replay at eight queries. Both use fixed scoring rules, so their differences between splits at eight queries come from what Utility bought. These results cover 45 training incidents with known onset and three order seeds per partial budget. Only five services were injected as roots. The intervals resample those five services and have limited precision.
+
+[Sprint 13](SPRINT_13.md) · [Holdout protocol](docs/adr/0014-tt-held-root.md) · [All policies and budgets](docs/examples/tt-held-root-curves.svg) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can a model learn which service to query next?
 
@@ -261,6 +292,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Leave one root service out
+
+```sh
+faultlens tt-held-root --fetch
+python -m pytest -q checks/test_tt_held_root_public.py
+```
+
+The first command builds the Sprint 12 reference if `artifacts/tt-utility/` is absent, then runs the five held-service folds. Both use the same verified Train Ticket training files (about 813 MB). Omit `--fetch` with a populated cache. If the reference checksum fails, inspect the local files before rebuilding with `faultlens tt-utility`. The public check repeats the held-service experiment and audits every learned purchase, the model splits and the paired comparisons.
+
+Open `artifacts/tt-held-root/held-root.svg` for the change at eight queries and `curves.svg` for all six budgets. In `eval.json`, `services` contains each service’s results and `changes` compares the splits. The saved fold assignments and trained models stay local.
+
 ### RE2-TT · Learn which CPU query to buy next
 
 ```sh
@@ -365,7 +407,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training and `tt_utility_data` for the learned policy.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for the held-service comparison.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

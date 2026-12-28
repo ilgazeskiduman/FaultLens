@@ -1,3 +1,119 @@
+# FaultLens · Sprint 13 reproducibility report
+
+**Version 0.13.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_13.md) · [ADR 0014](adr/0014-tt-held-root.md) · [Settings](../configs/tt-held-root.json) · [Aggregate](examples/tt-held-root.json) · [Paired changes](examples/tt-held-root.svg) · [Curves](examples/tt-held-root-curves.svg)
+
+## Can the ranker identify a service it has never seen fail?
+
+At eight CPU queries, GraphSAGE with Utility put the root first in **4/135 replays (2.96%)**, compared with **18/135 (13.33%)** under the Sprint 12 configuration split. The primary paired change was −10.37 percentage points [−22.96, −2.22]. The service appeared in the top three in 11.85% of replays. MRR was 0.136. Splitting credit equally among tied leaders gives 3.01% top-1. Correct first choices by acquisition seed were 3, 1 and 0 for seeds 7, 17 and 27. Each partial point uses 45 incidents, with three repeated orders per incident.
+
+| Ranker with Utility | Sprint 12 top-1 at 8 | Held root top-1 at 8 | Change (pp) [95% interval] | Sprint 12 at 41 | Held root at 41 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GraphSAGE | 13.33% | 2.96% | −10.37 [−22.96, −2.22] | 37.78% | 24.44% |
+| XGBoost | 14.07% | 9.63% | −4.44 [−11.85, +2.96] | 33.33% | 31.11% |
+| Logistic regression | 32.59% | 20.74% | −11.85 [−38.52, +5.19] | 33.33% | 33.33% |
+| BARO score | 34.07% | 22.22% | −11.85 [−40.00, +5.19] | 28.89% | 28.89% |
+| Median-MAD | 28.89% | 22.96% | −5.93 [−26.67, +8.89] | 15.56% | 15.56% |
+
+At 41 queries every service is covered. GraphSAGE fell from 17 to 11 correct first choices across 45 incidents, a paired difference of −13.33 points [−24.44, −4.44]. This comparison holds the evidence fixed and shows a ranking loss even with full access. Logistic regression had 15 correct first choices under both splits. The two statistical baselines have no learned parameters. Their full-budget differences are exactly zero.
+
+| Held service | GraphSAGE + Utility at 8, before → after | GraphSAGE at 41, before → after | Median-MAD + Utility at 8, after |
+| --- | ---: | ---: | ---: |
+| ts-auth-service | 0 → 0 | 1 → 0 | 0 |
+| ts-order-service | 1 → 0 | 1 → 0 | 1 |
+| ts-route-service | 6 → 3 | 6 → 6 | 21 |
+| ts-train-service | 2 → 1 | 5 → 4 | 9 |
+| ts-travel-service | 9 → 0 | 4 → 1 | 0 |
+
+The service rows count top-1 hits out of 27 at eight queries and out of nine at 41. At eight queries, 21 of Median-MAD’s 31 hits came from Route alone. Its one-hit lead over BARO score does not establish superiority across services.
+
+## Policy comparisons with held roots
+
+| At 8 queries | Root queried | GraphSAGE | XGBoost | Logistic regression | BARO score | Median-MAD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Random | 14.81% | 0.74% | 2.22% | 4.44% | 11.11% | 5.93% |
+| Centrality | 29.63% | 1.48% | 5.93% | 14.07% | 17.78% | 8.89% |
+| Neighborhood | 30.37% | 5.19% | 5.93% | 16.30% | 17.78% | 11.11% |
+| Utility | 42.22% | 2.96% | 9.63% | 20.74% | 22.22% | 22.96% |
+
+| Normalized top-1 area, 5–41 queries | Random | Centrality | Neighborhood | Utility |
+| --- | ---: | ---: | ---: | ---: |
+| GraphSAGE | 13.77% | 16.83% | 15.70% | 13.68% |
+| XGBoost | 20.47% | 22.20% | 21.79% | 19.90% |
+| Logistic regression | 20.81% | 26.51% | 26.17% | 23.40% |
+| BARO score | 19.29% | 26.98% | 25.77% | 21.85% |
+| Median-MAD | 12.49% | 12.67% | 12.91% | 16.16% |
+
+Areas use trapezoids at 5, 8, 10, 20, 30 and 41 queries divided by 36. For GraphSAGE the Utility advantage over Random at eight was +2.22 points [−1.48, +6.67]. Over the curve it was −0.08 points [−2.85, +1.79]. The observed policy ranking depends on the query budget and the downstream ranker.
+
+## Where Utility spends its queries
+
+At eight queries, the learned policy reached the injected root in 57/135 replays (42.22%), down from 88/135 (65.19%). The table counts purchases of the actual root. Each row has nine incidents and three acquisition orders per budget. Columns for 5–30 queries use Sprint 13. The shared 41-query endpoint always reaches every service.
+
+| Held service | Fault types in these nine cases | Sprint 12 at 8 | 5 | 8 | 10 | 20 | 30 | Centrality at 8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ts-auth-service | CPU, delay, disk | 1 | 0 | 0 | 0 | 9 | 21 | 0 |
+| ts-order-service | delay, disk, loss | 15 | 0 | 6 | 7 | 8 | 11 | 11 |
+| ts-route-service | disk, loss, memory | 24 | 27 | 27 | 27 | 27 | 27 | 2 |
+| ts-train-service | loss, memory, socket | 21 | 24 | 24 | 24 | 25 | 25 | 0 |
+| ts-travel-service | CPU, memory, socket | 27 | 0 | 0 | 0 | 0 | 0 | 27 |
+
+The absence of a measured edge cannot explain both zero-coverage services. Auth had no observed neighbors in its nine snapshots. Travel had five to eight distinct neighbors. Centrality reached Travel on every eight-query replay. Utility failed to buy Travel even at 30 queries. The reverse pattern appeared for Train at eight queries. This motivates testing whether a small fixed exploration budget can protect against service-specific blind spots. No policy was tuned on these observations.
+
+An additional ledger check counted queries to the other four injected services, which were all eligible training roots in each Sprint 13 fold. Utility spent 298 of 1,080 eight-query purchases there, compared with 280 in Sprint 12. The corresponding counts were 87 for Random, 216 for Centrality and 229 for Neighborhood. To reproduce these counts, join the training inventory to `partial.jsonl` and `guided.jsonl` by incident after prediction. At budget eight, intersect purchased service IDs with the five training roots excluding the current injection. For degree, count unique callers and callees of that root in the supplied pre-alert graph.
+
+## What was held out
+
+The [runner](../src/faultlens/tt_held_root.py) keeps all 41 candidates in every replay and uses the same 45 known-onset Train Ticket training cases as Sprint 12. Each root contributes three configurations with three repetitions each. All fault types in each held fold occur on at least one other training root. The prior split could use other failures of each service during training. The new split reserves all nine failures for that service. Its regular telemetry can still appear in other incidents. This experiment measures transfer to an unseen root label within the same system. It cannot establish transfer to a new graph or a new fault type.
+
+For each outer fold the four inner logistic teachers fit on three training roots (27 cases) and label actions on the fourth (nine cases). The policy learns from the 36 training cases. GraphSAGE selects epochs on a separate training root before refitting on all four. The random-mask rankers are shared across policies. All fits, including the 41-query reference, use the new folds. The learning settings and seeded replay orders are unchanged.
+
+The comparison pairs prior and current outcomes by incident, acquisition seed, budget, policy and ranker. Every schedule except Utility must reproduce identical evidence. For these unchanged schedules the two statistical controls must reproduce top-1, top-3, reciprocal rank and tie-adjusted top-1. Utility can change its purchases, so its paired effect combines changes to selection and ranking. All intervals resample the five services 2,000 times with fixed predictions. There are only five clusters with overlapping training sets. Interpret the intervals as descriptive and unadjusted for multiple comparisons. Validation, calibration and test telemetry remain sealed.
+
+## Cost and replay audit
+
+The cached CPU benchmark took **445.24 s**, including 26.54 s for policy training with its replay and 205.58 s for evaluation replay. Selection took 15.81 s within replay (1.60 ms per Utility choice). Other verification runs were active concurrently. These times exclude interpreter startup, generation of the prior reference and final manifest writing.
+
+The run used 1,845 teacher replay queries and 41,265 evaluation queries, with one credit per query. The 426,754 encoded bytes of pre-alert snapshots were supplied separately. Across 2,745 complete acquisitions and 13,725 rankings there were no failed queries, unavailable responses or abstentions. All 9,855 Utility choices had nonnegative predicted gains. The [public check](../checks/test_tt_held_root_public.py) reloads the five regressors, verifies predictions from paid prefixes, checks all 80 ranker bundles and 20 teacher splits, and reconstructs service-level comparisons from both result sets. The JSON aggregate SHA-256 is `43ea95fa30de2f267beade9bc2cd727566057eaed1c516d312d9be555b30d184`.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md). From an empty cache run `faultlens tt-held-root --fetch`. It builds the Sprint 12 reference when absent. A changed reference fails closed. This run used the verified cache and the Sprint 12 per-case file with SHA-256 `df25f880e2f56d045f8f617d04668e7ee5741e41fa388725d8be0d30c6910a7b`.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+python -W error::RuntimeWarning -m faultlens.cli tt-held-root
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff, formatting, strict mypy (62 files) and dependency checks passed. The editable installation passed 222 tests in 10.23 s. The 16 new offline checks include shuffled inventories, incomplete or overlapping service partitions, changed controls, signed differences, averaging over seeds and reference isolation. An initial run was stopped when static checks caught an undefined timer. All reported measurements use the corrected code from a complete restart.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --junitxml=artifacts/sprint13-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint13-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint13-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint13-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint13-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint13-held_root.xml
+```
+
+The installed wheel passed **235 tests** across six runs with zero failures or skips. The offline suite plus eight public checks passed 230/230 in 387.57 s. The separate Train Ticket checks passed for budgets (256.14 s), graph policies (355.59 s), retraining (488.47 s), learned acquisition (543.18 s) and held services (505.26 s). The demo matched byte for byte. The independent held-service run reproduced the aggregate and plots. All 100 manifest entries and the timing digest were verified. The plots contain five paired changes and 144 curve points.
+
+The published interval chart uses a corrected dataset title. Its plotted values are identical to the verified run. A subsequent replay interrupted during graph acquisition produced no complete manifest and contributes no measurements. The [workflow](../.github/workflows/ci.yml) keeps ordinary PR checks offline and offers `tt_held_root_data` for the public comparison.
+
 # FaultLens · Sprint 12 reproducibility report
 
 **Version 0.12.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_12.md) · [ADR 0013](adr/0013-tt-utility.md) · [Configuration](../configs/tt-utility.json) · [Results](examples/tt-utility.json) · [Curves](examples/tt-utility.svg)
