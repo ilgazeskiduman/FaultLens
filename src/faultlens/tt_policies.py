@@ -107,7 +107,7 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
     return metrics, areas
 
 
-def chart(metrics: list[Row], *, utility: bool = False) -> str:
+def chart(metrics: list[Row], *, utility: bool = False, held_root: bool = False) -> str:
     """Share the horizontal scale and keep all five accuracy panels on the same axis."""
     styles = {
         "random": ("#53627b", "5 4"),
@@ -133,6 +133,11 @@ def chart(metrics: list[Row], *, utility: bool = False) -> str:
         '<text x="26" y="36" font-size="23" font-weight="600">Train Ticket · Which services should we query?</text>',
         '<text x="26" y="64" font-size="15">Root query coverage and top-1 accuracy · 45 training incidents · 41 services · known onset</text>',
     ]
+    if held_root:
+        svg[-1] = svg[-1].replace(
+            "45 training incidents",
+            "45 training incidents · one injected service held out per fold",
+        )
     for i, (p, (color, dash)) in enumerate(styles.items()):
         x = 28 + 205 * i
         svg.append(

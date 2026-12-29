@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 13 · Leave one injected Train Ticket service out
+
+The [root holdout](adr/0014-tt-held-root.md) reorganizes the 45 pinned RE2-TT training incidents. Each of five services accounts for nine incidents, covering three fault configurations with three repetitions each. All nine move together. Each outer fit uses 36 incidents from the other four root services. Every inner teacher and GraphSAGE stopping split also separates roots. The original configuration identifiers and replay order stay fixed for comparison with Sprint 12.
+
+All 41 services remain eligible for diagnosis. The held service can occur in the pre-alert graph and in training measurements during faults elsewhere. Only its positive root labels are unseen. Service names in the report come from the public inventory after evaluation. The evaluator links each incident to its service for splitting and reporting. Model features exclude this lookup. The bootstrap resamples five services, and training sets overlap across folds. Changes in the mix of faults can affect the results.
+
 ## Sprint 12 · Learning which CPU query to buy
 
 The [one-step policy](adr/0013-tt-utility.md) uses the same pinned RE2-TT training files as Sprint 10. A separate 1,845-query replay provides the offline teacher inputs. Each outer policy uses only 36 incidents from 12 configurations. The four inner splits hold out three configurations at a time for generating training targets. The same incident contributes many correlated prefixes and candidate actions. The unit for the bootstrap remains a configuration.

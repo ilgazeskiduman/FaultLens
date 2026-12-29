@@ -160,7 +160,7 @@ def trace_audit(cfg: Row, system: System) -> Row:
 
 
 def acquire_target(
-    out: Path, cfg: Row, system: System, fetch: bool
+    out: Path, cfg: Row, system: System, fetch: bool, *, by_root: bool = False
 ) -> tuple[list[graph_data.Case], list[Episode], list[Matrix], int, int]:
     """Replay the target once, using the same ledger and node order for every comparison."""
     budget = len(system.nodes)
@@ -169,6 +169,8 @@ def acquire_target(
     samples = graph_bytes = 0
     with duckdb.connect(config={"threads": 2}) as db, (out / "traces.jsonl").open("wb") as stream:
         _, cases = inventory(db, cfg, system)
+        if by_root:
+            cases = graph_data.root_folds(cases, system)
         verify_all(cfg, fetch)
         for case in cases:
             b = broker(db, case, budget, system)

@@ -5,7 +5,7 @@ import json
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import sleep
@@ -94,6 +94,24 @@ class System:
 
 
 BOUTIQUE = System("RE2-OB", SERVICES, INVENTORY)
+
+
+def root_folds(cases: list[Case], system: System) -> list[Case]:
+    """Partition the training manifest by injected service before any fitting."""
+    roots = {c.root for c in cases}
+    ordered = [node for node in system.nodes if node in roots]
+    groups = Counter(c.group for c in cases)
+    if (
+        system.name != "RE2-TT"
+        or len(ordered) != 5
+        or len(roots) != 5
+        or len(cases) != len({c.incident for c in cases})
+        or len(groups) != 15
+        or set(groups.values()) != {3}
+        or any(len({c.group for c in cases if c.root == root}) != 3 for root in ordered)
+    ):
+        raise ValueError("invalid Train Ticket root partition")
+    return [replace(c, fold=ordered.index(c.root)) for c in cases]
 
 
 def inventory(
