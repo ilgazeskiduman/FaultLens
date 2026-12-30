@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="432" viewBox="0 0 920 432">
+<title>RE2-TT training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Compared with Sprint 16 Local-SAGE</text>
+<text x="26" y="61" font-size="14">RE2-TT training split · 8 total queries · 45 incidents · 5 held services · known onset</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">Ranker</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-25 pp</text>
+<path d="M215.0 107V371" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V371" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">25 pp</text>
+<path d="M615.0 107V371" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">CPU only</text>
+<path d="M219.44 135H468.33 M219.44 129v12 M468.33 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="367.59" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">-5.9 [-24.4, +6.7] pp</text>
+<text x="26" y="191">CPU + latency</text>
+<path d="M219.44 186H575.00 M219.44 180v12 M575.00 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="403.15" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">-1.5 [-24.4, +20.0] pp</text>
+<text x="26" y="242">CPU + spans</text>
+<path d="M219.44 237H575.00 M219.44 231v12 M575.00 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="403.15" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">-1.5 [-24.4, +20.0] pp</text>
+<text x="26" y="293">Multimodal</text>
+<path d="M219.44 288H575.00 M219.44 282v12 M575.00 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="403.15" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">-1.5 [-24.4, +20.0] pp</text>
+<text x="26" y="344">Logistic regression</text>
+<path d="M219.44 339H575.00 M219.44 333v12 M575.00 333v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="403.15" cy="339" r="6" fill="#08796a"/>
+<text x="669" y="344">-1.5 [-24.4, +20.0] pp</text>
+<text x="26" y="401" fill="#415873" font-size="14">All new rankers share six CPU purchases and two probes. Local-SAGE uses eight CPU purchases.</text>
+</g></g></svg>

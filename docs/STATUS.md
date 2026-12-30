@@ -1,3 +1,105 @@
+# FaultLens · Sprint 17 reproducibility report
+
+**Version 0.17.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_17.md) · [ADR 0018](adr/0018-tt-multimodal.md) · [Settings](../configs/tt-multimodal.json) · [Results](examples/tt-multimodal.json) · [Chart](examples/tt-multimodal.svg)
+
+## Auth delay at eight total purchases
+
+**The multimodal ranker placed Auth first in 9/9 delay replays, compared with 0/9 for Sprint 16 Local-SAGE.** The nine replays use three training incidents in three seeded orders. The effect is descriptive. Prior inspection of these incidents informed the experiment. Root identity and fault type enter evaluation after scoring. The policies contain no Auth-specific conditions. Validation, calibration and test remain sealed.
+
+The [adapter](../src/faultlens/multimodal.py) groups completed spans by service and completion second. This retains within-service activity when no observed cross-service edge exists. The trace channel uses a discrete p90 duration in milliseconds for each populated second. The source latency-90 metric stays in its recorded units. The table shows medians over each 32-second half of the three Auth delay cases. See the [data card](DATA_CARD.md) for support and arrival assumptions.
+
+| Incident | Latency before | Latency after | Span p90 before (ms) | Span p90 after (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 0.243 | 0.504 | 120.73 | 503.95 |
+| 2 | 0.692 | 0.714 | 212.42 | 595.45 |
+| 3 | 0.557 | 0.832 | 195.37 | 594.53 |
+
+At eight credits, Sparse selects six CPU candidates. The first low-degree exploration slot at step four gets a trace query and a latency query. At larger budgets, remaining probes follow descending direct CPU change with purchase order breaking ties. The [runner](../src/faultlens/tt_multimodal.py) projects only the action order from the pinned Sparse history and purchases each window through a fresh broker. The pre-alert graph is available separately. Each query costs one credit, including unavailable results. Cached repeats are free and provider failures consume their reservation.
+
+## Ranking and coverage
+
+The multimodal score adds the positive log changes in median latency and span duration to the log-transformed direct CPU change from Sprint 16. The logistic alternative adds log positive rises and support flags. Each of five fits uses the 36 complete training incidents involving the other four root services. The nine held incidents never enter that fold's optimization. All 41 candidates remain eligible. The model uses no service identifiers as numeric features. Ranking scores are uncalibrated.
+
+| Ranker at 8 | Auth delay | All Auth | Overall top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Local-SAGE · Sprint 16 | 0/9 | 18/27 | 65/135 | 55.56% | 0.551 |
+| Direct CPU | 3/9 | 21/27 | 57/135 | 51.11% | 0.487 |
+| CPU + latency | 9/9 | 27/27 | 63/135 | 51.11% | 0.509 |
+| CPU + spans | 9/9 | 27/27 | 63/135 | 51.11% | 0.513 |
+| Multimodal | 9/9 | 27/27 | 63/135 | 51.11% | 0.509 |
+| Logistic regression | 9/9 | 27/27 | 63/135 | 51.11% | 0.513 |
+
+Within Sprint 17 all rankers share the same paid inputs. The channel comparisons remove features only during scoring. Relative to Local-SAGE, the new policy reached 78/135 roots instead of 90/135. Auth gained nine correct diagnoses and Travel lost 11. Route and Train each retained 18 correct rankings. Order and Travel were never queried. At ten credits all eight original CPU candidates fit alongside two probes, recovering the 11 Travel hits. Both budgets still missed every Order diagnosis.
+
+| Total queries | CPU / span / latency | Local-SAGE top-1 at equal cost | Multimodal top-1 | Logistic top-1 | Auth delay · multimodal | Paired change vs Local-SAGE in pp [95% interval] |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 4 / 1 / 0 | 40.00% | 37.04% | 37.04% | 9/9 | −2.96 [−22.22, +13.33] |
+| 8 | 6 / 1 / 1 | 48.15% | 46.67% | 46.67% | 9/9 | −1.48 [−24.44, +20.00] |
+| 10 | 8 / 1 / 1 | 50.37% | 54.81% | 54.81% | 9/9 | +4.44 [−6.67, +20.00] |
+| 20 | 14 / 3 / 3 | 60.74% | 60.00% | 58.52% | 9/9 | −0.74 [−22.22, +20.00] |
+| 30 | 20 / 5 / 5 | 66.67% | 66.67% | 65.19% | 6/9 | 0.00 [−13.33, +13.33] |
+| 41 | 29 / 6 / 6 | 68.89% | 77.78% | 76.30% | 6/9 | +8.89 [+0.74, +17.04] |
+
+At 30 and 41 queries the multimodal score put Order ahead of Auth in one delay incident across all three orders. CPU + spans alone retained 9/9 and reached 106/135 overall at 41. At five purchases the direct CPU score already gets all nine delay rankings correct. This illustrates sensitivity to the candidate measurements included in the comparison.
+
+Pair by incident and acquisition order, then average within each held service before 2,000 bootstrap draws over the five services. At 41 the original full CPU result is shared across all three new orders for that incident. Intervals are descriptive given the small sample, multiple comparisons and overlapping training sets.
+
+## Matched services at additional cost
+
+- At 24 queries, the same eight services as Sprint 16 receive three channels each. Multimodal achieved 87/135 (64.44%) versus 65/135 (48.15%) for eight CPU purchases. The direct CPU score on those services got 68/135.
+- At 123 queries, all 41 services receive all three channels. Multimodal achieved 40/45 (88.89%) and CPU + spans achieved 41/45 (91.11%). The 41-query Local-SAGE reference scored 31/45. These complete trajectories also supply training data for the other folds.
+
+Across 990 trajectories, 24,165 paid requests produced 4,950 rankings. There were 13,860 observed CPU windows, 4,303 observed latency windows and 4,196 observed trace windows. Of those trace windows, 3,683 met the four-second support threshold in both halves. There were 782 unavailable latency and 1,024 unavailable span responses, zero provider failures and zero abstentions. Returned summaries totaled 7,783,048 bytes. The broker counts aggregated input samples as raw bytes. Parquet scans and the pre-alert graph are outside this measure. CPU queries return summaries, whereas Sprint 16 also returned series. Equal credits do not imply equal payload sizes.
+
+Next, evaluate how to allocate the two probes without losing Travel coverage at eight credits. Include a CPU + spans control and a check for competing Order slowdowns. Keep the independent splits sealed until that design is locked.
+
+## Reproduction and checks
+
+The cached benchmark took **96.19 s**, including 91.24 s for verification and replay. This excludes prerequisite experiments, interpreter startup and final manifest writing. Other checks ran concurrently. The [public audit](../checks/test_tt_multimodal_public.py) independently reconstructs Auth latency and span medians from the source files, verifies every CPU prefix and follow-up, and reconstructs all five rankings. All eight manifest files verified. Aggregate SHA-256 `5382ee9254c7ef6eb06e5bb2bccfa70c077244ba20dc1475258f44e878e8c931`.
+
+Use the [locked setup](../README.md). On a clean checkout `faultlens tt-multimodal --fetch` builds missing Sprint 12–16 references. The following commands used the verified cache.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli tt-multimodal | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff, formatting, strict mypy (76 files) and dependency checks passed. All 285 offline tests passed in 13.82 s in the editable installation. The 18 new offline tests cover completion boundaries, duplicated span IDs, late buckets, masks, cache charges, partial training inputs and purchase plans. The installed wheel passed **302 tests**, including 17 public checks, with zero failures, errors or skips. The first batch passed 293/293 in 290.43 s. The demo matched byte for byte.
+
+Separate public checks passed for budgets (212.44 s), policies (283.63 s), retraining (364.30 s), Utility (398.46 s), held roots (379.70 s), exploration (249.18 s), Sparse (245.29 s), fusion (202.28 s) and multimodal ranking (132.91 s). The manual CI reference audit passed locally.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --ignore=checks/test_tt_explore_public.py --ignore=checks/test_tt_sparse_public.py --ignore=checks/test_tt_fusion_public.py --ignore=checks/test_tt_multimodal_public.py --junitxml=artifacts/sprint17-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint17-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint17-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint17-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint17-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint17-held_root.xml
+python -m pytest -q checks/test_tt_explore_public.py --tb=short --junitxml=artifacts/sprint17-explore.xml
+python -m pytest -q checks/test_tt_sparse_public.py --tb=short --junitxml=artifacts/sprint17-sparse.xml
+python -m pytest -q checks/test_tt_fusion_public.py --tb=short --junitxml=artifacts/sprint17-fusion.xml
+python -m pytest -q checks/test_tt_multimodal_public.py --tb=short --junitxml=artifacts/sprint17-multimodal.xml
+python -W error::RuntimeWarning -c "from checks.test_tt_multimodal_public import audit_history; audit_history()"
+```
+
 # FaultLens · Sprint 16 reproducibility report
 
 **Version 0.16.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_16.md) · [ADR 0017](adr/0017-tt-fusion.md) · [Settings](../configs/tt-fusion.json) · [Results](examples/tt-fusion.json) · [Chart](examples/tt-fusion.svg)
