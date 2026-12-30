@@ -104,8 +104,19 @@ def main() -> None:
     sparse.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    fusion = commands.add_parser(
+        "tt-fusion", help="Compare richer GraphSAGE and BARO on the same Sparse purchases"
+    )
+    fusion.add_argument("--out", type=Path, default=Path("artifacts/tt-fusion"))
+    fusion.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-sparse":
+    if args.command == "tt-fusion":
+        from .tt_fusion import run_fusion
+
+        result = run_fusion(args.out, args.fetch)
+    elif args.command == "tt-sparse":
         from .tt_sparse import run_sparse
 
         result = run_sparse(args.out, args.fetch)

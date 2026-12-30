@@ -1,3 +1,107 @@
+# FaultLens · Sprint 16 reproducibility report
+
+**Version 0.16.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_16.md) · [ADR 0017](adr/0017-tt-fusion.md) · [Settings](../configs/tt-fusion.json) · [Results](examples/tt-fusion.json) · [Chart](examples/tt-fusion.svg)
+
+## Diagnosing isolated roots on the same evidence
+
+**The primary comparison at eight queries was Fusion minus Sprint 15 GraphSAGE on isolated roots.** Fusion ranked the injected service first in 7/33 replays versus 0/33, a gain of 21.21 percentage points. BARO score alone got 15/33. The direct CPU blend Local-SAGE got 18/33. All these hits were on Auth. These 33 replays represent just 11 incidents, including nine Auth, one Order and one Train. We report raw subgroup counts. Each partial result repeats each incident in three orders.
+
+The [runner](../src/faultlens/tt_fusion.py) verifies the existing paid trajectories. Every partial evaluation uses the same Sparse purchases as Sprint 15. The 41-query endpoint uses the fixed acquisition. Isolation means zero incoming and outgoing calls observed in the pre-alert graph. The evaluator joins root identity and degree after ranking all 41 candidates. All models had the same coverage at eight queries, reaching 28/33 isolated and 62/102 connected roots.
+
+| Top-1 at 8 | Auth | Order | Route | Train | Travel | Overall | Top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GraphSAGE | 0 | 0 | 0 | 3 | 2 | 5/135 | 14.07% | 0.151 |
+| Node-SAGE | 0 | 0 | 6 | 6 | 5 | 17/135 | 24.44% | 0.236 |
+| Local-SAGE | 18 | 0 | 18 | 18 | 11 | 65/135 | 55.56% | 0.551 |
+| Fusion | 7 | 0 | 21 | 10 | 8 | 46/135 | 51.85% | 0.463 |
+| BARO score | 15 | 0 | 21 | 11 | 8 | 55/135 | 57.04% | 0.505 |
+
+Each service column is out of 27. Sparse bought Order just once. On Auth, Local-SAGE got 9/9 CPU, 9/9 disk and 0/9 delay. Fusion got 6/9 CPU, 1/9 disk and 0/9 delay. BARO score got 6/9 CPU, 6/9 disk and 3/9 delay. Each fault family contains three incidents. Six first-place ties for Node-SAGE and five for GraphSAGE give 12.64% and 3.75% top-1 with fractional credit. The two blends and BARO had no first-place ties at eight.
+
+| Paired top-1 at 8 across all roots | Gains / losses | Change in percentage points [95% interval] |
+| --- | ---: | ---: |
+| Node-SAGE vs GraphSAGE | 13 / 1 | +8.89 [+2.22, +15.56] |
+| Local-SAGE vs GraphSAGE | 61 / 1 | +44.44 [+20.00, +64.44] |
+| Fusion vs GraphSAGE | 42 / 1 | +30.37 [+10.37, +56.30] |
+| Local-SAGE vs BARO | 16 / 6 | +7.41 [−2.22, +17.78] |
+| Fusion vs BARO | 0 / 9 | −6.67 [−18.52, 0.00] |
+
+Each difference pairs the same incident and order by the broker trace hash. Equal counts give each incident the same weight within a root. Intervals use 2,000 paired bootstrap draws across five held services. These are descriptive, with overlapping training folds and no multiple-comparison adjustment. Prior analysis of Auth informed the protocol. Validation, calibration and test remain sealed.
+
+## Accuracy across budgets
+
+| CPU queries | GraphSAGE | Node-SAGE | Local-SAGE | Fusion | BARO score |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 0.74% | 5.19% | 40.00% | 30.37% | 34.81% |
+| 8 | 3.70% | 12.59% | 48.15% | 34.07% | 40.74% |
+| 10 | 4.44% | 10.37% | 50.37% | 34.07% | 35.56% |
+| 20 | 16.30% | 30.37% | 60.74% | 36.30% | 31.11% |
+| 30 | 19.26% | 40.00% | 66.67% | 40.00% | 27.41% |
+| 41 | 24.44% | 46.67% | 68.89% | 44.44% | 28.89% |
+| Normalized top-1 area | 14.91% | 30.05% | 60.25% | 37.85% | 31.26% |
+
+The area integrates the six points with trapezoids and divides by 36. The full endpoint uses 45 incidents once each. Local-SAGE ranked Auth first in 6/9 full replays and Fusion in 1/9. Both GraphSAGE and Node-SAGE missed all nine.
+
+## What drove the improvement?
+
+[Node features](../src/faultlens/fusion.py) add log peak rise, log absolute median change, signed log IQR-scaled peak shift, change in log-transformed IQR and the fractions above and below the reference median by more than one IQR. Temporal inputs, observation masks and the directed GraphSAGE layers stay unchanged. Local-SAGE combines normalized Node-SAGE logits (25%) with the larger of the first two local features (75%). Fusion substitutes the existing BARO score for the local feature. Normalization uses each replay separately. These scores are uncalibrated.
+
+A [post-hoc check](examples/tt-direct.json) removed the graph contribution altogether. The direct CPU score alone achieved 54, 68, 71, 82 and 90 correct first choices out of 135 at the five partial budgets and 32/45 at full coverage. It got 21/27 on Auth at eight. Adding the learned score lost three hits at eight, three at ten and one at 41, with no gains at any budget. Absolute shifts can favor high-load services. Freeze this simple rule as a control in a subsequent independent evaluation before attributing gains to graph learning. Delay faults and Order coverage remain open.
+
+## Fitting, cost and verification
+
+Use the original Sprint 13 random training masks at each partial budget to avoid dependence on selectors fitted across other folds. Each outer fit excludes all nine failures of a service. Use 27 incidents for learning and nine from the next service for stopping, then refit on all 36 for the chosen epoch count. The 80 fitted bundles cover five folds, 15 partial schedules and one full schedule with model seeds 7, 17 and 27. The two blends require no additional fitting.
+
+Across 675 partial and 45 complete evaluations, all five rankers shared the same 11,700 paid CPU windows and produced 3,600 rankings. All 1,440 GraphSAGE and BARO control rows matched exactly. No failures, unavailable responses or abstentions occurred. The [public check](../checks/test_tt_fusion_public.py) verifies all 87 manifest entries, reconstructs both blends for all 41 candidates, checks splits against the incident inventory and recounts paired effects and isolation from the original traces.
+
+The first cached CPU run took **154.58 s** including 10.68 s for input verification and replay loading. A repeat after correcting the chart subtitle took 163.17 s including 17.50 s for inputs. Both produced aggregate SHA-256 `733e8ccf0c253914484775f06fbd8e439715f7b263addeeca2fa77419f07c400`. Timings exclude earlier experiments, interpreter startup and final manifest writing. Other checks ran concurrently.
+
+Use the [locked setup](../README.md). From a clean checkout, `faultlens tt-fusion --fetch` builds missing references. The following commands used the verified cache. Setting the local temporary directory resolved a setuptools path expansion error during installation.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli tt-fusion | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+python -W error::RuntimeWarning -m checks.test_tt_fusion_public
+```
+
+Ruff, formatting, strict mypy (72 files) and dependency checks passed. The editable installation passed 267 offline tests in 9.77 s. The installed package passed **283 tests** including all 16 public checks, with zero failures, errors or skips. The offline suite and eight public checks passed 275/275 in 268.29 s. The demo matched byte for byte. Separate public checks passed for budgets (195.42 s), policies (261.16 s), retraining (348.69 s), Utility (372.46 s), held roots (355.13 s), exploration (222.34 s), Sparse (221.10 s) and fusion (130.84 s). The manual CI history audit passed locally. The fusion test used a separate wheel target for the corrected chart while the prior tests were running.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --ignore=checks/test_tt_explore_public.py --ignore=checks/test_tt_sparse_public.py --ignore=checks/test_tt_fusion_public.py --junitxml=artifacts/sprint16-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint16-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint16-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint16-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint16-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint16-held_root.xml
+python -m pytest -q checks/test_tt_explore_public.py --tb=short --junitxml=artifacts/sprint16-explore.xml
+python -m pytest -q checks/test_tt_sparse_public.py --tb=short --junitxml=artifacts/sprint16-sparse.xml
+python -W error::RuntimeWarning -c "from checks.test_tt_fusion_public import audit_history; audit_history()"
+$env:PYTHONPATH="$PWD\.venv-check\fusion-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/fusion-wheel .
+if ($LASTEXITCODE) {throw 'wheel failed'}
+python -c "import faultlens;print(faultlens.__file__)"
+python -m pip check
+python -m pytest -q checks/test_tt_fusion_public.py --tb=short --junitxml=artifacts/sprint16-fusion.xml
+```
+
 # FaultLens · Sprint 15 reproducibility report
 
 **Version 0.15.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_15.md) · [ADR 0016](adr/0016-tt-sparse.md) · [Settings](../configs/tt-sparse.json) · [Aggregate](examples/tt-sparse.json) · [Curves](examples/tt-sparse.svg)

@@ -1,6 +1,7 @@
 """Grouped training-only ablation with and without observed call messages."""
 
 import platform
+from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
@@ -42,6 +43,7 @@ def fit_fold(
     nodes: tuple[UUID, ...] = INVENTORY,
     *,
     include_control: bool = True,
+    inputs_fn: Callable[[list[Episode], tuple[UUID, ...], int], Batch] = cpu_inputs,
 ) -> tuple[dict[str, Matrix], Row]:
     if set(labels) != {e.incident for e in training} or set(labels) & {e.incident for e in held}:
         raise ValueError("label scope mismatch")
@@ -59,7 +61,7 @@ def fit_fold(
     stopping = [i for i, e in enumerate(training) if e.fold == stop_fold]
     y = np.array([[sid == labels[e.incident] for sid in nodes] for e in training], dtype=np.float64)
     episodes = training + held
-    inputs = cpu_inputs(episodes, nodes, cfg["width"])
+    inputs = inputs_fn(episodes, nodes, cfg["width"])
     assert inputs.windows is not None
     summaries, windows = inputs.summary, inputs.windows
     edges = np.stack([graphs[e.incident] for e in episodes])

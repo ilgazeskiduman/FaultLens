@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="381" viewBox="0 0 920 381">
+<title>RE2-TT training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Compared with Sprint 15 GraphSAGE</text>
+<text x="26" y="61" font-size="14">RE2-TT training split · Sparse at 8 CPU queries · 45 incidents · 5 held services · known onset</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">Ranker</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-65 pp</text>
+<path d="M215.0 107V320" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V320" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">65 pp</text>
+<path d="M615.0 107V320" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">Node-SAGE</text>
+<path d="M421.84 135H462.86 M421.84 129v12 M462.86 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="442.35" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">+8.9 [+2.2, +15.6] pp</text>
+<text x="26" y="191">Local-SAGE</text>
+<path d="M476.54 186H613.29 M476.54 180v12 M613.29 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="551.75" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">+44.4 [+20.0, +64.4] pp</text>
+<text x="26" y="242">Fusion</text>
+<path d="M446.91 237H588.22 M446.91 231v12 M588.22 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="508.45" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">+30.4 [+10.4, +56.3] pp</text>
+<text x="26" y="293">BARO score</text>
+<path d="M460.58 288H597.34 M460.58 282v12 M597.34 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="528.96" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">+37.0 [+14.8, +59.3] pp</text>
+<text x="26" y="350" fill="#415873" font-size="14">Positive values favor the listed ranker. Paired intervals resample the five held services.</text>
+</g></g></svg>

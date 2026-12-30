@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 16 · Isolated-root diagnosis
+
+The [fusion comparison](adr/0017-tt-fusion.md) reuses pinned CPU broker outputs. Training masks come from the random Sprint 13 replay. The 675 partial evaluation trajectories come from Sprint 15 Sparse. The 45 full trajectories use Sprint 13's fixed 41 purchases. No new telemetry enters the study. The six extra features use only acquired CPU observations. Absolute CPU differences depend on the source scale and may favor busy services.
+
+Root identity and pre-alert degree define evaluation strata after scoring. Eleven incidents have an isolated injected service, including all nine Auth incidents, one Order incident and one Train incident. The three seeded orders per partial budget repeat the same underlying cases. Prior analysis of Auth motivated the study. The standalone CPU check was added after scoring. No validation, calibration or test data was accessed.
+
 ## Sprint 15 · Low-degree services
 
 [Sparse](adr/0016-tt-sparse.md) uses the same 45 RE2-TT training incidents and five held-service folds. The historical source is the pinned Sprint 13 replay of 1,845 charged CPU windows. Each fold excludes the nine incidents with its held root. For each of the 41 candidates, the profile takes the median of 36 pre-onset CPU medians. The held service can appear as a candidate during other failures. This requires a stable inventory and comparable CPU scales across incidents.
