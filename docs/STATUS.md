@@ -1,3 +1,107 @@
+# FaultLens · Sprint 15 reproducibility report
+
+**Version 0.15.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_15.md) · [ADR 0016](adr/0016-tt-sparse.md) · [Settings](../configs/tt-sparse.json) · [Aggregate](examples/tt-sparse.json) · [Curves](examples/tt-sparse.svg)
+
+## Reaching isolated services
+
+**At eight queries, Sparse reached Auth in 27/27 replays, up from 0/27 with Sprint 14 Hybrid.** The matched Lottery control reached it in 2/27. Sparse bought Auth at step four every time. The primary change was +100 percentage points on nine incidents repeated in three orders. This is one held service, so we report the counts without a confidence interval. Prior inspection of Auth's isolation and CPU activity informed the design.
+
+The [runner](../src/faultlens/tt_sparse.py) builds a historical CPU profile per held service. From the 1,845 charged training windows in the pinned Sprint 13 replay it excludes the nine incidents of the held service in each fold. Each candidate's score is the median of 36 pre-alert medians. The profile uses the existing inventory. Each fold freezes its selector and rankers before replay. Validation, calibration and test stay sealed.
+
+At steps 4, 12, 20 and 28, Sparse chooses the highest historical load among unqueried services with at most one distinct undirected neighbor in the pre-alert graph. Lottery takes the first eligible service in a seeded permutation. Both use that order for fallback and Sparse uses it to break ties. Both buy the highest remaining degree at steps 8, 16 and 24. Utility chooses at all other steps. Hybrid alternates high degree then unrestricted random selection. Only Lottery holds the exploration order and filtering fixed relative to Sparse. The order seeds are 7, 17 and 27, with a +1,000 offset for exploration.
+
+## Eight-query comparison
+
+| Outcome out of 135 | Hybrid | Lottery | Sparse | Sparse gains / losses vs Hybrid | Change in pp [95% interval] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Root queried | 66 | 65 | 90 | 27 / 3 | +17.78 [−5.19, +59.26] |
+| GraphSAGE top-1 | 6 | 5 | 5 | 1 / 2 | −0.74 [−4.44, +2.22] |
+| XGBoost | 14 | 11 | 23 | 11 / 2 | +6.67 [−2.96, +22.22] |
+| Logistic regression | 38 | 34 | 42 | 7 / 3 | +2.96 [−3.70, +14.81] |
+| BARO score | 42 | 42 | 55 | 15 / 2 | +9.63 [−2.96, +32.59] |
+| Median-MAD | 35 | 33 | 40 | 6 / 1 | +3.70 [−2.22, +13.33] |
+
+All 27 new root purchases were on Auth. Order dropped from 3/27 to 1/27, Travel from 12/27 to 11/27. Route stayed at 27/27 and Train at 24/27. First-place ties were frequent for XGBoost (85/135 with Sparse). Sharing top credit among tied leaders gives XGBoost 16.14% versus 17.04% under the seeded tie break. BARO score had no ties.
+
+| Auth top-1 with Sparse | CPU / 9 | Delay / 9 | Disk / 9 | Total / 27 |
+| --- | ---: | ---: | ---: | ---: |
+| GraphSAGE | 0 | 0 | 0 | 0 |
+| XGBoost | 5 | 1 | 4 | 10 |
+| Logistic regression | 4 | 0 | 3 | 7 |
+| BARO score | 6 | 3 | 6 | 15 |
+| Median-MAD | 3 | 0 | 3 | 6 |
+
+This post-hoc breakdown joins incident IDs to fault families after scoring. Each family contains three incidents with three orders each. Hybrid had zero Auth top-1 hits for all five rankers at eight queries. GraphSAGE also missed Auth in all nine full-budget predictions. With Sparse, BARO score ranked Auth first 18, 15, 12, 8 and 6 times at the five partial budgets even though coverage stayed perfect.
+
+## Cost and trade-offs
+
+| Queries | Overall coverage % · Hybrid / Lottery / Sparse | Auth hits · Hybrid / Sparse | Travel hits · Hybrid / Sparse |
+| ---: | ---: | ---: | ---: |
+| 5 | 41.48 / 34.81 / 53.33 | 0 / 27 | 11 / 0 |
+| 8 | 48.89 / 48.15 / 66.67 | 0 / 27 | 12 / 11 |
+| 10 | 53.33 / 51.85 / 70.37 | 0 / 27 | 12 / 11 |
+| 20 | 72.59 / 69.63 / 82.22 | 6 / 27 | 27 / 21 |
+| 30 | 86.67 / 82.22 / 88.89 | 20 / 27 | 27 / 27 |
+
+At 41 queries all arms use the same complete evidence and cover all roots. The normalized top-1 area integrates all six points by trapezoids and divides by 36.
+
+| Ranker | Hybrid | Lottery | Sparse |
+| --- | ---: | ---: | ---: |
+| GraphSAGE | 15.87% | 15.12% | 14.91% |
+| XGBoost | 25.47% | 24.93% | 29.03% |
+| Logistic regression | 30.95% | 29.65% | 33.71% |
+| BARO score | 28.61% | 27.55% | 31.26% |
+| Median-MAD | 18.68% | 19.45% | 21.09% |
+
+Pair by incident and order, average within held service, then resample five services 2,000 times. All Sparse area intervals versus Hybrid include zero. Five roots, overlapping training folds and the choice of Auth after Sprint 14 limit interpretation. The intervals are descriptive, without multiplicity adjustment. A next experiment could test a ranking rule for isolated services with particular attention to delay faults, while tracking Travel coverage at five queries.
+
+The cached run took **150.71 s**, including 130.40 s for verification and replay. This excludes prerequisite experiments, interpreter startup and final manifest writing. Other checks ran concurrently. Each arm used 9,855 charged CPU windows over 675 trajectories with 2,295 exploration slots. Sparse and Lottery reserved 1,350 for low degree and 945 for high degree. Hybrid used 1,350 high-degree and 945 random choices. Mean response sizes at eight queries were 14,841 bytes for Hybrid, 14,864 for Lottery and 14,794 for Sparse. No failures, unavailable responses or abstentions occurred.
+
+The [public check](../checks/test_tt_sparse_public.py) reconstructs each fold's historical load from raw pre-alert samples, audits purchases, payments and rankings and recounts per-service effects. The experiment reused five selectors and 75 ranker bundles. All 3,375 Hybrid rows matched Sprint 14 exactly. Across arms, 29,565 purchases yielded 10,125 partial rankings plus 225 reused full-budget rankings. All ten manifest entries verified. Aggregate SHA-256 `41dc93e69b9044e0f4a5681dca28646d70047a31bcc9bdf30eeee10a4b54150c`.
+
+## Reproduction and checks
+
+Use the [locked setup](../README.md). Run `faultlens tt-sparse --fetch` to build missing references on a clean checkout. These commands used the verified cache and existing references.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli tt-sparse | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff, formatting, strict mypy (68 files) and dependency checks passed. An initial synthetic test assumed that raising the largest observations must move a median. The corrected fixture moves values across the median. No policy or benchmark settings changed. The editable installation passed 255 offline tests in 11.66 s.
+
+The installed wheel passed **270 tests** with zero skips, failures or errors. The offline suite and eight public checks passed 263/263 in 252.02 s and the demo matched byte for byte. The seven remaining public checks passed separately for budgets (199.15 s), graph policies (275.72 s), retraining (368.93 s), Utility (399.14 s), held services (378.14 s), controlled exploration (234.60 s) and low-degree selection (232.27 s). The manual CI reference audit also passed locally.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --ignore=checks/test_tt_explore_public.py --ignore=checks/test_tt_sparse_public.py --junitxml=artifacts/sprint15-verified.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint15-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint15-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint15-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint15-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint15-held_root.xml
+python -m pytest -q checks/test_tt_explore_public.py --tb=short --junitxml=artifacts/sprint15-explore.xml
+python -m pytest -q checks/test_tt_sparse_public.py --tb=short --junitxml=artifacts/sprint15-sparse.xml
+python -W error::RuntimeWarning -c "from checks.test_tt_sparse_public import audit_references; audit_references()"
+```
+
 # FaultLens · Sprint 14 reproducibility report
 
 **Version 0.14.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_14.md) · [ADR 0015](adr/0015-tt-explore.md) · [Settings](../configs/tt-explore.json) · [Aggregate](examples/tt-explore.json) · [Curves](examples/tt-explore.svg)

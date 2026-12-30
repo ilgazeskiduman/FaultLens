@@ -4,7 +4,29 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Exploration results](docs/examples/tt-explore.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 15 results](docs/examples/tt-sparse.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can we find an isolated service?
+
+**Sparse queried Auth on the fourth purchase in all 27 replays.** At an eight-query budget, Sprint 14 Hybrid missed Auth every time. Drawing randomly from low-degree candidates reached it twice. The 27 replays cover nine Auth incidents in three seeded orders.
+
+Auth had no observed pre-alert calls in any of those nine incidents. Each graph contained 15–20 isolated services. To choose among them, Sparse uses historical CPU load from the other 36 training incidents. The rule applies to every service with zero or one neighbor. It never checks for a particular service name.
+
+At eight queries, Sparse and Lottery both reserve query four for a low-degree service and query eight for a highly connected one. Sparse chooses the highest historical load and Lottery draws at random. Frozen Utility makes the other six choices. Across all five held services, the same 135 replays give the following coverage and top-1 accuracy.
+
+| Policy | Root queried | GraphSAGE | XGBoost | Logistic regression | BARO score | Median-MAD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hybrid · Sprint 14 | 48.89% | 4.44% | 10.37% | 28.15% | 31.11% | 25.93% |
+| Lottery | 48.15% | 3.70% | 8.15% | 25.19% | 31.11% | 24.44% |
+| Sparse | **66.67%** | 3.70% | 17.04% | 31.11% | **40.74%** | 29.63% |
+
+**Diagnosis remains harder than retrieval.** At eight queries, BARO score ranked Auth first in 15/27 replays, XGBoost in 10, logistic regression in seven and Median-MAD in six. GraphSAGE never ranked Auth first, even with all 41 services measured.
+
+Sparse gained 27 Auth hits but lost two Order hits and one Travel hit relative to Hybrid. At five queries Travel fell from 11/27 to 0/27. Prior observations of Auth informed the design, and the five held services give wide uncertainty intervals. These results describe the Train Ticket training split.
+
+![Coverage and top-1 accuracy for Sparse, Lottery and Hybrid at 5, 8, 10, 20, 30 and 41 queries.](docs/examples/tt-sparse.svg)
+
+[Sprint 15](SPRINT_15.md) · [Selection rules](docs/adr/0016-tt-sparse.md) · [Paired results](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Does reserving queries for exploration help?
 
@@ -320,6 +342,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Low-degree exploration
+
+```sh
+faultlens tt-sparse --fetch
+python -m pytest -q checks/test_tt_sparse_public.py
+```
+
+The first command builds the reference chain from Sprints 12–14 on a clean checkout using the same verified training cache (about 813 MB). Omit `--fetch` when the data is cached. A missing file in an existing reference or a checksum mismatch stops the comparison. Inspect the affected artifacts before rebuilding that reference.
+
+Open `artifacts/tt-sparse/sparse.svg` for the curves and `eval.json` for the paired results. The public check recomputes the training profiles from paid pre-alert samples, reconstructs purchases and compares Hybrid with [Sprint 14](docs/examples/tt-explore.json). Keep `profiles.json`, traces, model files and individual predictions local.
+
 ### RE2-TT · Controlled exploration
 
 ```sh
@@ -446,7 +479,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for both the held-service and controlled exploration checks.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, controlled exploration and low-degree selection.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

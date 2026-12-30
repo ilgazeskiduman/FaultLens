@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 15 · Low-degree services
+
+[Sparse](adr/0016-tt-sparse.md) uses the same 45 RE2-TT training incidents and five held-service folds. The historical source is the pinned Sprint 13 replay of 1,845 charged CPU windows. Each fold excludes the nine incidents with its held root. For each of the 41 candidates, the profile takes the median of 36 pre-onset CPU medians. The held service can appear as a candidate during other failures. This requires a stable inventory and comparable CPU scales across incidents.
+
+Only the fitted profile, pre-alert graph, seeded orders and evidence already purchased in the current replay inform selection. Service identifiers join profiles to nodes. Auth is the evaluation target because its isolation and historical activity motivated the study. The experiment reuses previously inspected training data. Validation, calibration and test remain sealed. Only aggregate results and the chart are published.
+
 ## Sprint 14 · Controlled exploration
 
 The [exploration study](adr/0015-tt-explore.md) reuses all 45 Sprint 13 training incidents, the original 41 candidates and the five held-service folds. It verifies the previous fit registry and per-case table by pinned digest. The five selectors and 75 partial-budget ranker bundles are checked against the completed Sprint 13 manifest. There is no additional fitting on the new purchases. The full-budget predictions come from the same prior evaluation.
