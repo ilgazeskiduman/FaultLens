@@ -28,7 +28,6 @@ def test_tt_explore_public(tmp_path: Path) -> None:
 
 
 def audit_exploration(out: Path, result: Row) -> None:
-    cfg = protocol()
     assert result == json.loads(Path("docs/examples/tt-explore.json").read_bytes())
     assert (out / "exploration.svg").read_bytes() == Path(
         "docs/examples/tt-explore.svg"
@@ -39,6 +38,17 @@ def audit_exploration(out: Path, result: Row) -> None:
         "forced": {"utility": 0, "explore": 2295, "hybrid": 2295},
         "degree": {"utility": 0, "explore": 0, "hybrid": 1350},
     }
+    audit_schedules(out, result, protocol(), REFERENCE)
+
+
+def audit_schedules(
+    out: Path,
+    result: Row,
+    cfg: Row,
+    previous: Path,
+    histories: dict[int, list[float]] | None = None,
+) -> None:
+    control = cfg["arms"][0]
     target = transfer.settings()
     system = transfer.ticket(target)
     nodes = system.nodes
@@ -79,7 +89,7 @@ def audit_exploration(out: Path, result: Row) -> None:
             prefixes: dict[tuple[int, str], list[int]] = {}
             for budget in (5, 8, 10, 20, 30):
                 for seed, order in ties.items():
-                    for arm in ("utility", "explore", "hybrid"):
+                    for arm in cfg["arms"]:
                         trace = json.loads(next(records))
                         assert trace["spec"]["incident_id"] == str(case.incident)
                         assert trace["schedule"] == dict(policy=arm, budget=budget, seed=seed)
@@ -89,7 +99,18 @@ def audit_exploration(out: Path, result: Row) -> None:
                         for i, (r, entry) in enumerate(
                             zip(trace["evidence"], trace["ledger"], strict=True), 1
                         ):
-                            if arm == "hybrid" and i % 8 == 4:
+                            if arm in ("lottery", "sparse") and i % 8 == 4:
+                                options = [j for j in draws[seed] if j not in picks]
+                                low = [j for j in options if degree[j] <= 1]
+                                if low and arm == "sparse":
+                                    assert histories is not None
+                                    load = histories[roots.index(case.root)]
+                                    pick = max(low, key=load.__getitem__)
+                                else:
+                                    pick = (low or options)[0]
+                            elif (arm == "hybrid" and i % 8 == 4) or (
+                                arm in ("lottery", "sparse") and i % 8 == 0
+                            ):
                                 pick = max(
                                     (j for j in order if j not in picks),
                                     key=lambda j: int(degree[j]),
@@ -146,16 +167,16 @@ def audit_exploration(out: Path, result: Row) -> None:
     assert not outcomes
     for effect in result["effects"]:
         field = effect["endpoint"]
-        old = hits["utility", effect["budget"], effect["method"], field]
+        old = hits[control, effect["budget"], effect["method"], field]
         new = hits[effect["policy"], effect["budget"], effect["method"], field]
         assert old.keys() == new.keys() and len(old) == 135
         diffs = [new[k] - old[k] for k in old]
-        assert effect["delta_vs_utility"] == pytest.approx(fmean(diffs))
+        assert effect[f"delta_vs_{control}"] == pytest.approx(fmean(diffs))
         assert effect["gains"] == diffs.count(1) and effect["losses"] == diffs.count(-1)
-    prior = json.loads((REFERENCE / "per_case.json").read_bytes())
+    prior = json.loads((previous / "per_case.json").read_bytes())
     fresh = json.loads((out / "per_case.json").read_bytes())
-    assert [r for r in fresh if r["policy"] == "utility"] == [
-        r for r in prior if r["policy"] == "utility"
+    assert [r for r in fresh if r["policy"] == control] == [
+        r for r in prior if r["policy"] == control
     ]
     manifest = json.loads((out / "manifest.json").read_bytes())
     assert manifest["complete"] and all(sha(out / k) == v for k, v in manifest["files"].items())

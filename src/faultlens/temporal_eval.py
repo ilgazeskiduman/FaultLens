@@ -64,7 +64,9 @@ def acquire_series(
     permutation: tuple[int, ...] | None = None,
     selector: Selector | None = None,
 ) -> Episode:
-    if (schedule.policy in ("utility", "explore", "hybrid")) != (selector is not None):
+    if (schedule.policy in ("utility", "explore", "hybrid", "lottery", "sparse")) != (
+        selector is not None
+    ):
         raise ValueError("utility schedule requires exactly one selector")
     budget = b.spec.budget_vector.credits
     if schedule.budget != budget or b.spec.budget_vector.queries != budget:

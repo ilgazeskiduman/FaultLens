@@ -97,8 +97,19 @@ def main() -> None:
     explore.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    sparse = commands.add_parser(
+        "tt-sparse", help="Explore isolated and low-degree Train Ticket services"
+    )
+    sparse.add_argument("--out", type=Path, default=Path("artifacts/tt-sparse"))
+    sparse.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-explore":
+    if args.command == "tt-sparse":
+        from .tt_sparse import run_sparse
+
+        result = run_sparse(args.out, args.fetch)
+    elif args.command == "tt-explore":
         from .tt_explore import run_explore
 
         result = run_explore(args.out, args.fetch)

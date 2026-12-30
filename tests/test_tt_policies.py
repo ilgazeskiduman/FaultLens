@@ -38,7 +38,9 @@ EDGES = (edge(0, 1), edge(1, 0), edge(0, 2), edge(3, 4), edge(3, 5))
 
 
 def episode(
-    policy: Literal["centrality", "neighborhood", "utility", "explore", "hybrid"],
+    policy: Literal[
+        "centrality", "neighborhood", "utility", "explore", "hybrid", "lottery", "sparse"
+    ],
     order: tuple[int, ...],
     budget: int = 2,
     edges: tuple[DependencyEdge, ...] = EDGES,
@@ -88,6 +90,49 @@ def episode(
 
 def services(e: Episode) -> list[int]:
     return [NODES.index(r.query.service_id) for r in e.evidence]
+
+
+def test_sparse_schedule_filters_hubs_and_keeps_degree_one() -> None:
+    from faultlens.tt_explore import Explorer
+
+    def greedy(
+        order: tuple[UUID, ...], edges: tuple[DependencyEdge, ...], paid: tuple[EvidenceRecord, ...]
+    ) -> UUID:
+        return next(n for n in order if n not in {r.query.service_id for r in paid})
+
+    loads = dict(zip(NODES, [100.0, 0.0, 0.0, 200.0, 40.0, 80.0, 50.0], strict=True))
+    order = (1, 2, 4, 0, 3, 5, 6)
+    sparse = Explorer(greedy, "sparse", 4, NODES[::-1], loads)
+    lottery = Explorer(greedy, "lottery", 4, NODES[::-1])
+    # 0 and 3 are hubs, 5 is a leaf and 6 has no links.
+    assert services(episode("sparse", order, 4, selector=sparse)) == [1, 2, 4, 5]
+    assert services(episode("lottery", order, 4, selector=lottery)) == [1, 2, 4, 6]
+    for value in [0, 1, 9999]:
+        assert services(episode("sparse", order, 4, hidden=value, selector=sparse)) == [1, 2, 4, 5]
+    loads[NODES[6]] = 80
+    assert services(episode("sparse", order, 4, selector=sparse)) == [1, 2, 4, 6]
+    loads.pop(NODES[6])
+    with pytest.raises(ValueError, match="profile"):
+        episode("sparse", order, 4, selector=sparse)
+
+
+@pytest.mark.parametrize("policy", ["lottery", "sparse"])
+def test_sparse_fallback_and_alternation(policy: Literal["lottery", "sparse"]) -> None:
+    from faultlens.tt_explore import Explorer
+
+    def greedy(
+        order: tuple[UUID, ...], edges: tuple[DependencyEdge, ...], paid: tuple[EvidenceRecord, ...]
+    ) -> UUID:
+        return next(n for n in order if n not in {r.query.service_id for r in paid})
+
+    ring = tuple(edge(i, (i + 1) % 7) for i in range(7))
+    order = tuple(range(7))
+    rule = Explorer(greedy, policy, 2, NODES[::-1], dict.fromkeys(NODES, 1.0))
+    expected = [0, 6, 1, 2, 3, 5, 4]
+    for b in range(1, 8):
+        result = episode(policy, order, b, edges=ring, selector=rule)
+        assert services(result) == expected[:b]
+        assert result.cost.credits == result.cost.queries == b
 
 
 def test_only_learned_policies_can_supply_a_selector() -> None:
