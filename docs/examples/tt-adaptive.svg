@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="534" viewBox="0 0 920 534">
+<title>RE2-TT training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Adaptive compared with Sprint 17</text>
+<text x="26" y="61" font-size="14">RE2-TT training split · Matched query budgets · 45 incidents · 5 held services · known onset</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">Budget</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-80 pp</text>
+<path d="M215.0 107V473" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V473" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">80 pp</text>
+<path d="M615.0 107V473" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">5 queries</text>
+<path d="M392.50 135H613.15 M392.50 129v12 M613.15 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="500.19" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">+34.1 [-9.0, +79.3] pp</text>
+<text x="26" y="191">8 queries</text>
+<path d="M431.67 186H609.44 M431.67 180v12 M609.44 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="515.00" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">+40.0 [+6.7, +77.8] pp</text>
+<text x="26" y="242">10 queries</text>
+<path d="M448.33 237H603.94 M448.33 231v12 M603.94 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="516.85" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">+40.7 [+13.3, +75.6] pp</text>
+<text x="26" y="293">20 queries</text>
+<path d="M444.63 288H570.56 M444.63 282v12 M570.56 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="503.89" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">+35.6 [+11.9, +62.2] pp</text>
+<text x="26" y="344">24 queries</text>
+<path d="M420.56 339H589.07 M420.56 333v12 M589.07 333v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="498.33" cy="339" r="6" fill="#08796a"/>
+<text x="669" y="344">+33.3 [+2.2, +69.6] pp</text>
+<text x="26" y="395">30 queries</text>
+<path d="M457.59 390H526.11 M457.59 384v12 M526.11 384v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="487.22" cy="390" r="6" fill="#08796a"/>
+<text x="669" y="395">+28.9 [+17.0, +44.4] pp</text>
+<text x="26" y="446">41 queries</text>
+<path d="M420.56 441H489.07 M420.56 435v12 M489.07 435v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="453.89" cy="441" r="6" fill="#08796a"/>
+<text x="669" y="446">+15.6 [+2.2, +29.6] pp</text>
+<text x="26" y="503" fill="#415873" font-size="14">Same additive ranker for both policies. Paired intervals resample five held services.</text>
+</g></g></svg>

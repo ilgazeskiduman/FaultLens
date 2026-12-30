@@ -1,3 +1,109 @@
+# FaultLens · Sprint 18 reproducibility report
+
+**Version 0.18.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_18.md) · [ADR 0019](adr/0019-tt-adaptive.md) · [Protocol](../configs/tt-adaptive.json) · [Results](examples/tt-adaptive.json) · [Chart](examples/tt-adaptive.svg)
+
+## Travel and Order at eight credits
+
+**Adaptive recovered 16 of the 18 target incidents. Sprint 17 missed all 18.** Both new policies queried the failing service in every target case at every budget. The fixed Roles policy recovered all 18 at eight credits. Adaptive tied Roles overall, exchanging two Order successes for one Route and one Train success. All three Auth delay incidents stayed correct under Adaptive at every budget.
+
+The [policy](../src/faultlens/adaptive.py) uses historical service roles to decide where to begin. Each profile uses 36 pre-alert graphs and paid CPU medians from Sprint 13, excluding all nine incidents where the held service failed. The service still appears as a candidate in those histories. The [runner](../src/faultlens/tt_adaptive.py) replays the same 45 training cases at known onset with the same 32 seconds on each side, 41 candidates, broker costs and additive score as Sprint 17. No ranker was refit. Labels enter the evaluator after acquisition. Validation, calibration and test remain sealed.
+
+Roles measures CPU for the first five services, then buys their spans in order. Adaptive can advance the sparse service's trace when the two largest CPU changes are close. The first trace came at query four in 23 incidents and query six in 22. Later probes follow CPU changes, with latency checks for poorly supported or sharply slower spans. At five credits this protected Auth but left Train unmeasured in seven of nine incidents. At ten, Adaptive and Roles both found all 18 targets. At 30 and 41, Adaptive missed one Order packet-loss incident.
+
+### Equal-cost comparison
+
+Each row includes 135 replays, with 54 for Travel and Order combined. The target column lists correct counts in Sprint 17 / Roles / Adaptive order. Changes are paired overall top-1 differences against Sprint 17 in percentage points. The 95% bootstrap intervals resample five held services after averaging within each. Gains and losses count matched replays.
+
+| Queries | Sprint 17 hits | Roles hits | Adaptive hits | Target hits | Adaptive change [95%] | Gains / losses |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 50 | 105 | 96 | 0 / 45 / 45 | +34.07 [−9.00, 79.26] | 58 / 12 |
+| 8 | 63 | 117 | 117 | 0 / 54 / 48 | +40.00 [6.67, 77.78] | 54 / 0 |
+| 10 | 74 | 132 | 129 | 11 / 54 / 54 | +40.74 [13.33, 75.57] | 55 / 0 |
+| 20 | 81 | 129 | 129 | 17 / 51 / 54 | +35.56 [11.85, 62.22] | 48 / 0 |
+| 24 | 87 | 129 | 132 | 12 / 51 / 54 | +33.33 [2.22, 69.63] | 45 / 0 |
+| 30 | 90 | 126 | 129 | 29 / 48 / 51 | +28.89 [17.04, 44.44] | 39 / 0 |
+| 41 | 105 | 123 | 126 | 40 / 48 / 51 | +15.56 [2.22, 29.63] | 21 / 0 |
+
+The prespecified target change was +88.89 points at eight credits. Only two services contribute to it. The three seeds (7, 17, 27) produced identical paths for each new policy within every incident and budget. Historical loads were distinct. The roles selected Travel, Order, Auth, Route and Train first in all five folds, exactly the five injected services. Earlier inspection of this deployment informed the rules. This specificity and reuse of training cases limit generalization.
+
+### Separate relay follow-up
+
+After inspecting the two Order misses (delay and loss), we saw that both had CPU data for Order but no span purchase for it. Travel ranked first in both. The [follow-up](examples/tt-relay.json) reserved query seven for the relay's trace, then adapted query eight to the new evidence. Both original controls reproduced their eight-credit results. Relay recovered the two Order cases without losing any others, a gain of 4.44 points over Adaptive [0.00, 13.33]. Two loss incidents each on Route and Train remained incorrect. This [comparison](examples/tt-relay.svg) is post-hoc.
+
+| Eight credits | Travel | Order | Auth | Route | Train | Overall top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sprint 17 | 0/27 | 0/27 | 27/27 | 18/27 | 18/27 | 46.67% | 51.11% | 0.509 |
+| Roles | 27/27 | 27/27 | 27/27 | 18/27 | 18/27 | 86.67% | 93.33% | 0.916 |
+| Adaptive | 27/27 | 21/27 | 27/27 | 21/27 | 21/27 | 86.67% | 93.33% | 0.908 |
+| Relay | 27/27 | 27/27 | 27/27 | 21/27 | 21/27 | 91.11% | 93.33% | 0.938 |
+
+## Costs and reproducibility
+
+Each new channel purchase costs one credit, including unavailable summaries. No failures, repeats or abstentions occurred. Adaptive reached 114/135 roots at five and all 135 from eight onward. At eight the CPU / span / latency counts were 675 / 405 / 0 for Roles, 675 / 303 / 102 for Adaptive and 675 / 384 / 21 for Relay.
+
+| Policy and scope | CPU | Spans | Latency | Unavailable | Returned bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Roles across seven budgets | 9,855 | 8,775 | 0 | 564 | 5,859,054 |
+| Adaptive across seven budgets | 9,786 | 7,416 | 1,428 | 306 | 5,932,761 |
+| Relay at eight only | 675 | 384 | 21 | 12 | 345,450 |
+
+With cached inputs the primary run recorded 1,890 predictions and 37,260 purchases in 300.05 s (295.91 s replay). The separate replay of all three arms at eight recorded 405 predictions and 3,240 purchases in 70.51 s (69.83 s replay). These timings exclude prerequisite builds and process startup. Other checks ran concurrently. Both eight-file manifests verified. The primary and follow-up evaluation SHA-256 values are `bdbe53d277901c0db1fc3f9dfdccb06aff2854e1a1ef5ef28ca6051e0f1f8838` and `89dda3365b9dfaa63a68463450fe424d4772c6e1fbccc8ad143152547a683f2c`.
+
+### Local validation
+
+Use the [setup and fetch commands](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout. The commands below used existing locked environments and a verified cache.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli tt-adaptive | Out-Null
+python -W error::RuntimeWarning -m faultlens.cli tt-adaptive --relay-check | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff checks and formatting passed. Mypy passed across 80 files. The editable suite passed 299 tests in 14.61 s. The [public audit](../checks/test_tt_adaptive_public.py) reconstructed the historical profiles, action order, broker charges, budget prefixes, scores and paired gains. The manual CI option `tt_held_root_data` also audits the earlier artifacts.
+
+**318 distinct tests passed across installed builds** after deduplicating JUnit cases (299 offline and 19 public). Before the relay addition, the first wheel passed 306 tests in 461.28 s plus ten individual public checks. The final isolated wheel passed 301 tests in 260.95 s, including all 299 offline tests and both new public replays. No failures, errors or skips appeared in the XML reports. Dependency checks, the historical audit and the demo comparison passed. The commands below group the checks by suite. On the final revision the earlier adaptive test command also includes the relay check.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --ignore=checks/test_tt_explore_public.py --ignore=checks/test_tt_sparse_public.py --ignore=checks/test_tt_fusion_public.py --ignore=checks/test_tt_multimodal_public.py --ignore=checks/test_tt_adaptive_public.py --junitxml=artifacts/sprint18-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint18-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint18-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint18-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint18-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint18-held_root.xml
+python -m pytest -q checks/test_tt_explore_public.py --tb=short --junitxml=artifacts/sprint18-explore.xml
+python -m pytest -q checks/test_tt_sparse_public.py --tb=short --junitxml=artifacts/sprint18-sparse.xml
+python -m pytest -q checks/test_tt_fusion_public.py --tb=short --junitxml=artifacts/sprint18-fusion.xml
+python -m pytest -q checks/test_tt_multimodal_public.py --tb=short --junitxml=artifacts/sprint18-multimodal.xml
+python -m pytest -q checks/test_tt_adaptive_public.py --tb=short --junitxml=artifacts/sprint18-adaptive.xml
+python -W error::RuntimeWarning -c "from checks.test_tt_adaptive_public import audit_history; audit_history()"
+$env:PYTHONPATH="$PWD\.venv-check\adaptive-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/adaptive-wheel .
+if ($LASTEXITCODE) {throw 'wheel failed'}
+python -c "import faultlens;print(faultlens.__file__)"
+python -m pip check
+python -m pytest -q tests checks/test_tt_adaptive_public.py --tb=short --junitxml=artifacts/sprint18-final.xml
+```
+
+**Next experiment.** Lock the role and relay rules before evaluating a different topology or new fault sources. Check how much of the gain survives when role selection no longer identifies the entire injection set. Investigate the four packet-loss misses separately.
+
 # FaultLens · Sprint 17 reproducibility report
 
 **Version 0.17.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_17.md) · [ADR 0018](adr/0018-tt-multimodal.md) · [Settings](../configs/tt-multimodal.json) · [Results](examples/tt-multimodal.json) · [Chart](examples/tt-multimodal.svg)
