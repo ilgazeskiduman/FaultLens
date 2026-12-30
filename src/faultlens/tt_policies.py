@@ -108,7 +108,12 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
 
 
 def chart(
-    metrics: list[Row], *, utility: bool = False, held_root: bool = False, exploration: bool = False
+    metrics: list[Row],
+    *,
+    utility: bool = False,
+    held_root: bool = False,
+    exploration: bool = False,
+    sparse: bool = False,
 ) -> str:
     """Share the horizontal scale and keep all five accuracy panels on the same axis."""
     styles = {
@@ -118,7 +123,7 @@ def chart(
     }
     labels = {"coverage": "Root queried", "graphsage": "GraphSAGE", **tt_baselines.LABELS}
     budgets = protocol()["budgets"]
-    if utility or exploration:
+    if utility or exploration or sparse:
         styles["utility"] = ("#7b32a8", "none")
         budgets = sorted([*budgets, 8])
     if exploration:
@@ -126,6 +131,12 @@ def chart(
             "utility": ("#7b32a8", "5 4"),
             "explore": ("#006a63", "none"),
             "hybrid": ("#b44313", "10 3 2 3"),
+        }
+    if sparse:
+        styles = {
+            "hybrid": ("#b44313", "10 3 2 3"),
+            "lottery": ("#53627b", "5 4"),
+            "sparse": ("#006a63", "none"),
         }
     points = {(m["method"], m["policy"], m["budget"]): m for m in metrics}
     if len(points) != len(metrics) or set(points) != {
@@ -144,6 +155,10 @@ def chart(
     if exploration:
         svg[-2] = svg[-2].replace(
             "Which services should we query?", "Does controlled exploration help?"
+        )
+    if sparse:
+        svg[-2] = svg[-2].replace(
+            "Which services should we query?", "Exploring low-degree services"
         )
     if held_root:
         svg[-1] = svg[-1].replace(

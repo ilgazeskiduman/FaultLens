@@ -1,0 +1,9 @@
+{
+  "protocol": "re2-tt-sparse-v1",
+  "explore_config_sha256": "45e3c9e6cc4fc2fb1e53c824e355ec7348bca1cd258b905540145f10308ad0bd",
+  "explore_rows_sha256": "75fdc71e943d6bc0753d3a9dcb0fbbcc14e37acda0f83980fb45f66271926ca8",
+  "arms": ["hybrid", "lottery", "sparse"],
+  "max_degree": 1,
+  "profile": "median-of-training-pre-alert-cpu-medians",
+  "primary": "auth-coverage-at-8-sparse-minus-hybrid"
+}

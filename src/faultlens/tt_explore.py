@@ -48,6 +48,8 @@ class Explorer:
     arm: str
     period: int
     permutation: tuple[UUID, ...]
+    profile: dict[UUID, float] | None = None
+    max_degree: int = 1
 
     def __call__(
         self,
@@ -55,20 +57,31 @@ class Explorer:
         edges: tuple[DependencyEdge, ...],
         paid: tuple[EvidenceRecord, ...],
     ) -> UUID:
-        if self.arm not in ("utility", "explore", "hybrid") or self.period < 1:
+        targeted = self.arm in ("lottery", "sparse")
+        if (not targeted and self.arm not in ("utility", "explore", "hybrid")) or self.period < 1:
             raise ValueError("invalid exploration rule")
         step = len(paid) + 1
         if self.arm == "utility" or step % self.period:
             return self.greedy(order, edges, paid)
-        if self.arm == "hybrid" and (step // self.period) % 2:
+        odd = (step // self.period) % 2 == 1
+        if (self.arm == "hybrid" and odd) or (targeted and not odd):
             return choose("centrality", order, neighbors(order, edges), paid)
         if len(self.permutation) != len(order) or set(self.permutation) != set(order):
             raise ValueError("invalid exploration permutation")
         bought = {r.query.service_id for r in paid}
-        for node in self.permutation:
-            if node not in bought:
-                return node
-        raise ValueError("exhausted catalogue")
+        remaining = [node for node in self.permutation if node not in bought]
+        if not remaining:
+            raise ValueError("exhausted catalogue")
+        if targeted:
+            links = neighbors(order, edges)
+            eligible = [node for node in remaining if len(links[node]) <= self.max_degree]
+            if eligible:
+                if self.arm == "lottery":
+                    return eligible[0]
+                if self.profile is None or self.profile.keys() != set(order):
+                    raise ValueError("incomplete load profile")
+                return max(eligible, key=self.profile.__getitem__)
+        return remaining[0]
 
 
 def verified(name: str, expected: str) -> bytes:
@@ -113,7 +126,12 @@ def frozen_scores(
 
 
 def replay(
-    out: Path, cfg: Row, cases: list[graph_data.Case], system: graph_data.System, manifest: Row
+    out: Path,
+    cfg: Row,
+    cases: list[graph_data.Case],
+    system: graph_data.System,
+    manifest: Row,
+    profiles: dict[int, dict[UUID, float]] | None = None,
 ) -> tuple[dict[Schedule, list[Episode]], dict[UUID, Matrix], Row]:
     policies = {}
     for fold in range(cfg["folds"]):
@@ -140,6 +158,10 @@ def replay(
                             arm,
                             cfg["period"],
                             tuple(nodes[i] for i in draws[seed]),
+                            profiles[case.fold]
+                            if profiles is not None and arm == "sparse"
+                            else None,
+                            cfg.get("max_degree", 1),
                         )
                         broker = create(budget)
                         if case.incident not in graphs:
@@ -159,6 +181,8 @@ def replay(
             forced[s.policy] += slots * len(batch)
             if s.policy == "hybrid":
                 degree[s.policy] += (slots + 1) // 2 * len(batch)
+            elif s.policy in ("sparse", "lottery"):
+                degree[s.policy] += slots // 2 * len(batch)
     if sum(p.decisions for p in policies.values()) != sum(counts.values()) - sum(forced.values()):
         raise ValueError("incorrect exploration count")
     return (
@@ -222,14 +246,14 @@ def score(
     return rows, fits
 
 
-def check_greedy(rows: list[Row], old: list[Row]) -> None:
+def check_greedy(rows: list[Row], old: list[Row], policy: str = "utility") -> None:
     def key(r: Row) -> tuple[str, int, int, str]:
         return r["incident_id"], r["budget"], r["seed"], r["method"]
 
-    control = {key(r): r for r in old if r["policy"] == "utility"}
+    control = {key(r): r for r in old if r["policy"] == policy}
     for r in rows:
-        if r["policy"] == "utility" and control.pop(key(r), None) != r:
-            raise ValueError("greedy replay drift")
+        if r["policy"] == policy and control.pop(key(r), None) != r:
+            raise ValueError(f"greedy replay drift for {policy}")
     if control:
         raise ValueError("missing greedy results")
 
@@ -245,13 +269,14 @@ def paired(rows: list[Row], cfg: Row, names: list[str]) -> tuple[list[Row], list
         cell[key] = r
     effects: list[Row] = []
     services: list[Row] = []
+    reference = cfg["arms"][0]
     for arm in cfg["arms"][1:]:
         for b in cfg["budgets"][:-1]:
             for method in cfg["methods"]:
                 for field in ("top1", "root_queried") if method == "graphsage" else ("top1",):
                     groups = []
                     for fold, service in enumerate(names):
-                        control = cells["utility", b, method, fold]
+                        control = cells[reference, b, method, fold]
                         sample = cells[arm, b, method, fold]
                         if (
                             not sample
@@ -284,7 +309,7 @@ def paired(rows: list[Row], cfg: Row, names: list[str]) -> tuple[list[Row], list
                                 [g["delta"] for g in groups],
                                 cfg["bootstrap_draws"],
                                 cfg["bootstrap_seed"],
-                                "delta_vs_utility",
+                                f"delta_vs_{reference}",
                             ),
                         }
                     )
