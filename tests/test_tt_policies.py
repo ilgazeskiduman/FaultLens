@@ -11,7 +11,7 @@ import pytest
 from faultlens import tt_baselines
 from faultlens.benchmark import Row
 from faultlens.comparison import Schedule
-from faultlens.contracts import Budget, DependencyEdge, IncidentSpec, Sample
+from faultlens.contracts import Budget, DependencyEdge, EvidenceRecord, IncidentSpec, Sample
 from faultlens.folds import Episode
 from faultlens.graph_policy import neighbors
 from faultlens.replay import RE2_CPU, EvidenceBroker, ReplayProvider
@@ -38,7 +38,7 @@ EDGES = (edge(0, 1), edge(1, 0), edge(0, 2), edge(3, 4), edge(3, 5))
 
 
 def episode(
-    policy: Literal["centrality", "neighborhood", "utility"],
+    policy: Literal["centrality", "neighborhood", "utility", "explore", "hybrid"],
     order: tuple[int, ...],
     budget: int = 2,
     edges: tuple[DependencyEdge, ...] = EDGES,
@@ -90,15 +90,47 @@ def services(e: Episode) -> list[int]:
     return [NODES.index(r.query.service_id) for r in e.evidence]
 
 
-def test_only_utility_can_supply_a_selector() -> None:
+def test_only_learned_policies_can_supply_a_selector() -> None:
     order = tuple(range(7))
     with pytest.raises(ValueError, match="selector"):
         episode("utility", order)
+    with pytest.raises(ValueError, match="selector"):
+        episode("explore", order)
+    with pytest.raises(ValueError, match="selector"):
+        episode("hybrid", order)
     with pytest.raises(ValueError, match="selector"):
         episode("centrality", order, selector=lambda *args: NODES[0])
     for invalid in (NODES[0], UUID(int=999)):
         with pytest.raises(ValueError, match="ineligible"):
             episode("utility", order, selector=lambda *args, node=invalid: node)
+
+
+@pytest.mark.parametrize("arm", ["explore", "hybrid"])
+def test_exploration_keeps_budget_and_paid_prefix(arm: Literal["explore", "hybrid"]) -> None:
+    from faultlens.tt_explore import Explorer
+
+    seen = []
+
+    def greedy(
+        order: tuple[UUID, ...], edges: tuple[DependencyEdge, ...], paid: tuple[EvidenceRecord, ...]
+    ) -> UUID:
+        seen.append(len(paid))
+        return next(n for n in order if n not in {r.query.service_id for r in paid})
+
+    for seed in range(10):
+        order = tuple(Random(seed).sample(range(7), 7))
+        draws = tuple(Random(seed + 1000).sample(NODES, 7))
+        selector = Explorer(greedy, arm, 2, draws)
+        seen.clear()
+        whole = episode(arm, order, 7, selector=selector)
+        assert seen == [0, 2, 4, 6]
+        picks = services(whole)
+        assert sorted(picks) == list(range(7))
+        assert picks[3] == next(NODES.index(n) for n in draws if NODES.index(n) not in picks[:3])
+        for budget in (1, 2, 3, 5):
+            part = episode(arm, order, budget, selector=selector)
+            assert services(part) == picks[:budget]
+            assert part.cost.credits == part.cost.queries == budget
 
 
 def test_utility_sees_only_paid_prefix_and_ignores_hidden_changes() -> None:

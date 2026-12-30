@@ -38,6 +38,8 @@ def area(points: dict[int, float]) -> float:
 def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
     full = cfg["reference"]
     policies = cfg["policies"]
+    control = policies[0]
+    delta = f"delta_vs_{control}"
     methods = tuple(cfg["methods"])
     buckets: dict[tuple[int, str], list[Row]] = defaultdict(list)
     for r in rows:
@@ -73,7 +75,7 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
                         r["top1"] for r in selected if r["group"] == g
                     )
                 diff = [
-                    grouped[policy, method, g][b] - grouped["random", method, g][b] for g in groups
+                    grouped[policy, method, g][b] - grouped[control, method, g][b] for g in groups
                 ]
                 metrics.append(
                     {
@@ -84,13 +86,13 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
                         "uniform_top1": fmean(r["uniform_top1"] for r in selected),
                         "first_place_ties": sum(r["first_place_size"] > 1 for r in selected),
                         **paired_interval(
-                            diff, cfg["bootstrap_draws"], cfg["bootstrap_seed"], "delta_vs_random"
+                            diff, cfg["bootstrap_draws"], cfg["bootstrap_seed"], delta
                         ),
                     }
                 )
     areas = []
     for method in methods:
-        reference = [area(grouped["random", method, g]) for g in groups]
+        reference = [area(grouped[control, method, g]) for g in groups]
         for policy in policies:
             values = [area(grouped[policy, method, g]) for g in groups]
             diff = [x - y for x, y in zip(values, reference, strict=True)]
@@ -99,15 +101,15 @@ def summarize(rows: list[Row], cfg: Row) -> tuple[list[Row], list[Row]]:
                     "policy": policy,
                     "method": method,
                     "normalized_area": fmean(values),
-                    **paired_interval(
-                        diff, cfg["bootstrap_draws"], cfg["bootstrap_seed"], "delta_vs_random"
-                    ),
+                    **paired_interval(diff, cfg["bootstrap_draws"], cfg["bootstrap_seed"], delta),
                 }
             )
     return metrics, areas
 
 
-def chart(metrics: list[Row], *, utility: bool = False, held_root: bool = False) -> str:
+def chart(
+    metrics: list[Row], *, utility: bool = False, held_root: bool = False, exploration: bool = False
+) -> str:
     """Share the horizontal scale and keep all five accuracy panels on the same axis."""
     styles = {
         "random": ("#53627b", "5 4"),
@@ -116,9 +118,15 @@ def chart(metrics: list[Row], *, utility: bool = False, held_root: bool = False)
     }
     labels = {"coverage": "Root queried", "graphsage": "GraphSAGE", **tt_baselines.LABELS}
     budgets = protocol()["budgets"]
-    if utility:
+    if utility or exploration:
         styles["utility"] = ("#7b32a8", "none")
         budgets = sorted([*budgets, 8])
+    if exploration:
+        styles = {
+            "utility": ("#7b32a8", "5 4"),
+            "explore": ("#006a63", "none"),
+            "hybrid": ("#b44313", "10 3 2 3"),
+        }
     points = {(m["method"], m["policy"], m["budget"]): m for m in metrics}
     if len(points) != len(metrics) or set(points) != {
         (m, p, b) for m in list(labels)[1:] for p in styles for b in budgets
@@ -133,6 +141,10 @@ def chart(metrics: list[Row], *, utility: bool = False, held_root: bool = False)
         '<text x="26" y="36" font-size="23" font-weight="600">Train Ticket · Which services should we query?</text>',
         '<text x="26" y="64" font-size="15">Root query coverage and top-1 accuracy · 45 training incidents · 41 services · known onset</text>',
     ]
+    if exploration:
+        svg[-2] = svg[-2].replace(
+            "Which services should we query?", "Does controlled exploration help?"
+        )
     if held_root:
         svg[-1] = svg[-1].replace(
             "45 training incidents",

@@ -90,8 +90,19 @@ def main() -> None:
     held_root.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    explore = commands.add_parser(
+        "tt-explore", help="Compare controlled exploration with frozen Utility"
+    )
+    explore.add_argument("--out", type=Path, default=Path("artifacts/tt-explore"))
+    explore.add_argument(
+        "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
+    )
     args = parser.parse_args()
-    if args.command == "tt-held-root":
+    if args.command == "tt-explore":
+        from .tt_explore import run_explore
+
+        result = run_explore(args.out, args.fetch)
+    elif args.command == "tt-held-root":
         from .tt_held_root import run_held_root
 
         result = run_held_root(args.out, args.fetch)
