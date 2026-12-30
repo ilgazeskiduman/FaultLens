@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 14 · Controlled exploration
+
+The [exploration study](adr/0015-tt-explore.md) reuses all 45 Sprint 13 training incidents, the original 41 candidates and the five held-service folds. It verifies the previous fit registry and per-case table by pinned digest. The five selectors and 75 partial-budget ranker bundles are checked against the completed Sprint 13 manifest. There is no additional fitting on the new purchases. The full-budget predictions come from the same prior evaluation.
+
+The extra random orders use seeds 1007, 1017 and 1027, separate from the original tie orders. Every policy uses the same pre-alert graph and pays for each requested CPU window. An exploration slot replaces a greedy choice. Subsequent decisions can use the new measurement. Per-service outcomes are joined after acquisition. The earlier service-specific results motivated the experiment, so this remains exploratory. Validation, calibration and test telemetry stay sealed.
+
 ## Sprint 13 · Leave one injected Train Ticket service out
 
 The [root holdout](adr/0014-tt-held-root.md) reorganizes the 45 pinned RE2-TT training incidents. Each of five services accounts for nine incidents, covering three fault configurations with three repetitions each. All nine move together. Each outer fit uses 36 incidents from the other four root services. Every inner teacher and GraphSAGE stopping split also separates roots. The original configuration identifiers and replay order stay fixed for comparison with Sprint 12.

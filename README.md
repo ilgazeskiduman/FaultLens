@@ -4,7 +4,35 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Held-service results](docs/examples/tt-held-root.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Exploration results](docs/examples/tt-explore.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does reserving queries for exploration help?
+
+**At eight queries, Hybrid reached the failing service in 66 of 135 replays, up from 57 with greedy Utility. Random exploration reached it in 56.** The main gain came from Travel. Hybrid found it in 12 of 27 replays at eight queries and all 27 at 30. Utility missed it every time at both budgets.
+
+Sprint 14 keeps the models from Sprint 13 frozen. Each fold holds out every failure of one service. **Explore** spends every fourth query on a random remaining service. **Hybrid** alternates between the most connected remaining service and a random one. At eight queries both use six Utility choices and two exploration choices within the same budget.
+
+| Policy at 8 queries | Root queried | GraphSAGE top-1 | XGBoost | Logistic regression | BARO score | Median-MAD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Utility · Sprint 13 | 42.22% | 2.96% | 9.63% | 20.74% | 22.22% | 22.96% |
+| Explore | 41.48% | 4.44% | 10.37% | 24.44% | 25.19% | 24.44% |
+| Hybrid | 48.89% | 4.44% | 10.37% | 28.15% | **31.11%** | 25.93% |
+
+The primary comparison was GraphSAGE with Explore versus Utility. It gained five correct first choices and lost three, a net improvement of 1.48 percentage points. The paired 95% interval spans −4.44 to +6.67 points. The improvement remains uncertain.
+
+![Root query coverage and top-1 accuracy for Utility, Explore and Hybrid across six CPU query budgets.](docs/examples/tt-explore.svg)
+
+| Held service | Utility reached root | Explore | Hybrid |
+| --- | ---: | ---: | ---: |
+| `ts-auth-service` | 0/27 | 0/27 | 0/27 |
+| `ts-order-service` | 6/27 | 3/27 | 3/27 |
+| `ts-route-service` | 27/27 | 27/27 | 27/27 |
+| `ts-train-service` | 24/27 | 24/27 | 24/27 |
+| `ts-travel-service` | 0/27 | 2/27 | 12/27 |
+
+The table counts eight-query replays. Hybrid still missed Auth and lost three Order hits. BARO score with Hybrid led at eight queries with 42 correct first choices, including nine on Travel. The experiment covers 45 training incidents with known onset, three seeded orders and only five held services. Hybrid was a secondary comparison.
+
+[Sprint 14](SPRINT_14.md) · [Exploration rules](docs/adr/0015-tt-explore.md) · [Paired results](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can the model find a service it has never seen fail?
 
@@ -292,6 +320,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Controlled exploration
+
+```sh
+faultlens tt-explore --fetch
+python -m pytest -q checks/test_tt_explore_public.py
+```
+
+The first command builds the Sprint 13 reference and its Sprint 12 prerequisite if missing. Both use the same verified training cache (about 813 MB). Omit `--fetch` for offline runs. A changed reference stops the comparison. Inspect the local artifacts before rebuilding with `faultlens tt-held-root`.
+
+Open `artifacts/tt-explore/exploration.svg` for the curves. In `eval.json`, `effects` reports paired gains and losses and `services` breaks them down by held service. The public check reconstructs every purchase and verifies that greedy Utility reproduces the prior results.
+
 ### RE2-TT · Leave one root service out
 
 ```sh
@@ -407,7 +446,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for the held-service comparison.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for both the held-service and controlled exploration checks.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

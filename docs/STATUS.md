@@ -1,3 +1,104 @@
+# FaultLens · Sprint 14 reproducibility report
+
+**Version 0.14.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_14.md) · [ADR 0015](adr/0015-tt-explore.md) · [Settings](../configs/tt-explore.json) · [Aggregate](examples/tt-explore.json) · [Curves](examples/tt-explore.svg)
+
+## Controlled exploration on held root services
+
+The primary comparison is GraphSAGE top-1 at eight queries with Explore minus greedy Utility. Explore ranked the injected service first in 6/135 replays, compared with 4/135 for Utility. Five gains and three losses give **+1.48 percentage points [−4.44, +6.67]**. The interval includes zero. Five first-place ties occurred in each arm at this budget. Sharing credit among tied leaders gives 4.49% for Explore and 3.01% for Utility.
+
+The [runner](../src/faultlens/tt_explore.py) freezes Sprint 13’s five selectors and 75 partial-budget ranker bundles. Each fold excludes all nine failures of one injected root from fitting. The same service can still occur during other failures. No additional labels enter the selector. The test uses the same 45 training incidents, known onset and pre-alert graph, with order seeds 7, 17 and 27. Validation, calibration and test telemetry remain sealed.
+
+Explore draws an unpurchased service at every fourth step from an independent permutation. Hybrid takes the highest remaining distinct undirected degree at steps 4, 12, 20 and 28 and draws from the same exploration permutation at steps 8, 16 and 24. All remaining choices use the original frozen Utility model on the currently paid prefix. A forced choice can match the greedy pick. Because future selections see different evidence, the measured effects cover the whole acquisition trajectory.
+
+## Eight queries per replay
+
+| Outcome | Utility | Explore | Explore change (pp) [95% interval] | Hybrid | Hybrid change (pp) [95% interval] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Root queried | 57 | 56 | −0.74 [−6.67, +4.44] | 66 | +6.67 [−6.67, +26.67] |
+| GraphSAGE | 4 | 6 | +1.48 [−4.44, +6.67] | 6 | +1.48 [−5.19, +6.67] |
+| XGBoost | 13 | 14 | +0.74 [−1.48, +2.96] | 14 | +0.74 [−4.44, +6.67] |
+| Logistic regression | 28 | 33 | +3.70 [+0.74, +6.67] | 38 | +7.41 [0.00, +19.26] |
+| BARO score | 30 | 34 | +2.96 [−2.96, +7.41] | 42 | +8.89 [−1.48, +22.22] |
+| Median-MAD | 31 | 33 | +1.48 [0.00, +2.96] | 35 | +2.96 [−5.19, +13.33] |
+
+Ranker rows count correct first choices out of 135. Hybrid with BARO score recorded 15 gains and three losses against Utility. Of the net 12 additional hits, nine came from Travel. Logistic regression gained ten hits overall, eight from Travel. XGBoost had 90 tied leaders with Hybrid. Its uniform tie score was 13.25% versus 10.37% under deterministic tie breaking.
+
+| Held service | Root queried at 8 | GraphSAGE top-1 at 8 | Root queried at 30 |
+| --- | ---: | ---: | ---: |
+| ts-auth-service | 0 / 0 / 0 | 0 / 0 / 0 | 21 / 22 / 20 |
+| ts-order-service | 6 / 3 / 3 | 0 / 1 / 2 | 11 / 14 / 17 |
+| ts-route-service | 27 / 27 / 27 | 3 / 0 / 0 | 27 / 27 / 27 |
+| ts-train-service | 24 / 24 / 24 | 1 / 3 / 2 | 25 / 27 / 26 |
+| ts-travel-service | 0 / 2 / 12 | 0 / 2 / 2 | 0 / 7 / 27 |
+
+Entries use Utility / Explore / Hybrid, each out of 27 replays per service. Hybrid recovered Travel but missed Auth at eight and gave up three Order purchases. On Route, all policies bought the root every time, yet both exploration variants lost all three GraphSAGE hits. Coverage alone does not determine ranking quality.
+
+## Across the budget grid
+
+| Queries | Root coverage % · Utility / Explore / Hybrid | GraphSAGE top-1 % · Utility / Explore / Hybrid |
+| ---: | ---: | ---: |
+| 5 | 37.78 / 35.56 / 41.48 | 1.48 / 1.48 / 2.22 |
+| 8 | 42.22 / 41.48 / 48.89 | 2.96 / 4.44 / 4.44 |
+| 10 | 42.96 / 45.93 / 53.33 | 2.22 / 3.70 / 4.44 |
+| 20 | 51.11 / 59.26 / 72.59 | 14.07 / 14.81 / 17.04 |
+| 30 | 62.22 / 71.85 / 86.67 | 18.52 / 22.22 / 21.48 |
+| 41 | 100 / 100 / 100 | 24.44 / 24.44 / 24.44 |
+
+| Normalized top-1 area | Utility | Explore | Hybrid |
+| --- | ---: | ---: | ---: |
+| GraphSAGE | 13.68% | 15.32% | 15.87% |
+| XGBoost | 19.90% | 22.49% | 25.47% |
+| Logistic regression | 23.40% | 26.55% | 30.95% |
+| BARO score | 21.85% | 25.78% | 28.61% |
+| Median-MAD | 16.16% | 17.98% | 18.68% |
+
+Areas integrate the six measured points with trapezoids and divide by 36. Shared full-budget predictions contribute zero paired difference. For GraphSAGE the area gain was +1.64 points [−0.11, +3.49] with Explore and +2.19 [−0.71, +6.31] with Hybrid. Each comparison pairs incidents and order seeds, averages within service, then draws 2,000 bootstrap samples over five services. The small number of services and overlapping training sets limit precision. Hybrid and the other secondary comparisons are exploratory. Intervals have no multiplicity correction. Next, test whether reserving a query for a low-degree or isolated candidate helps Auth without losing the Travel gains.
+
+## Cost and reproducibility
+
+The cached CPU run took **211.59 s**, including 185.70 s for verification and replay. The measurement excludes building Sprint 13, interpreter startup and final manifest writing. Other checks ran concurrently. Each arm bought 9,855 CPU windows across 675 trajectories. Explore forced 2,295 draws. Hybrid used 1,350 degree choices and 945 random draws. At eight queries mean response bytes were 14,788 for Utility, 14,874 for Explore and 14,841 for Hybrid. No failures, unavailable responses or abstentions occurred.
+
+The three arms produced 10,125 new rankings from 29,565 paid queries. All 3,375 greedy rows matched the pinned Sprint 13 per-case table exactly. The shared full endpoint reused 225 rankings. The [public check](../checks/test_tt_explore_public.py) reconstructs actions in canonical node order, applies seeded tie breaks, checks payment and prefix consistency, validates fold membership and recounts paired gains and losses. All nine manifest entries and timing were verified. The SVG has 18 curves and 108 points. Aggregate SHA-256 `fe6e41d26550969f0e497b1835f6b916a0d6b0b8d308143873e8440b372bc733`.
+
+Use the [locked setup](../README.md). To build missing references from an empty cache use `faultlens tt-explore --fetch`. The following commands used the existing verified cache and completed Sprint 13 models.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli tt-explore
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short
+```
+
+Ruff, formatting, strict mypy (65 files) and dependency checks passed. The editable installation passed 241 offline tests in 10.69 s. The installed wheel passed **255 tests** with no failures or skips. The offline suite and eight public checks passed 249/249 in 362.08 s. The six remaining checks passed separately for budgets (260.76 s), graph policies (352.72 s), retraining (457.81 s), Utility (507.97 s), held services (482.61 s) and exploration (294.76 s). The demo matched byte for byte.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+python -m pip check
+python -m pytest -q tests checks --ignore=checks/test_tt_retrain_public.py --ignore=checks/test_tt_policies_public.py --ignore=checks/test_tt_budgets_public.py --ignore=checks/test_tt_utility_public.py --ignore=checks/test_tt_held_root_public.py --ignore=checks/test_tt_explore_public.py --junitxml=artifacts/sprint14-tests.xml
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q checks/test_tt_budgets_public.py --tb=short --junitxml=artifacts/sprint14-budgets.xml
+python -m pytest -q checks/test_tt_policies_public.py --tb=short --junitxml=artifacts/sprint14-policies.xml
+python -m pytest -q checks/test_tt_retrain_public.py --tb=short --junitxml=artifacts/sprint14-retrain.xml
+python -m pytest -q checks/test_tt_utility_public.py --tb=short --junitxml=artifacts/sprint14-utility.xml
+python -m pytest -q checks/test_tt_held_root_public.py --tb=short --junitxml=artifacts/sprint14-held_root.xml
+python -m pytest -q checks/test_tt_explore_public.py --tb=short --junitxml=artifacts/sprint14-explore.xml
+```
+
+The [workflow](../.github/workflows/ci.yml) runs offline checks on every PR and includes exploration in the manual `tt_held_root_data` option.
+
 # FaultLens · Sprint 13 reproducibility report
 
 **Version 0.13.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_13.md) · [ADR 0014](adr/0014-tt-held-root.md) · [Settings](../configs/tt-held-root.json) · [Aggregate](examples/tt-held-root.json) · [Paired changes](examples/tt-held-root.svg) · [Curves](examples/tt-held-root-curves.svg)
