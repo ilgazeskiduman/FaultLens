@@ -64,7 +64,7 @@ def acquire_series(
     permutation: tuple[int, ...] | None = None,
     selector: Selector | None = None,
 ) -> Episode:
-    if (schedule.policy == "utility") != (selector is not None):
+    if (schedule.policy in ("utility", "explore", "hybrid")) != (selector is not None):
         raise ValueError("utility schedule requires exactly one selector")
     budget = b.spec.budget_vector.credits
     if schedule.budget != budget or b.spec.budget_vector.queries != budget:
@@ -81,7 +81,7 @@ def acquire_series(
     elif permutation is not None or schedule.seed is not None:
         raise ValueError("unexpected fixed order override")
     order = permutation if permutation is not None else tuple(range(len(actions)))
-    if schedule.policy in ("centrality", "neighborhood", "utility"):
+    if selector is not None or schedule.policy in ("centrality", "neighborhood"):
         nodes = b.spec.allowed_service_ids
         if (
             b.spec.system_id != "RE2-TT"
@@ -100,7 +100,7 @@ def acquire_series(
             if node not in nodes or any(r.query.service_id == node for r in b.evidence):
                 raise ValueError("ineligible service")
             if b.request(actions[nodes.index(node)]) is None:
-                raise ValueError("graph acquisition failed")
+                raise ValueError(f"graph acquisition failed: {b.ledger[-1].reason}")
     else:
         for index in order[:budget]:
             b.request(actions[index])

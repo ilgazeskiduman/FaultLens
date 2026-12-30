@@ -44,7 +44,7 @@ on:
         type: boolean
         default: false
       tt_held_root_data:
-        description: Hold out each Train Ticket root service (813 MB)
+        description: Hold out each Train Ticket root and audit controlled exploration (813 MB)
         type: boolean
         default: false
 
@@ -144,3 +144,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.tt_held_root_data
         run: |
           python -m pytest -q checks/test_tt_held_root_public.py
+      - name: Verify controlled exploration with frozen held-root models
+        if: github.event_name == 'workflow_dispatch' && inputs.tt_held_root_data
+        run: |
+          python -m pytest -q checks/test_tt_explore_public.py

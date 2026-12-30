@@ -1,0 +1,10 @@
+{
+  "protocol": "re2-tt-explore-v1",
+  "held_root_config_sha256": "b781e540d17dabd18ab20d1dddc4f33050d3227a45afe05da9aebea9a71e9d48",
+  "held_rows_sha256": "59f1e7bb4ff37dc7be10027e2dd921aea5d69cebc5787be7ba8026e14401e0a1",
+  "held_fits_sha256": "b9ca371fdb3d07a399b17c41dd4ded461b7f2cd321788a58f26d1c6bb7e2c9b6",
+  "arms": ["utility", "explore", "hybrid"],
+  "period": 4,
+  "exploration_seed_offset": 1000,
+  "primary": "graphsage-top1-at-8-explore-minus-utility"
+}
