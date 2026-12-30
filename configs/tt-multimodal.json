@@ -1,0 +1,10 @@
+{
+  "protocol": "re2-tt-multimodal-v1",
+  "fusion_config_sha256": "8d17164d46787a28363a5a9ba20b81ee3afe503f27e5afee245ff65046a1465e",
+  "fusion_rows_sha256": "fe330b2574d08d10823e3687de6b696f20bffd657533dfd6b359e3883799a428",
+  "primary": "multimodal-minus-local-sage-auth-delay-at-8",
+  "plans": [[5,4],[8,6],[10,8],[20,14],[30,20],[41,29],[24,8],[123,41]],
+  "methods": ["direct","cpu-latency","cpu-trace","multimodal","logistic-multi"],
+  "min_trace_seconds": 4,
+  "regularization_c": 1.0
+}

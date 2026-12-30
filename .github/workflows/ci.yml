@@ -44,7 +44,7 @@ on:
         type: boolean
         default: false
       tt_held_root_data:
-        description: Audit held roots, exploration, Sparse and GraphSAGE with BARO (813 MB)
+        description: Audit held roots, exploration, fusion and multimodal ranking (813 MB)
         type: boolean
         default: false
 
@@ -140,11 +140,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.tt_utility_data
         run: |
           python -m pytest -q checks/test_tt_utility_public.py
-      - name: Verify GraphSAGE fusion and build held-root references
+      - name: Verify multimodal ranking and build held-root references
         if: github.event_name == 'workflow_dispatch' && inputs.tt_held_root_data
         run: |
-          python -m pytest -q checks/test_tt_fusion_public.py
-      - name: Audit held services, exploration and Sparse on the same artifacts
+          python -m pytest -q checks/test_tt_multimodal_public.py
+      - name: Audit held services, exploration, Sparse and fusion on the same artifacts
         if: github.event_name == 'workflow_dispatch' && inputs.tt_held_root_data
         run: |
-          python -W error::RuntimeWarning -c "from checks.test_tt_fusion_public import audit_history; audit_history()"
+          python -W error::RuntimeWarning -c "from checks.test_tt_multimodal_public import audit_history; audit_history()"

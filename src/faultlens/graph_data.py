@@ -18,7 +18,7 @@ import duckdb
 from .benchmark import Row
 from .contracts import Budget, DependencyEdge, IncidentSpec, Sample
 from .re1 import opaque
-from .replay import RE2_CPU, EvidenceBroker, ReplayProvider
+from .replay import RE2_CPU, TT_MULTI, EvidenceBroker, ReplayProvider
 from .training import HALF, INVENTORY, SERVICES
 
 ROOT = Path("data/raw/graph")
@@ -218,7 +218,11 @@ def broker(
 
 
 def broker_factory(
-    db: duckdb.DuckDBPyConnection, case: Case, system: System
+    db: duckdb.DuckDBPyConnection,
+    case: Case,
+    system: System,
+    *,
+    extra: tuple[Sample, ...] | None = None,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
@@ -231,7 +235,7 @@ def broker_factory(
         history_start=boundary - timedelta(seconds=HALF),
         alert_time_utc=boundary,
         horizon_end=boundary + timedelta(seconds=HALF),
-        permitted_modality_mask=("metrics",),
+        permitted_modality_mask=("metrics",) if extra is None else ("metrics", "traces"),
         allowed_service_ids=system.nodes,
         topology_source="observed" if graph else "unknown",
         budget_vector=Budget(credits=0, queries=0),
@@ -257,11 +261,19 @@ def broker_factory(
                         value=float(value),
                     )
                 )
-    provider = ReplayProvider(spec, tuple(samples), catalogue=RE2_CPU)
+    if extra is not None:
+        if system.name != "RE2-TT" or any(
+            s.feature not in ("span-p90", "latency-90") for s in extra
+        ):
+            raise ValueError("invalid Train Ticket channels")
+        samples.extend(extra)
+    provider = ReplayProvider(
+        spec, tuple(samples), catalogue=RE2_CPU if extra is None else TT_MULTI
+    )
 
     def create(budget: int) -> EvidenceBroker:
         limit = Budget(credits=budget, queries=budget)
         scoped = spec.model_copy(update={"budget_vector": limit})
-        return EvidenceBroker(scoped, provider, graph, series=True)
+        return EvidenceBroker(scoped, provider, graph, series=extra is None)
 
     return create
