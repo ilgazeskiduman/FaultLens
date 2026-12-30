@@ -17,6 +17,10 @@ from .test_tt_held_root_public import audit_held_root
 @pytest.mark.filterwarnings("error::RuntimeWarning")
 def test_tt_sparse_public(tmp_path: Path) -> None:
     result = tt_sparse.run_sparse(tmp_path)
+    audit_sparse(tmp_path, result)
+
+
+def audit_sparse(tmp_path: Path, result: Row) -> None:
     assert result == json.loads(Path("docs/examples/tt-sparse.json").read_bytes())
     assert (tmp_path / "sparse.svg").read_bytes() == Path(
         "docs/examples/tt-sparse.svg"

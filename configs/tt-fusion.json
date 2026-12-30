@@ -1,0 +1,11 @@
+{
+  "protocol": "re2-tt-fusion-v1",
+  "sparse_config_sha256": "e7e5c4394b71baa923345cf2b8a2cef0370dbf86f0e46b554fc6435c53f1d530",
+  "sparse_trace_sha256": "4b32faf587c8e65e49005a5025dcc7d36e20ea28b83ac76083e3a751a87aac16",
+  "sparse_rows_sha256": "10a4e94b3c822eb03b7efc5ed130c11b06ab7b2921fce3fce4583488765c586f",
+  "training_trace_sha256": "2c88fd4629ab45adb9a8ad7e32281fed54333c35de149bbc27cc35e4652dfabc",
+  "features": ["log_peak_rise", "log_median_change", "peak_iqr", "spread_change", "elevated_fraction", "depressed_fraction"],
+  "methods": ["graphsage", "node-sage", "local-sage", "fusion", "baro-score"],
+  "graph_weight": 0.25,
+  "primary": "isolated-root-top1-at-8-fusion-minus-graphsage"
+}
