@@ -116,8 +116,23 @@ def main() -> None:
     )
     multi.add_argument("--out", type=Path, default=Path("artifacts/tt-multimodal"))
     multi.add_argument("--fetch", action="store_true", help="Fetch missing training files")
+    adaptive = commands.add_parser(
+        "tt-adaptive", help="Adapt Train Ticket telemetry purchases to paid evidence"
+    )
+    adaptive.add_argument("--out", type=Path)
+    adaptive.add_argument(
+        "--relay-check", action="store_true", help="Run the separate eight-query relay follow-up"
+    )
+    adaptive.add_argument("--fetch", action="store_true", help="Fetch missing training files")
     args = parser.parse_args()
-    if args.command == "tt-multimodal":
+    if args.command == "tt-adaptive":
+        from .tt_adaptive import run_adaptive
+
+        folder = "tt-relay" if args.relay_check else "tt-adaptive"
+        result = run_adaptive(
+            args.out or Path("artifacts") / folder, args.fetch, relay_check=args.relay_check
+        )
+    elif args.command == "tt-multimodal":
         from .tt_multimodal import run_multimodal
 
         result = run_multimodal(args.out, args.fetch)

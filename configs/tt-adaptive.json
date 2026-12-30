@@ -1,0 +1,10 @@
+{
+  "protocol": "re2-tt-adaptive-v1",
+  "multimodal_config_sha256": "6011e5e5a2312a083aee2df91bc3c0e7a063859f06df644ca94cc8dd0e1e63d6",
+  "previous_sha256": "10fe469c1a608f8e2e529bc79432914a8611702999aeeee0c0ee13c1d7caa76f",
+  "primary": "travel-order-top1-at-8-adaptive-minus-multimodal",
+  "arms": ["roles", "adaptive"],
+  "budgets": [5, 8, 10, 20, 24, 30, 41],
+  "ratio": 2,
+  "methods": ["multimodal"]
+}
