@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 18 · Adaptive telemetry
+
+The [adaptive study](adr/0019-tt-adaptive.md) uses the same 45 RE2-TT training incidents, known onset, 41 candidate services and broker tariff as Sprint 17. Each of five historical profiles excludes all nine failures of one injected service. The other 36 pre-alert graphs and paid CPU medians come from the pinned Sprint 13 replay. A held service may still appear as an ordinary candidate in these histories. Stable service identifiers join the historical profiles to the replay catalogue.
+
+Prior inspection of Travel and Order connectivity informed the rules. A hub, a relay with many callers, a low-degree service and the hub's terminal callees can uniquely identify services in this deployment. This limits generalization even when code uses no service names. Multiple tie orders can produce identical sequences. The comparison reuses inspected training data. Validation, calibration and test remain sealed.
+
 ## Sprint 17 · Latency and completed spans
 
 The [multimodal comparison](adr/0018-tt-multimodal.md) uses the same pinned RE2-TT training files. Of the 41 candidates, 27 have latency-50 and latency-90 columns in 39 incidents and 21 in the other six. Only latency-90 enters scoring. The recorded metric stays in source units. A missing column or insufficient observations on either side produce a charged unavailable response. The inventory of available actions stays constant.

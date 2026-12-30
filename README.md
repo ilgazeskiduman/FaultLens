@@ -4,7 +4,28 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 17 results](docs/examples/tt-multimodal.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 18 results](docs/examples/tt-adaptive.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can eight queries reach both Travel and Order?
+
+**Adaptive ranked the faulty service first in 16 of 18 Travel and Order incidents, up from zero in Sprint 17.** Both policies used the same CPU, span duration and latency scoring formula. Sprint 17 spent all eight queries before reaching either service. Sprint 18 used historical call graphs and CPU load to choose which services to measure first.
+
+| Eight queries, top-1 | Travel | Order | Auth | Route | Train | Overall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sprint 17 multimodal | 0/9 | 0/9 | 9/9 | 6/9 | 6/9 | 46.67% |
+| Roles · fixed order | 9/9 | 9/9 | 9/9 | 6/9 | 6/9 | 86.67% |
+| Adaptive · choose probes from paid evidence | 9/9 | 7/9 | 9/9 | 7/9 | 7/9 | 86.67% |
+| Relay · post-hoc follow-up | 9/9 | 9/9 | 9/9 | 7/9 | 7/9 | 91.11% |
+
+**Service order explains the main gain at eight queries.** Adaptive traded two Order diagnoses for one each on Route and Train, tying Roles overall. At five queries Adaptive found 15/18 target incidents and at ten it found 18/18. Roles matched both counts and had higher overall accuracy at both budgets.
+
+In the two Order misses, Adaptive bought CPU data for Order but skipped its trace. A [separate follow-up](docs/examples/tt-relay.json) reserved query seven for the relay service's trace and let the policy choose query eight. It recovered both misses. Four packet-loss incidents on Route and Train remained unresolved.
+
+These are 45 Train Ticket **training incidents** at known onset. Each service was held out as a fault source while building its profile. The first five roles identified exactly the five injected services in every fold. The three seeded orders gave identical paths for the new policies, so the table counts each incident once. Prior inspection informed the roles, and the relay rule was designed after seeing the two misses. Both need independent validation.
+
+![Adaptive top-1 change against Sprint 17 across seven equal-cost budgets.](docs/examples/tt-adaptive.svg)
+
+[Sprint 18](SPRINT_18.md) · [Policy design](docs/adr/0019-tt-adaptive.md) · [All budgets and costs](docs/STATUS.md) · [Relay comparison](docs/examples/tt-relay.svg) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can traces reveal a slowdown on an isolated service?
 
@@ -389,6 +410,18 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · Adaptive telemetry acquisition
+
+```sh
+faultlens tt-adaptive --fetch
+faultlens tt-adaptive --relay-check
+python -m pytest -q checks/test_tt_adaptive_public.py
+```
+
+On a clean checkout the first command builds missing Sprint 12–17 references. Omit `--fetch` with a verified cache. The [public audit](checks/test_tt_adaptive_public.py) reconstructs historical roles from other training incidents, checks each action against the evidence available at the time, verifies charges and recomputes rankings.
+
+Open `artifacts/tt-adaptive/eval.json` for each budget, service and fault family. In `effects`, the `multimodal` baseline is Sprint 17 and `roles` is the new fixed order. Both use the same scoring formula as Adaptive. The second command writes the eight-query follow-up separately to `artifacts/tt-relay/`. Keep historical profiles, individual predictions and traces local.
+
 ### RE2-TT · CPU, latency and completed spans
 
 ```sh
@@ -547,7 +580,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, exploration, Sparse, GraphSAGE fusion and multimodal ranking.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, exploration, Sparse, GraphSAGE fusion, multimodal ranking and adaptive telemetry.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

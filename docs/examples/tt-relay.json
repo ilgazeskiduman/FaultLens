@@ -1,0 +1,923 @@
+{
+  "bootstrap_unit": "root",
+  "cases": 45,
+  "config_sha256": "f22f4c671112a37dc7b997105c5bcda3efbcc81d6e2343f7f736c7ae8dd9219d",
+  "effects": [
+    {
+      "baseline": "multimodal",
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "delta": 0.4,
+      "gains": 57,
+      "high": 0.8,
+      "hits": 117,
+      "losses": 3,
+      "low": 0.0,
+      "policy": "roles",
+      "replays": 135,
+      "target": {
+        "control_coverage": 0,
+        "control_hits": 0,
+        "coverage": 54,
+        "delta": 1.0,
+        "gains": 54,
+        "hits": 54,
+        "losses": 0,
+        "replays": 54
+      }
+    },
+    {
+      "baseline": "multimodal",
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "delta": 0.4,
+      "gains": 54,
+      "high": 0.7777777777777778,
+      "hits": 117,
+      "losses": 0,
+      "low": 0.06666666666666668,
+      "policy": "adaptive",
+      "replays": 135,
+      "target": {
+        "control_coverage": 0,
+        "control_hits": 0,
+        "coverage": 54,
+        "delta": 0.8888888888888888,
+        "gains": 48,
+        "hits": 48,
+        "losses": 0,
+        "replays": 54
+      }
+    },
+    {
+      "baseline": "roles",
+      "budget": 8,
+      "control_coverage": 135,
+      "control_hits": 117,
+      "coverage": 135,
+      "delta": 0.0,
+      "gains": 6,
+      "high": 0.08888888888888888,
+      "hits": 117,
+      "losses": 6,
+      "low": -0.11111111111111112,
+      "policy": "adaptive",
+      "replays": 135,
+      "target": {
+        "control_coverage": 54,
+        "control_hits": 54,
+        "coverage": 54,
+        "delta": -0.1111111111111111,
+        "gains": 0,
+        "hits": 48,
+        "losses": 6,
+        "replays": 54
+      }
+    },
+    {
+      "baseline": "multimodal",
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "delta": 0.4444444444444445,
+      "gains": 60,
+      "high": 0.8222222222222222,
+      "hits": 123,
+      "losses": 0,
+      "low": 0.06666666666666668,
+      "policy": "relay",
+      "replays": 135,
+      "target": {
+        "control_coverage": 0,
+        "control_hits": 0,
+        "coverage": 54,
+        "delta": 1.0,
+        "gains": 54,
+        "hits": 54,
+        "losses": 0,
+        "replays": 54
+      }
+    },
+    {
+      "baseline": "roles",
+      "budget": 8,
+      "control_coverage": 135,
+      "control_hits": 117,
+      "coverage": 135,
+      "delta": 0.04444444444444444,
+      "gains": 6,
+      "high": 0.08888888888888888,
+      "hits": 123,
+      "losses": 0,
+      "low": 0.0,
+      "policy": "relay",
+      "replays": 135,
+      "target": {
+        "control_coverage": 54,
+        "control_hits": 54,
+        "coverage": 54,
+        "delta": 0.0,
+        "gains": 0,
+        "hits": 54,
+        "losses": 0,
+        "replays": 54
+      }
+    },
+    {
+      "baseline": "adaptive",
+      "budget": 8,
+      "control_coverage": 135,
+      "control_hits": 117,
+      "coverage": 135,
+      "delta": 0.04444444444444444,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "hits": 123,
+      "losses": 0,
+      "low": 0.0,
+      "policy": "relay",
+      "replays": 135,
+      "target": {
+        "control_coverage": 54,
+        "control_hits": 48,
+        "coverage": 54,
+        "delta": 0.1111111111111111,
+        "gains": 6,
+        "hits": 54,
+        "losses": 0,
+        "replays": 54
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "abstained": 0.0,
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "cpu": 5.0,
+      "delta": 0.4,
+      "failed": 0.0,
+      "gains": 57,
+      "hits": 117,
+      "latency": 0.0,
+      "losses": 3,
+      "policy": "roles",
+      "raw_bytes": 106113.35555555555,
+      "reciprocal_rank": 0.9155555555555556,
+      "replays": 135,
+      "returned_bytes": 2540.5777777777776,
+      "spans": 3.0,
+      "top1": 0.8666666666666667,
+      "top_k": 0.9333333333333333,
+      "unavailable": 0.13333333333333333,
+      "uniform_top1": 0.8666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "cpu": 5.0,
+      "delta": 0.4,
+      "failed": 0.0,
+      "gains": 54,
+      "hits": 117,
+      "latency": 0.7555555555555555,
+      "losses": 0,
+      "policy": "adaptive",
+      "raw_bytes": 114098.6888888889,
+      "reciprocal_rank": 0.9081481481481481,
+      "replays": 135,
+      "returned_bytes": 2590.733333333333,
+      "spans": 2.2444444444444445,
+      "top1": 0.8666666666666667,
+      "top_k": 0.9333333333333333,
+      "unavailable": 0.08888888888888889,
+      "uniform_top1": 0.8666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "budget": 8,
+      "control_coverage": 78,
+      "control_hits": 63,
+      "coverage": 135,
+      "cpu": 5.0,
+      "delta": 0.4444444444444444,
+      "failed": 0.0,
+      "gains": 60,
+      "hits": 123,
+      "latency": 0.15555555555555556,
+      "losses": 0,
+      "policy": "relay",
+      "raw_bytes": 109231.08888888889,
+      "reciprocal_rank": 0.9377777777777777,
+      "replays": 135,
+      "returned_bytes": 2558.8888888888887,
+      "spans": 2.8444444444444446,
+      "top1": 0.9111111111111111,
+      "top_k": 0.9333333333333333,
+      "unavailable": 0.08888888888888889,
+      "uniform_top1": 0.9111111111111111
+    }
+  ],
+  "predictions": 405,
+  "primary": "post-hoc-travel-order-top1-at-8-relay-minus-multimodal",
+  "primary_result": {
+    "control_coverage": 0,
+    "control_hits": 0,
+    "coverage": 54,
+    "delta": 1.0,
+    "gains": 54,
+    "hits": 54,
+    "losses": 0,
+    "replays": 54
+  },
+  "protocol": "re2-tt-relay-check-v1",
+  "queries": 3240,
+  "services": [
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 27,
+      "coverage": 27,
+      "delta": 0.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "delay": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 0,
+      "hits": 27,
+      "losses": 0,
+      "policy": "roles",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 1.0,
+      "faults": {
+        "delay": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 27,
+      "hits": 27,
+      "losses": 0,
+      "policy": "roles",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.0,
+      "faults": {
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 0,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 0,
+      "hits": 18,
+      "losses": 0,
+      "policy": "roles",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 24,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.0,
+      "faults": {
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 3,
+          "coverage": 9,
+          "delta": -0.3333333333333333,
+          "gains": 0,
+          "hits": 0,
+          "losses": 3,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 6,
+          "control_hits": 6,
+          "coverage": 9,
+          "delta": 0.3333333333333333,
+          "gains": 3,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 3,
+      "hits": 18,
+      "losses": 3,
+      "policy": "roles",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 1.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 27,
+      "hits": 27,
+      "losses": 0,
+      "policy": "roles",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 27,
+      "coverage": 27,
+      "delta": 0.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "delay": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 0,
+      "hits": 27,
+      "losses": 0,
+      "policy": "adaptive",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 0.7777777777777778,
+      "faults": {
+        "delay": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 0.6666666666666666,
+          "gains": 6,
+          "hits": 6,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 0.6666666666666666,
+          "gains": 6,
+          "hits": 6,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 21,
+      "hits": 21,
+      "losses": 0,
+      "policy": "adaptive",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.1111111111111111,
+      "faults": {
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 0.3333333333333333,
+          "gains": 3,
+          "hits": 3,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 3,
+      "hits": 21,
+      "losses": 0,
+      "policy": "adaptive",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 24,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.1111111111111111,
+      "faults": {
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 3,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 3,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 6,
+          "control_hits": 6,
+          "coverage": 9,
+          "delta": 0.3333333333333333,
+          "gains": 3,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 3,
+      "hits": 21,
+      "losses": 0,
+      "policy": "adaptive",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 1.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 27,
+      "hits": 27,
+      "losses": 0,
+      "policy": "adaptive",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 27,
+      "coverage": 27,
+      "delta": 0.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "delay": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 0,
+      "hits": 27,
+      "losses": 0,
+      "policy": "relay",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 1.0,
+      "faults": {
+        "delay": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "disk": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 27,
+      "hits": 27,
+      "losses": 0,
+      "policy": "relay",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 27,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.1111111111111111,
+      "faults": {
+        "disk": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 0.3333333333333333,
+          "gains": 3,
+          "hits": 3,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 3,
+      "hits": 21,
+      "losses": 0,
+      "policy": "relay",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 24,
+      "control_hits": 18,
+      "coverage": 27,
+      "delta": 0.1111111111111111,
+      "faults": {
+        "loss": {
+          "control_coverage": 9,
+          "control_hits": 3,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 3,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 9,
+          "control_hits": 9,
+          "coverage": 9,
+          "delta": 0.0,
+          "gains": 0,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 6,
+          "control_hits": 6,
+          "coverage": 9,
+          "delta": 0.3333333333333333,
+          "gains": 3,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 3,
+      "hits": 21,
+      "losses": 0,
+      "policy": "relay",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 27,
+      "delta": 1.0,
+      "faults": {
+        "cpu": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "mem": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        },
+        "socket": {
+          "control_coverage": 0,
+          "control_hits": 0,
+          "coverage": 9,
+          "delta": 1.0,
+          "gains": 9,
+          "hits": 9,
+          "losses": 0,
+          "replays": 9
+        }
+      },
+      "gains": 27,
+      "hits": 27,
+      "losses": 0,
+      "policy": "relay",
+      "replays": 27,
+      "service": "ts-travel-service"
+    }
+  ],
+  "split": "train"
+}

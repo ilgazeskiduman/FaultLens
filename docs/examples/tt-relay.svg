@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="330" viewBox="0 0 920 330">
+<title>RE2-TT training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Relay reservation at 8 queries</text>
+<text x="26" y="61" font-size="14">RE2-TT training split · Matched query budgets · 45 incidents · 5 held services · known onset</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">Baseline</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-85 pp</text>
+<path d="M215.0 107V269" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V269" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">85 pp</text>
+<path d="M615.0 107V269" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">multimodal</text>
+<path d="M430.69 135H608.46 M430.69 129v12 M608.46 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="519.58" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">+44.4 [+6.7, +82.2] pp</text>
+<text x="26" y="191">roles</text>
+<path d="M415.00 186H435.92 M415.00 180v12 M435.92 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="425.46" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">+4.4 [+0.0, +8.9] pp</text>
+<text x="26" y="242">adaptive</text>
+<path d="M415.00 237H446.37 M415.00 231v12 M446.37 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="425.46" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">+4.4 [+0.0, +13.3] pp</text>
+<text x="26" y="299" fill="#415873" font-size="14">Same additive ranker for both policies. Paired intervals resample five held services.</text>
+</g></g></svg>

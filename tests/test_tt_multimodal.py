@@ -7,7 +7,8 @@ import duckdb
 import numpy as np
 import pytest
 
-from faultlens import multimodal, tt_multimodal
+from faultlens import adaptive, multimodal, tt_adaptive, tt_multimodal
+from faultlens.comparison import Schedule
 from faultlens.contracts import Budget, IncidentSpec, Sample
 from faultlens.replay import TT_MULTI, EvidenceBroker, ReplayProvider
 
@@ -48,6 +49,75 @@ def broker(budget: int, *, traces: bool = True) -> EvidenceBroker:
                     )
                 )
     return EvidenceBroker(spec, ReplayProvider(spec, tuple(samples), catalogue=TT_MULTI))
+
+
+@pytest.mark.parametrize("policy", ["adaptive", "roles"])
+def test_adaptive_plans_spend_once_and_preserve_prefixes(policy: str) -> None:
+    prefix: tuple[str, ...] = ()
+    for budget in (5, 8, 10, 12):
+        b = broker(budget)
+        e = tt_adaptive.acquire(
+            b,
+            UUID(int=23),
+            0,
+            Schedule.model_validate({"policy": policy, "budget": budget, "seed": 7}),
+            NODES,
+            BytesIO(),
+            tt_adaptive.protocol(),
+        )
+        ids = tuple(r.evidence_id for r in e.evidence)
+        assert len(set(ids)) == e.cost.credits == e.cost.queries == budget
+        assert ids[: len(prefix)] == prefix
+        assert all(entry.outcome == "accepted" for entry in b.ledger)
+        prefix = ids
+        if policy == "adaptive":
+            assert e.evidence[3].query.feature == "span-p90"
+            if budget >= 8:
+                assert e.evidence[6].query.feature == "latency-90"
+                assert e.evidence[6].query.service_id == NODES[2]
+        else:
+            assert all(r.query.feature == "re1_cpu" for r in e.evidence[:5])
+
+
+def test_relay_check_reserves_seventh_and_reacts_to_its_answer() -> None:
+    cfg = {**tt_adaptive.protocol(), "arms": ["relay"]}
+    e = tt_adaptive.acquire(
+        broker(8),
+        UUID(int=23),
+        0,
+        Schedule(policy="relay", budget=8, seed=7),
+        NODES,
+        BytesIO(),
+        cfg,
+    )
+    assert [(r.query.service_id, r.query.feature) for r in e.evidence[6:]] == [
+        (NODES[1], "span-p90"),
+        (NODES[1], "latency-90"),
+    ]
+    assert e.cost.queries == 8 and e.cost.credits == 8
+
+
+def test_response_controls_probe_timing_and_fallback() -> None:
+    b = broker(6)
+    b.advance(b.spec.horizon_end)
+    actions = b.available_actions()
+    for q in actions[:3]:
+        b.request(q)
+    assert adaptive.next_query(NODES, b.evidence, adaptive=True, ratio=1.01, minimum=4) == (
+        NODES[3],
+        "re1_cpu",
+    )
+    for q in actions[3:5]:
+        b.request(q)
+    b.request(next(q for q in actions if q.feature == "span-p90" and q.service_id == NODES[2]))
+    assert adaptive.next_query(NODES, b.evidence, adaptive=True, ratio=5, minimum=4) == (
+        NODES[0],
+        "span-p90",
+    )
+    assert adaptive.next_query(NODES, b.evidence, adaptive=True, ratio=5, minimum=5) == (
+        NODES[2],
+        "latency-90",
+    )
 
 
 def test_span_query_is_gated_and_cached() -> None:

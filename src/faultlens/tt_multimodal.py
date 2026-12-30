@@ -90,9 +90,16 @@ def acquire(
                 raise ValueError("secondary purchase failed")
         if not b.remaining.queries:
             break
+    schedule = Schedule(policy="multimodal", budget=budget, seed=seed)
+    return finish_acquisition(b, group, fold, schedule, stream, minimum)
+
+
+def finish_acquisition(
+    b: EvidenceBroker, group: UUID, fold: int, schedule: Schedule, stream: BinaryIO, minimum: int
+) -> Episode:
+    budget = schedule.budget
     if len(b.evidence) != budget or b.total.credits != budget or b.total.queries != budget:
         raise ValueError("incomplete acquisition")
-    schedule = Schedule(policy="multimodal", budget=budget, seed=seed)
     trace = {
         "spec": b.spec.wire(),
         "schedule": schedule.wire(),
