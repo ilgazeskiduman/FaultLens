@@ -4,7 +4,31 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 15 results](docs/examples/tt-sparse.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 16 results](docs/examples/tt-fusion.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can GraphSAGE diagnose an isolated service?
+
+**Local-SAGE ranked Auth first in 18 of 27 replays. The original GraphSAGE missed all 27.** Both received exactly the same eight CPU windows from Sprint 15. The improvement came from giving the service's own CPU change a direct role in the ranking.
+
+Sprint 16 adds six node features for CPU peaks, median changes, variability and sustained shifts. **Node-SAGE** learns from these features. **Local-SAGE** combines its score with the larger of the peak rise and absolute median change. **Fusion** combines Node-SAGE with BARO score. Both blends give the local signal 75% of the weight and the graph model 25%.
+
+| Top-1 at eight queries | Auth | All isolated roots | Connected roots | Overall |
+| --- | ---: | ---: | ---: | ---: |
+| GraphSAGE · Sprint 15 | 0/27 | 0/33 | 5/102 | 3.70% |
+| Node-SAGE | 0/27 | 0/33 | 17/102 | 12.59% |
+| Local-SAGE | **18/27** | **18/33** | **47/102** | **48.15%** |
+| Fusion · Node-SAGE + BARO | 7/27 | 7/33 | 39/102 | 34.07% |
+| BARO score · Sprint 15 | 15/27 | 15/33 | 40/102 | 40.74% |
+
+The primary comparison was Fusion against GraphSAGE on isolated roots. Fusion gained seven correct diagnoses but trailed standalone BARO by eight. Local-SAGE got all nine Auth CPU and all nine disk replays right. It missed all nine delay replays.
+
+**How much did the graph contribute?** A [follow-up check](docs/examples/tt-direct.json) using the direct CPU change alone got 68/135 correct (50.37%), including 21/27 on Auth. Adding the learned score lost three correct rankings and gained none at eight queries. This check was added after seeing the results. It needs independent validation.
+
+![Paired top-1 differences against Sprint 15 GraphSAGE at eight queries, with intervals over the five held services.](docs/examples/tt-fusion.svg)
+
+The 135 replays cover 45 training incidents in three seeded orders. An isolated root has no observed pre-alert neighbors. Auth accounts for nine of the 11 isolated incidents. Validation, calibration and test remain sealed.
+
+[Sprint 16](SPRINT_16.md) · [Model design](docs/adr/0017-tt-fusion.md) · [All budgets and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can we find an isolated service?
 
@@ -342,6 +366,16 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · GraphSAGE with local CPU evidence and BARO
+
+```sh
+faultlens tt-fusion --fetch
+python -m checks.test_tt_fusion_public
+python -m pytest -q checks/test_tt_fusion_public.py
+```
+
+The first command builds missing Sprint 12–15 references on a clean checkout. Omit `--fetch` with a verified training cache. The second command audits saved predictions and prints the direct CPU comparison. The public test retrains the models and independently reconstructs both blends. Open `artifacts/tt-fusion/fusion.svg` for paired differences or `eval.json` for top-1, top-3, reciprocal rank, coverage and service breakdowns. Keep individual traces and models local.
+
 ### RE2-TT · Low-degree exploration
 
 ```sh
@@ -479,7 +513,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, controlled exploration and low-degree selection.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, exploration, Sparse and GraphSAGE fusion.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 
