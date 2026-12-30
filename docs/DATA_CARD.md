@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 17 · Latency and completed spans
+
+The [multimodal comparison](adr/0018-tt-multimodal.md) uses the same pinned RE2-TT training files. Of the 41 candidates, 27 have latency-50 and latency-90 columns in 39 incidents and 21 in the other six. Only latency-90 enters scoring. The recorded metric stays in source units. A missing column or insufficient observations on either side produce a charged unavailable response. The inventory of available actions stays constant.
+
+Trace queries summarize spans by emitting service, including local spans that generate no cross-service graph edge. The adapter requires nonempty trace and span IDs, a unique pair within the eligible window, positive duration and consistent timestamps. It discards spans crossing onset. For each nonempty completion second it computes the discrete p90 of durations in milliseconds and releases the result at the end of that second. Four nonempty seconds on each side are required for scoring. The replay assumes no additional arrival delay. The free pre-alert graph remains separate.
+
+Only Auth and Order have delay injections in this training split. Three Auth delay incidents motivated the design, and each is replayed in three orders at partial budgets. Full acquisitions for the other 36 incidents train the logistic model in each fold. The evaluator joins root and fault labels after ranking. Validation, calibration and test remain sealed.
+
 ## Sprint 16 · Isolated-root diagnosis
 
 The [fusion comparison](adr/0017-tt-fusion.md) reuses pinned CPU broker outputs. Training masks come from the random Sprint 13 replay. The 675 partial evaluation trajectories come from Sprint 15 Sparse. The 45 full trajectories use Sprint 13's fixed 41 purchases. No new telemetry enters the study. The six extra features use only acquired CPU observations. Absolute CPU differences depend on the source scale and may favor busy services.

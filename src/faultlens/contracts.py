@@ -31,6 +31,7 @@ Feature = Literal[
     "re1_latency",
     "load",
     "workload",
+    "span-p90",
 ]
 Unit = Literal["ms", "ratio", "MB", "source"]
 Source = Literal["synthetic-v1", "re1-ob-v1", "re2-ob-v1", "re2-tt-v1"]
@@ -44,6 +45,7 @@ UNITS: dict[Feature, Unit] = {
     "re1_latency": "source",
     "load": "source",
     "workload": "source",
+    "span-p90": "ms",
 }
 
 
@@ -253,7 +255,13 @@ class EvidenceRecord(Contract):
         ):
             raise ValueError("scope or unit mismatch")
         real = self.source != "synthetic-v1"
-        if self.source in ("re2-ob-v1", "re2-tt-v1") and q.feature != "re1_cpu":
+        if q.modality != ("traces" if q.feature == "span-p90" else "metrics"):
+            raise ValueError("wrong evidence modality")
+        if q.feature == "span-p90" and self.source != "re2-tt-v1":
+            raise ValueError("unsupported span source")
+        if (self.source == "re2-ob-v1" and q.feature != "re1_cpu") or (
+            self.source == "re2-tt-v1" and q.feature not in ("re1_cpu", "latency-90", "span-p90")
+        ):
             raise ValueError("unsupported RE2 channel")
         if real != isinstance(s, DistributionSummary) or real != (
             q.feature not in ("latency", "cpu")

@@ -1,0 +1,4982 @@
+{
+  "bootstrap_unit": "root",
+  "cases": 45,
+  "config_sha256": "6011e5e5a2312a083aee2df91bc3c0e7a063859f06df644ca94cc8dd0e1e63d6",
+  "effects": [
+    {
+      "auth_delay_control": 3,
+      "baseline": "local-sage",
+      "budget": 5,
+      "delta": -0.029629629629629627,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "losses": 10,
+      "low": -0.22222222222222224,
+      "method": "direct",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 5,
+      "delta": 0.06666666666666668,
+      "gains": 19,
+      "high": 0.33333333333333337,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "direct",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 5,
+      "delta": 0.02222222222222222,
+      "gains": 13,
+      "high": 0.22222222222222224,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "direct",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "local-sage",
+      "budget": 5,
+      "delta": -0.029629629629629627,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "losses": 10,
+      "low": -0.22222222222222224,
+      "method": "cpu-latency",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 5,
+      "delta": 0.06666666666666668,
+      "gains": 19,
+      "high": 0.33333333333333337,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "cpu-latency",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 5,
+      "delta": 0.02222222222222222,
+      "gains": 13,
+      "high": 0.22222222222222224,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "cpu-latency",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "local-sage",
+      "budget": 5,
+      "delta": -0.029629629629629627,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "losses": 10,
+      "low": -0.22222222222222224,
+      "method": "cpu-trace",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 5,
+      "delta": 0.06666666666666668,
+      "gains": 19,
+      "high": 0.33333333333333337,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "cpu-trace",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 5,
+      "delta": 0.02222222222222222,
+      "gains": 13,
+      "high": 0.22222222222222224,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "cpu-trace",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "local-sage",
+      "budget": 5,
+      "delta": -0.029629629629629627,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "losses": 10,
+      "low": -0.22222222222222224,
+      "method": "multimodal",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 5,
+      "delta": 0.06666666666666668,
+      "gains": 19,
+      "high": 0.33333333333333337,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "multimodal",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 5,
+      "delta": 0.02222222222222222,
+      "gains": 13,
+      "high": 0.22222222222222224,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "multimodal",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "local-sage",
+      "budget": 5,
+      "delta": -0.029629629629629627,
+      "gains": 6,
+      "high": 0.13333333333333336,
+      "losses": 10,
+      "low": -0.22222222222222224,
+      "method": "logistic-multi",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 5,
+      "delta": 0.06666666666666668,
+      "gains": 19,
+      "high": 0.33333333333333337,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "logistic-multi",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 5,
+      "delta": 0.02222222222222222,
+      "gains": 13,
+      "high": 0.22222222222222224,
+      "losses": 10,
+      "low": -0.1925925925925926,
+      "method": "logistic-multi",
+      "reference_budget": 5
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 8,
+      "delta": -0.059259259259259255,
+      "gains": 3,
+      "high": 0.06666666666666668,
+      "losses": 11,
+      "low": -0.24444444444444438,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 8,
+      "delta": 0.08148148148148147,
+      "gains": 22,
+      "high": 0.34814814814814815,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 8,
+      "delta": 0.014814814814814814,
+      "gains": 16,
+      "high": 0.1925925925925926,
+      "losses": 14,
+      "low": -0.16296296296296295,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 8,
+      "delta": -0.014814814814814814,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 11,
+      "low": -0.24444444444444438,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 8,
+      "delta": 0.1259259259259259,
+      "gains": 28,
+      "high": 0.47407407407407404,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 8,
+      "delta": 0.059259259259259255,
+      "gains": 19,
+      "high": 0.2962962962962963,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 8,
+      "delta": -0.014814814814814814,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 11,
+      "low": -0.24444444444444438,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 8,
+      "delta": 0.1259259259259259,
+      "gains": 28,
+      "high": 0.47407407407407404,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 8,
+      "delta": 0.059259259259259255,
+      "gains": 19,
+      "high": 0.2962962962962963,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 8,
+      "delta": -0.014814814814814814,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 11,
+      "low": -0.24444444444444438,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 8,
+      "delta": 0.1259259259259259,
+      "gains": 28,
+      "high": 0.47407407407407404,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 8,
+      "delta": 0.059259259259259255,
+      "gains": 19,
+      "high": 0.2962962962962963,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 8,
+      "delta": -0.014814814814814814,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 11,
+      "low": -0.24444444444444438,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 8,
+      "delta": 0.1259259259259259,
+      "gains": 28,
+      "high": 0.47407407407407404,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 8,
+      "delta": 0.059259259259259255,
+      "gains": 19,
+      "high": 0.2962962962962963,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 10,
+      "delta": 0.0,
+      "gains": 3,
+      "high": 0.06666666666666668,
+      "losses": 3,
+      "low": -0.06666666666666668,
+      "method": "direct",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 10,
+      "delta": 0.16296296296296295,
+      "gains": 28,
+      "high": 0.36296296296296293,
+      "losses": 6,
+      "low": -0.029629629629629627,
+      "method": "direct",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 10,
+      "delta": 0.14814814814814814,
+      "gains": 26,
+      "high": 0.3037037037037037,
+      "losses": 6,
+      "low": -0.007407407407407407,
+      "method": "direct",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 10,
+      "delta": 0.04444444444444444,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 3,
+      "low": -0.06666666666666668,
+      "method": "cpu-latency",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 10,
+      "delta": 0.2074074074074074,
+      "gains": 34,
+      "high": 0.4962962962962963,
+      "losses": 6,
+      "low": -0.029629629629629627,
+      "method": "cpu-latency",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 10,
+      "delta": 0.1925925925925926,
+      "gains": 32,
+      "high": 0.4,
+      "losses": 6,
+      "low": -0.007407407407407407,
+      "method": "cpu-latency",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 10,
+      "delta": 0.04444444444444444,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 3,
+      "low": -0.06666666666666668,
+      "method": "cpu-trace",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 10,
+      "delta": 0.2074074074074074,
+      "gains": 34,
+      "high": 0.4962962962962963,
+      "losses": 6,
+      "low": -0.029629629629629627,
+      "method": "cpu-trace",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 10,
+      "delta": 0.1925925925925926,
+      "gains": 32,
+      "high": 0.4,
+      "losses": 6,
+      "low": -0.007407407407407407,
+      "method": "cpu-trace",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 10,
+      "delta": 0.04444444444444444,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 3,
+      "low": -0.06666666666666668,
+      "method": "multimodal",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 10,
+      "delta": 0.2074074074074074,
+      "gains": 34,
+      "high": 0.4962962962962963,
+      "losses": 6,
+      "low": -0.029629629629629627,
+      "method": "multimodal",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 10,
+      "delta": 0.1925925925925926,
+      "gains": 32,
+      "high": 0.4,
+      "losses": 6,
+      "low": -0.007407407407407407,
+      "method": "multimodal",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 10,
+      "delta": 0.04444444444444444,
+      "gains": 9,
+      "high": 0.2,
+      "losses": 3,
+      "low": -0.06666666666666668,
+      "method": "logistic-multi",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 10,
+      "delta": 0.2074074074074074,
+      "gains": 34,
+      "high": 0.4962962962962963,
+      "losses": 6,
+      "low": -0.029629629629629627,
+      "method": "logistic-multi",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 10,
+      "delta": 0.1925925925925926,
+      "gains": 32,
+      "high": 0.4,
+      "losses": 6,
+      "low": -0.007407407407407407,
+      "method": "logistic-multi",
+      "reference_budget": 10
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 20,
+      "delta": -0.06666666666666667,
+      "gains": 3,
+      "high": 0.05185185185185185,
+      "losses": 12,
+      "low": -0.22222222222222224,
+      "method": "direct",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 20,
+      "delta": 0.17777777777777776,
+      "gains": 34,
+      "high": 0.37777777777777777,
+      "losses": 10,
+      "low": 0.007407407407407407,
+      "method": "direct",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 20,
+      "delta": 0.22962962962962963,
+      "gains": 40,
+      "high": 0.3851851851851852,
+      "losses": 9,
+      "low": 0.08129629629629628,
+      "method": "direct",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 20,
+      "delta": -0.029629629629629627,
+      "gains": 11,
+      "high": 0.17777777777777776,
+      "losses": 15,
+      "low": -0.24444444444444438,
+      "method": "cpu-latency",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 20,
+      "delta": 0.2148148148148148,
+      "gains": 39,
+      "high": 0.5111111111111111,
+      "losses": 10,
+      "low": 0.007407407407407407,
+      "method": "cpu-latency",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 20,
+      "delta": 0.26666666666666666,
+      "gains": 45,
+      "high": 0.4962962962962963,
+      "losses": 9,
+      "low": 0.1037037037037037,
+      "method": "cpu-latency",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 20,
+      "delta": -0.02222222222222222,
+      "gains": 9,
+      "high": 0.18518518518518517,
+      "losses": 12,
+      "low": -0.22222222222222224,
+      "method": "cpu-trace",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 20,
+      "delta": 0.22222222222222224,
+      "gains": 40,
+      "high": 0.5111111111111111,
+      "losses": 10,
+      "low": 0.007407407407407407,
+      "method": "cpu-trace",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 20,
+      "delta": 0.274074074074074,
+      "gains": 46,
+      "high": 0.5185185185185185,
+      "losses": 9,
+      "low": 0.08129629629629628,
+      "method": "cpu-trace",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 20,
+      "delta": -0.007407407407407407,
+      "gains": 11,
+      "high": 0.2,
+      "losses": 12,
+      "low": -0.22222222222222224,
+      "method": "multimodal",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 20,
+      "delta": 0.23703703703703702,
+      "gains": 42,
+      "high": 0.5111111111111111,
+      "losses": 10,
+      "low": 0.029629629629629627,
+      "method": "multimodal",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 20,
+      "delta": 0.28888888888888886,
+      "gains": 48,
+      "high": 0.5259259259259259,
+      "losses": 9,
+      "low": 0.1037037037037037,
+      "method": "multimodal",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 20,
+      "delta": -0.02222222222222222,
+      "gains": 9,
+      "high": 0.18518518518518517,
+      "losses": 12,
+      "low": -0.22222222222222224,
+      "method": "logistic-multi",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 20,
+      "delta": 0.22222222222222224,
+      "gains": 40,
+      "high": 0.5111111111111111,
+      "losses": 10,
+      "low": 0.007407407407407407,
+      "method": "logistic-multi",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 20,
+      "delta": 0.274074074074074,
+      "gains": 46,
+      "high": 0.5185185185185185,
+      "losses": 9,
+      "low": 0.08129629629629628,
+      "method": "logistic-multi",
+      "reference_budget": 20
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 30,
+      "delta": -0.059259259259259255,
+      "gains": 0,
+      "high": -0.007407407407407407,
+      "losses": 8,
+      "low": -0.14074074074074075,
+      "method": "direct",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 30,
+      "delta": 0.2074074074074074,
+      "gains": 35,
+      "high": 0.39259259259259255,
+      "losses": 7,
+      "low": 0.029629629629629627,
+      "method": "direct",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 30,
+      "delta": 0.3333333333333333,
+      "gains": 52,
+      "high": 0.4814814814814815,
+      "losses": 7,
+      "low": 0.1848148148148148,
+      "method": "direct",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 30,
+      "delta": -0.02222222222222222,
+      "gains": 8,
+      "high": 0.11111111111111112,
+      "losses": 11,
+      "low": -0.16296296296296295,
+      "method": "cpu-latency",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 30,
+      "delta": 0.24444444444444446,
+      "gains": 40,
+      "high": 0.5185185185185185,
+      "losses": 7,
+      "low": 0.029629629629629627,
+      "method": "cpu-latency",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 30,
+      "delta": 0.37037037037037035,
+      "gains": 57,
+      "high": 0.548148148148148,
+      "losses": 7,
+      "low": 0.2,
+      "method": "cpu-latency",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 30,
+      "delta": 0.007407407407407407,
+      "gains": 9,
+      "high": 0.18537037037037035,
+      "losses": 8,
+      "low": -0.14074074074074075,
+      "method": "cpu-trace",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 30,
+      "delta": 0.274074074074074,
+      "gains": 44,
+      "high": 0.5777777777777777,
+      "losses": 7,
+      "low": 0.029629629629629627,
+      "method": "cpu-trace",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 30,
+      "delta": 0.4,
+      "gains": 61,
+      "high": 0.6148148148148148,
+      "losses": 7,
+      "low": 0.18518518518518517,
+      "method": "cpu-trace",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 30,
+      "delta": 0.0,
+      "gains": 8,
+      "high": 0.13333333333333336,
+      "losses": 8,
+      "low": -0.13333333333333336,
+      "method": "multimodal",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 30,
+      "delta": 0.26666666666666666,
+      "gains": 43,
+      "high": 0.5259259259259259,
+      "losses": 7,
+      "low": 0.05907407407407407,
+      "method": "multimodal",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 30,
+      "delta": 0.39259259259259255,
+      "gains": 60,
+      "high": 0.5703703703703703,
+      "losses": 7,
+      "low": 0.22222222222222224,
+      "method": "multimodal",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 30,
+      "delta": -0.014814814814814814,
+      "gains": 6,
+      "high": 0.11870370370370369,
+      "losses": 8,
+      "low": -0.14074074074074075,
+      "method": "logistic-multi",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 30,
+      "delta": 0.2518518518518519,
+      "gains": 41,
+      "high": 0.5111111111111111,
+      "losses": 7,
+      "low": 0.029629629629629627,
+      "method": "logistic-multi",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 30,
+      "delta": 0.37777777777777777,
+      "gains": 58,
+      "high": 0.5703703703703703,
+      "losses": 7,
+      "low": 0.18518518518518517,
+      "method": "logistic-multi",
+      "reference_budget": 30
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 41,
+      "delta": -0.02222222222222222,
+      "gains": 1,
+      "high": 0.0,
+      "losses": 4,
+      "low": -0.05185185185185185,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 41,
+      "delta": 0.22222222222222224,
+      "gains": 40,
+      "high": 0.437037037037037,
+      "losses": 10,
+      "low": 0.02222222222222222,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 41,
+      "delta": 0.37777777777777777,
+      "gains": 58,
+      "high": 0.5925925925925926,
+      "losses": 7,
+      "low": 0.18518518518518517,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 41,
+      "delta": 0.02222222222222222,
+      "gains": 10,
+      "high": 0.14074074074074075,
+      "losses": 7,
+      "low": -0.08148148148148147,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 41,
+      "delta": 0.26666666666666666,
+      "gains": 45,
+      "high": 0.562962962962963,
+      "losses": 9,
+      "low": 0.037037037037037035,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 41,
+      "delta": 0.4222222222222222,
+      "gains": 63,
+      "high": 0.6372222222222222,
+      "losses": 6,
+      "low": 0.2074074074074074,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 41,
+      "delta": 0.0962962962962963,
+      "gains": 17,
+      "high": 0.2148148148148148,
+      "losses": 4,
+      "low": 0.0,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 41,
+      "delta": 0.34074074074074073,
+      "gains": 55,
+      "high": 0.6370370370370371,
+      "losses": 9,
+      "low": 0.11851851851851851,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 41,
+      "delta": 0.4962962962962963,
+      "gains": 73,
+      "high": 0.7037037037037037,
+      "losses": 6,
+      "low": 0.3037037037037037,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 41,
+      "delta": 0.08888888888888888,
+      "gains": 16,
+      "high": 0.17037037037037034,
+      "losses": 4,
+      "low": 0.007407407407407407,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 41,
+      "delta": 0.3333333333333333,
+      "gains": 54,
+      "high": 0.5851851851851853,
+      "losses": 9,
+      "low": 0.14814814814814814,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 41,
+      "delta": 0.4888888888888888,
+      "gains": 72,
+      "high": 0.6594444444444444,
+      "losses": 6,
+      "low": 0.31851851851851853,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 41,
+      "delta": 0.07407407407407407,
+      "gains": 14,
+      "high": 0.15555555555555553,
+      "losses": 4,
+      "low": 0.0,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 41,
+      "delta": 0.31851851851851853,
+      "gains": 52,
+      "high": 0.5705555555555557,
+      "losses": 9,
+      "low": 0.11851851851851851,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 41,
+      "delta": 0.47407407407407404,
+      "gains": 70,
+      "high": 0.6592592592592592,
+      "losses": 6,
+      "low": 0.28888888888888886,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 24,
+      "delta": 0.02222222222222222,
+      "gains": 3,
+      "high": 0.06666666666666668,
+      "losses": 0,
+      "low": 0.0,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 24,
+      "delta": 0.16296296296296295,
+      "gains": 25,
+      "high": 0.37037037037037035,
+      "losses": 3,
+      "low": -0.02222222222222222,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 24,
+      "delta": 0.0962962962962963,
+      "gains": 19,
+      "high": 0.2075925925925926,
+      "losses": 6,
+      "low": -0.02222222222222222,
+      "method": "direct",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 24,
+      "delta": 0.05185185185185185,
+      "gains": 10,
+      "high": 0.2074074074074074,
+      "losses": 3,
+      "low": -0.059259259259259255,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 24,
+      "delta": 0.1925925925925926,
+      "gains": 29,
+      "high": 0.48888888888888876,
+      "losses": 3,
+      "low": -0.007407407407407407,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 24,
+      "delta": 0.1259259259259259,
+      "gains": 20,
+      "high": 0.3037037037037037,
+      "losses": 3,
+      "low": -0.014814814814814814,
+      "method": "cpu-latency",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 24,
+      "delta": 0.15555555555555553,
+      "gains": 21,
+      "high": 0.2666666666666667,
+      "losses": 0,
+      "low": 0.04444444444444444,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 24,
+      "delta": 0.2962962962962963,
+      "gains": 43,
+      "high": 0.5703703703703703,
+      "losses": 3,
+      "low": 0.06666666666666668,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 24,
+      "delta": 0.22962962962962963,
+      "gains": 34,
+      "high": 0.39259259259259255,
+      "losses": 3,
+      "low": 0.06666666666666668,
+      "method": "cpu-trace",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 24,
+      "delta": 0.16296296296296295,
+      "gains": 22,
+      "high": 0.2666666666666667,
+      "losses": 0,
+      "low": 0.05185185185185185,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 24,
+      "delta": 0.3037037037037037,
+      "gains": 44,
+      "high": 0.5703703703703703,
+      "losses": 3,
+      "low": 0.08148148148148147,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 24,
+      "delta": 0.23703703703703702,
+      "gains": 35,
+      "high": 0.39259259259259255,
+      "losses": 3,
+      "low": 0.08148148148148147,
+      "method": "multimodal",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 24,
+      "delta": 0.13333333333333333,
+      "gains": 18,
+      "high": 0.24444444444444438,
+      "losses": 0,
+      "low": 0.02222222222222222,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 24,
+      "delta": 0.274074074074074,
+      "gains": 40,
+      "high": 0.548148148148148,
+      "losses": 3,
+      "low": 0.02222222222222222,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 3,
+      "baseline": "baro-score",
+      "budget": 24,
+      "delta": 0.2074074074074074,
+      "gains": 31,
+      "high": 0.38537037037037036,
+      "losses": 3,
+      "low": 0.02222222222222222,
+      "method": "logistic-multi",
+      "reference_budget": 8
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 123,
+      "delta": 0.02222222222222222,
+      "gains": 1,
+      "high": 0.06666666666666668,
+      "losses": 0,
+      "low": 0.0,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 123,
+      "delta": 0.26666666666666666,
+      "gains": 14,
+      "high": 0.4444444444444445,
+      "losses": 2,
+      "low": 0.08888888888888888,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 123,
+      "delta": 0.4222222222222222,
+      "gains": 21,
+      "high": 0.6,
+      "losses": 2,
+      "low": 0.2666666666666667,
+      "method": "direct",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 123,
+      "delta": 0.06666666666666667,
+      "gains": 5,
+      "high": 0.17777777777777776,
+      "losses": 2,
+      "low": -0.04444444444444444,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 123,
+      "delta": 0.3111111111111111,
+      "gains": 16,
+      "high": 0.5777777777777777,
+      "losses": 2,
+      "low": 0.08888888888888888,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 123,
+      "delta": 0.4666666666666666,
+      "gains": 22,
+      "high": 0.6666666666666667,
+      "losses": 1,
+      "low": 0.28888888888888886,
+      "method": "cpu-latency",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 123,
+      "delta": 0.22222222222222224,
+      "gains": 10,
+      "high": 0.3555555555555555,
+      "losses": 0,
+      "low": 0.08888888888888888,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 123,
+      "delta": 0.4666666666666666,
+      "gains": 22,
+      "high": 0.711111111111111,
+      "losses": 1,
+      "low": 0.24444444444444438,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 123,
+      "delta": 0.6222222222222222,
+      "gains": 29,
+      "high": 0.7555555555555555,
+      "losses": 1,
+      "low": 0.4666666666666666,
+      "method": "cpu-trace",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 123,
+      "delta": 0.2,
+      "gains": 10,
+      "high": 0.33333333333333337,
+      "losses": 1,
+      "low": 0.06666666666666668,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 123,
+      "delta": 0.4444444444444445,
+      "gains": 22,
+      "high": 0.6444444444444446,
+      "losses": 2,
+      "low": 0.24444444444444438,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 123,
+      "delta": 0.6,
+      "gains": 28,
+      "high": 0.711111111111111,
+      "losses": 1,
+      "low": 0.4666666666666666,
+      "method": "multimodal",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "local-sage",
+      "budget": 123,
+      "delta": 0.2,
+      "gains": 9,
+      "high": 0.33333333333333337,
+      "losses": 0,
+      "low": 0.06666666666666668,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "fusion",
+      "budget": 123,
+      "delta": 0.4444444444444445,
+      "gains": 21,
+      "high": 0.6444444444444446,
+      "losses": 1,
+      "low": 0.24444444444444438,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    },
+    {
+      "auth_delay_control": 0,
+      "baseline": "baro-score",
+      "budget": 123,
+      "delta": 0.6,
+      "gains": 28,
+      "high": 0.711111111111111,
+      "losses": 1,
+      "low": 0.4666666666666666,
+      "method": "logistic-multi",
+      "reference_budget": 41
+    }
+  ],
+  "metrics": [
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 5,
+      "cpu_queries": 4,
+      "failed": 0.0,
+      "hits": 50,
+      "latency_support": 0.0,
+      "method": "direct",
+      "raw_bytes": 73694.50370370371,
+      "reciprocal_rank": 0.41595017446708266,
+      "replays": 135,
+      "returned_bytes": 1634.0,
+      "root_latency": 0.0,
+      "root_queried": 0.45925925925925926,
+      "root_trace": 0.2,
+      "top1": 0.37037037037037035,
+      "top_k": 0.3925925925925926,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05185185185185185,
+      "uniform_top1": 0.37037037037037035
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 5,
+      "cpu_queries": 4,
+      "failed": 0.0,
+      "hits": 50,
+      "latency_support": 0.0,
+      "method": "cpu-latency",
+      "raw_bytes": 73694.50370370371,
+      "reciprocal_rank": 0.41595017446708266,
+      "replays": 135,
+      "returned_bytes": 1634.0,
+      "root_latency": 0.0,
+      "root_queried": 0.45925925925925926,
+      "root_trace": 0.2,
+      "top1": 0.37037037037037035,
+      "top_k": 0.3925925925925926,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05185185185185185,
+      "uniform_top1": 0.37037037037037035
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 5,
+      "cpu_queries": 4,
+      "failed": 0.0,
+      "hits": 50,
+      "latency_support": 0.0,
+      "method": "cpu-trace",
+      "raw_bytes": 73694.50370370371,
+      "reciprocal_rank": 0.41595017446708266,
+      "replays": 135,
+      "returned_bytes": 1634.0,
+      "root_latency": 0.0,
+      "root_queried": 0.45925925925925926,
+      "root_trace": 0.2,
+      "top1": 0.37037037037037035,
+      "top_k": 0.3925925925925926,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05185185185185185,
+      "uniform_top1": 0.37037037037037035
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 5,
+      "cpu_queries": 4,
+      "failed": 0.0,
+      "hits": 50,
+      "latency_support": 0.0,
+      "method": "multimodal",
+      "raw_bytes": 73694.50370370371,
+      "reciprocal_rank": 0.41595017446708266,
+      "replays": 135,
+      "returned_bytes": 1634.0,
+      "root_latency": 0.0,
+      "root_queried": 0.45925925925925926,
+      "root_trace": 0.2,
+      "top1": 0.37037037037037035,
+      "top_k": 0.3925925925925926,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05185185185185185,
+      "uniform_top1": 0.37037037037037035
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 5,
+      "cpu_queries": 4,
+      "failed": 0.0,
+      "hits": 50,
+      "latency_support": 0.0,
+      "method": "logistic-multi",
+      "raw_bytes": 73694.50370370371,
+      "reciprocal_rank": 0.4178244277526263,
+      "replays": 135,
+      "returned_bytes": 1634.0,
+      "root_latency": 0.0,
+      "root_queried": 0.45925925925925926,
+      "root_trace": 0.2,
+      "top1": 0.37037037037037035,
+      "top_k": 0.4148148148148148,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05185185185185185,
+      "uniform_top1": 0.37037037037037035
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 3,
+      "auth_delay_replays": 9,
+      "budget": 8,
+      "cpu_queries": 6,
+      "failed": 0.0,
+      "hits": 57,
+      "latency_support": 0.9925925925925926,
+      "method": "direct",
+      "raw_bytes": 120301.0,
+      "reciprocal_rank": 0.4866879616372794,
+      "replays": 135,
+      "returned_bytes": 2642.0962962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.5777777777777777,
+      "root_trace": 0.2,
+      "top1": 0.4222222222222222,
+      "top_k": 0.5111111111111111,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.4222222222222222
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 8,
+      "cpu_queries": 6,
+      "failed": 0.0,
+      "hits": 63,
+      "latency_support": 0.9925925925925926,
+      "method": "cpu-latency",
+      "raw_bytes": 120301.0,
+      "reciprocal_rank": 0.5089101838595016,
+      "replays": 135,
+      "returned_bytes": 2642.0962962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.5777777777777777,
+      "root_trace": 0.2,
+      "top1": 0.4666666666666667,
+      "top_k": 0.5111111111111111,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.4666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 8,
+      "cpu_queries": 6,
+      "failed": 0.0,
+      "hits": 63,
+      "latency_support": 0.9925925925925926,
+      "method": "cpu-trace",
+      "raw_bytes": 120301.0,
+      "reciprocal_rank": 0.5126138875632054,
+      "replays": 135,
+      "returned_bytes": 2642.0962962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.5777777777777777,
+      "root_trace": 0.2,
+      "top1": 0.4666666666666667,
+      "top_k": 0.5111111111111111,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.4666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 8,
+      "cpu_queries": 6,
+      "failed": 0.0,
+      "hits": 63,
+      "latency_support": 0.9925925925925926,
+      "method": "multimodal",
+      "raw_bytes": 120301.0,
+      "reciprocal_rank": 0.5089101838595016,
+      "replays": 135,
+      "returned_bytes": 2642.0962962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.5777777777777777,
+      "root_trace": 0.2,
+      "top1": 0.4666666666666667,
+      "top_k": 0.5111111111111111,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.4666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 8,
+      "cpu_queries": 6,
+      "failed": 0.0,
+      "hits": 63,
+      "latency_support": 0.9925925925925926,
+      "method": "logistic-multi",
+      "raw_bytes": 120301.0,
+      "reciprocal_rank": 0.5126138875632054,
+      "replays": 135,
+      "returned_bytes": 2642.0962962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.5777777777777777,
+      "root_trace": 0.2,
+      "top1": 0.4666666666666667,
+      "top_k": 0.5111111111111111,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.4666666666666667
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 3,
+      "auth_delay_replays": 9,
+      "budget": 10,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 68,
+      "latency_support": 0.9925925925925926,
+      "method": "direct",
+      "raw_bytes": 151372.63703703703,
+      "reciprocal_rank": 0.5594173926587048,
+      "replays": 135,
+      "returned_bytes": 3315.82962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.2,
+      "top1": 0.5037037037037037,
+      "top_k": 0.5777777777777777,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.5037037037037037
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 10,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 74,
+      "latency_support": 0.9925925925925926,
+      "method": "cpu-latency",
+      "raw_bytes": 151372.63703703703,
+      "reciprocal_rank": 0.5834914667327789,
+      "replays": 135,
+      "returned_bytes": 3315.82962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.2,
+      "top1": 0.5481481481481482,
+      "top_k": 0.5555555555555556,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.5481481481481482
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 10,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 74,
+      "latency_support": 0.9925925925925926,
+      "method": "cpu-trace",
+      "raw_bytes": 151372.63703703703,
+      "reciprocal_rank": 0.5853433185846307,
+      "replays": 135,
+      "returned_bytes": 3315.82962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.2,
+      "top1": 0.5481481481481482,
+      "top_k": 0.5777777777777777,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.5481481481481482
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 10,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 74,
+      "latency_support": 0.9925925925925926,
+      "method": "multimodal",
+      "raw_bytes": 151372.63703703703,
+      "reciprocal_rank": 0.5834914667327789,
+      "replays": 135,
+      "returned_bytes": 3315.82962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.2,
+      "top1": 0.5481481481481482,
+      "top_k": 0.5555555555555556,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.5481481481481482
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 10,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 74,
+      "latency_support": 0.9925925925925926,
+      "method": "logistic-multi",
+      "raw_bytes": 151372.63703703703,
+      "reciprocal_rank": 0.5841087506833961,
+      "replays": 135,
+      "returned_bytes": 3315.82962962963,
+      "root_latency": 0.2,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.2,
+      "top1": 0.5481481481481482,
+      "top_k": 0.5777777777777777,
+      "trace_support": 0.9481481481481482,
+      "unavailable": 0.05925925925925926,
+      "uniform_top1": 0.5481481481481482
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 3,
+      "auth_delay_replays": 9,
+      "budget": 20,
+      "cpu_queries": 14,
+      "failed": 0.0,
+      "hits": 73,
+      "latency_support": 2.9925925925925925,
+      "method": "direct",
+      "raw_bytes": 298246.8074074074,
+      "reciprocal_rank": 0.5888404560100369,
+      "replays": 135,
+      "returned_bytes": 6620.851851851852,
+      "root_latency": 0.6,
+      "root_queried": 0.7333333333333333,
+      "root_trace": 0.5777777777777777,
+      "top1": 0.5407407407407407,
+      "top_k": 0.5777777777777777,
+      "trace_support": 2.762962962962963,
+      "unavailable": 0.15555555555555556,
+      "uniform_top1": 0.5407407407407407
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 20,
+      "cpu_queries": 14,
+      "failed": 0.0,
+      "hits": 78,
+      "latency_support": 2.9925925925925925,
+      "method": "cpu-latency",
+      "raw_bytes": 298246.8074074074,
+      "reciprocal_rank": 0.6166182337878147,
+      "replays": 135,
+      "returned_bytes": 6620.851851851852,
+      "root_latency": 0.6,
+      "root_queried": 0.7333333333333333,
+      "root_trace": 0.5777777777777777,
+      "top1": 0.5777777777777777,
+      "top_k": 0.6,
+      "trace_support": 2.762962962962963,
+      "unavailable": 0.15555555555555556,
+      "uniform_top1": 0.5777777777777777
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 20,
+      "cpu_queries": 14,
+      "failed": 0.0,
+      "hits": 79,
+      "latency_support": 2.9925925925925925,
+      "method": "cpu-trace",
+      "raw_bytes": 298246.8074074074,
+      "reciprocal_rank": 0.6210626782322591,
+      "replays": 135,
+      "returned_bytes": 6620.851851851852,
+      "root_latency": 0.6,
+      "root_queried": 0.7333333333333333,
+      "root_trace": 0.5777777777777777,
+      "top1": 0.5851851851851851,
+      "top_k": 0.6,
+      "trace_support": 2.762962962962963,
+      "unavailable": 0.15555555555555556,
+      "uniform_top1": 0.5851851851851851
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 20,
+      "cpu_queries": 14,
+      "failed": 0.0,
+      "hits": 81,
+      "latency_support": 2.9925925925925925,
+      "method": "multimodal",
+      "raw_bytes": 298246.8074074074,
+      "reciprocal_rank": 0.6277293448989257,
+      "replays": 135,
+      "returned_bytes": 6620.851851851852,
+      "root_latency": 0.6,
+      "root_queried": 0.7333333333333333,
+      "root_trace": 0.5777777777777777,
+      "top1": 0.6,
+      "top_k": 0.6,
+      "trace_support": 2.762962962962963,
+      "unavailable": 0.15555555555555556,
+      "uniform_top1": 0.6
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 20,
+      "cpu_queries": 14,
+      "failed": 0.0,
+      "hits": 79,
+      "latency_support": 2.9925925925925925,
+      "method": "logistic-multi",
+      "raw_bytes": 298246.8074074074,
+      "reciprocal_rank": 0.6185935424297899,
+      "replays": 135,
+      "returned_bytes": 6620.851851851852,
+      "root_latency": 0.6,
+      "root_queried": 0.7333333333333333,
+      "root_trace": 0.5777777777777777,
+      "top1": 0.5851851851851851,
+      "top_k": 0.6,
+      "trace_support": 2.762962962962963,
+      "unavailable": 0.15555555555555556,
+      "uniform_top1": 0.5851851851851851
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 0,
+      "auth_delay_replays": 9,
+      "budget": 30,
+      "cpu_queries": 20,
+      "failed": 0.0,
+      "hits": 82,
+      "latency_support": 4.992592592592593,
+      "method": "direct",
+      "raw_bytes": 440693.54814814817,
+      "reciprocal_rank": 0.6603189094675163,
+      "replays": 135,
+      "returned_bytes": 9911.8,
+      "root_latency": 0.7111111111111111,
+      "root_queried": 0.8222222222222222,
+      "root_trace": 0.6888888888888889,
+      "top1": 0.6074074074074074,
+      "top_k": 0.6518518518518519,
+      "trace_support": 4.4,
+      "unavailable": 0.2518518518518518,
+      "uniform_top1": 0.6074074074074074
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 30,
+      "cpu_queries": 20,
+      "failed": 0.0,
+      "hits": 87,
+      "latency_support": 4.992592592592593,
+      "method": "cpu-latency",
+      "raw_bytes": 440693.54814814817,
+      "reciprocal_rank": 0.6918003909489977,
+      "replays": 135,
+      "returned_bytes": 9911.8,
+      "root_latency": 0.7111111111111111,
+      "root_queried": 0.8222222222222222,
+      "root_trace": 0.6888888888888889,
+      "top1": 0.6444444444444445,
+      "top_k": 0.7111111111111111,
+      "trace_support": 4.4,
+      "unavailable": 0.2518518518518518,
+      "uniform_top1": 0.6444444444444445
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 30,
+      "cpu_queries": 20,
+      "failed": 0.0,
+      "hits": 91,
+      "latency_support": 4.992592592592593,
+      "method": "cpu-trace",
+      "raw_bytes": 440693.54814814817,
+      "reciprocal_rank": 0.711059650208257,
+      "replays": 135,
+      "returned_bytes": 9911.8,
+      "root_latency": 0.7111111111111111,
+      "root_queried": 0.8222222222222222,
+      "root_trace": 0.6888888888888889,
+      "top1": 0.674074074074074,
+      "top_k": 0.7111111111111111,
+      "trace_support": 4.4,
+      "unavailable": 0.2518518518518518,
+      "uniform_top1": 0.674074074074074
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 30,
+      "cpu_queries": 20,
+      "failed": 0.0,
+      "hits": 90,
+      "latency_support": 4.992592592592593,
+      "method": "multimodal",
+      "raw_bytes": 440693.54814814817,
+      "reciprocal_rank": 0.7066152057638125,
+      "replays": 135,
+      "returned_bytes": 9911.8,
+      "root_latency": 0.7111111111111111,
+      "root_queried": 0.8222222222222222,
+      "root_trace": 0.6888888888888889,
+      "top1": 0.6666666666666666,
+      "top_k": 0.7111111111111111,
+      "trace_support": 4.4,
+      "unavailable": 0.2518518518518518,
+      "uniform_top1": 0.6666666666666666
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 30,
+      "cpu_queries": 20,
+      "failed": 0.0,
+      "hits": 88,
+      "latency_support": 4.992592592592593,
+      "method": "logistic-multi",
+      "raw_bytes": 440693.54814814817,
+      "reciprocal_rank": 0.6974794032946767,
+      "replays": 135,
+      "returned_bytes": 9911.8,
+      "root_latency": 0.7111111111111111,
+      "root_queried": 0.8222222222222222,
+      "root_trace": 0.6888888888888889,
+      "top1": 0.6518518518518519,
+      "top_k": 0.7111111111111111,
+      "trace_support": 4.4,
+      "unavailable": 0.2518518518518518,
+      "uniform_top1": 0.6518518518518519
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 0,
+      "auth_delay_replays": 9,
+      "budget": 41,
+      "cpu_queries": 29,
+      "failed": 0.0,
+      "hits": 90,
+      "latency_support": 5.992592592592593,
+      "method": "direct",
+      "raw_bytes": 605046.4962962962,
+      "reciprocal_rank": 0.7184825578762627,
+      "replays": 135,
+      "returned_bytes": 13621.007407407407,
+      "root_latency": 0.8222222222222222,
+      "root_queried": 0.8888888888888888,
+      "root_trace": 0.7851851851851852,
+      "top1": 0.6666666666666666,
+      "top_k": 0.7111111111111111,
+      "trace_support": 5.125925925925926,
+      "unavailable": 0.2814814814814815,
+      "uniform_top1": 0.6666666666666666
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 41,
+      "cpu_queries": 29,
+      "failed": 0.0,
+      "hits": 96,
+      "latency_support": 5.992592592592593,
+      "method": "cpu-latency",
+      "raw_bytes": 605046.4962962962,
+      "reciprocal_rank": 0.7565072492342875,
+      "replays": 135,
+      "returned_bytes": 13621.007407407407,
+      "root_latency": 0.8222222222222222,
+      "root_queried": 0.8888888888888888,
+      "root_trace": 0.7851851851851852,
+      "top1": 0.7111111111111111,
+      "top_k": 0.7777777777777778,
+      "trace_support": 5.125925925925926,
+      "unavailable": 0.2814814814814815,
+      "uniform_top1": 0.7111111111111111
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 41,
+      "cpu_queries": 29,
+      "failed": 0.0,
+      "hits": 106,
+      "latency_support": 5.992592592592593,
+      "method": "cpu-trace",
+      "raw_bytes": 605046.4962962962,
+      "reciprocal_rank": 0.8113220640491022,
+      "replays": 135,
+      "returned_bytes": 13621.007407407407,
+      "root_latency": 0.8222222222222222,
+      "root_queried": 0.8888888888888888,
+      "root_trace": 0.7851851851851852,
+      "top1": 0.7851851851851852,
+      "top_k": 0.8222222222222222,
+      "trace_support": 5.125925925925926,
+      "unavailable": 0.2814814814814815,
+      "uniform_top1": 0.7851851851851852
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 41,
+      "cpu_queries": 29,
+      "failed": 0.0,
+      "hits": 105,
+      "latency_support": 5.992592592592593,
+      "method": "multimodal",
+      "raw_bytes": 605046.4962962962,
+      "reciprocal_rank": 0.8076183603453985,
+      "replays": 135,
+      "returned_bytes": 13621.007407407407,
+      "root_latency": 0.8222222222222222,
+      "root_queried": 0.8888888888888888,
+      "root_trace": 0.7851851851851852,
+      "top1": 0.7777777777777778,
+      "top_k": 0.8222222222222222,
+      "trace_support": 5.125925925925926,
+      "unavailable": 0.2814814814814815,
+      "uniform_top1": 0.7777777777777778
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 6,
+      "auth_delay_replays": 9,
+      "budget": 41,
+      "cpu_queries": 29,
+      "failed": 0.0,
+      "hits": 103,
+      "latency_support": 5.992592592592593,
+      "method": "logistic-multi",
+      "raw_bytes": 605046.4962962962,
+      "reciprocal_rank": 0.797741817135522,
+      "replays": 135,
+      "returned_bytes": 13621.007407407407,
+      "root_latency": 0.8222222222222222,
+      "root_queried": 0.8888888888888888,
+      "root_trace": 0.7851851851851852,
+      "top1": 0.762962962962963,
+      "top_k": 0.8222222222222222,
+      "trace_support": 5.125925925925926,
+      "unavailable": 0.2814814814814815,
+      "uniform_top1": 0.762962962962963
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 3,
+      "auth_delay_replays": 9,
+      "budget": 24,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 68,
+      "latency_support": 7.318518518518519,
+      "method": "direct",
+      "raw_bytes": 319071.10370370373,
+      "reciprocal_rank": 0.5594173926587048,
+      "replays": 135,
+      "returned_bytes": 7616.037037037037,
+      "root_latency": 0.6666666666666666,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.6592592592592592,
+      "top1": 0.5037037037037037,
+      "top_k": 0.5777777777777777,
+      "trace_support": 6.503703703703704,
+      "unavailable": 1.6592592592592592,
+      "uniform_top1": 0.5037037037037037
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 24,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 72,
+      "latency_support": 7.318518518518519,
+      "method": "cpu-latency",
+      "raw_bytes": 319071.10370370373,
+      "reciprocal_rank": 0.5775390857803979,
+      "replays": 135,
+      "returned_bytes": 7616.037037037037,
+      "root_latency": 0.6666666666666666,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.6592592592592592,
+      "top1": 0.5333333333333333,
+      "top_k": 0.5777777777777777,
+      "trace_support": 6.503703703703704,
+      "unavailable": 1.6592592592592592,
+      "uniform_top1": 0.5333333333333333
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 24,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 86,
+      "latency_support": 7.318518518518519,
+      "method": "cpu-trace",
+      "raw_bytes": 319071.10370370373,
+      "reciprocal_rank": 0.6627242709655831,
+      "replays": 135,
+      "returned_bytes": 7616.037037037037,
+      "root_latency": 0.6666666666666666,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.6592592592592592,
+      "top1": 0.6370370370370371,
+      "top_k": 0.6666666666666666,
+      "trace_support": 6.503703703703704,
+      "unavailable": 1.6592592592592592,
+      "uniform_top1": 0.6370370370370371
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 24,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 87,
+      "latency_support": 7.318518518518519,
+      "method": "multimodal",
+      "raw_bytes": 319071.10370370373,
+      "reciprocal_rank": 0.6664279746692868,
+      "replays": 135,
+      "returned_bytes": 7616.037037037037,
+      "root_latency": 0.6666666666666666,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.6592592592592592,
+      "top1": 0.6444444444444445,
+      "top_k": 0.6666666666666666,
+      "trace_support": 6.503703703703704,
+      "unavailable": 1.6592592592592592,
+      "uniform_top1": 0.6444444444444445
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 9,
+      "auth_delay_replays": 9,
+      "budget": 24,
+      "cpu_queries": 8,
+      "failed": 0.0,
+      "hits": 83,
+      "latency_support": 7.318518518518519,
+      "method": "logistic-multi",
+      "raw_bytes": 319071.10370370373,
+      "reciprocal_rank": 0.6503785919532373,
+      "replays": 135,
+      "returned_bytes": 7616.037037037037,
+      "root_latency": 0.6666666666666666,
+      "root_queried": 0.6666666666666666,
+      "root_trace": 0.6592592592592592,
+      "top1": 0.6148148148148148,
+      "top_k": 0.6666666666666666,
+      "trace_support": 6.503703703703704,
+      "unavailable": 1.6592592592592592,
+      "uniform_top1": 0.6148148148148148
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 0,
+      "auth_delay_replays": 3,
+      "budget": 123,
+      "cpu_queries": 41,
+      "failed": 0.0,
+      "hits": 32,
+      "latency_support": 25.77777777777778,
+      "method": "direct",
+      "raw_bytes": 1209727.2222222222,
+      "reciprocal_rank": 0.7786210897614407,
+      "replays": 45,
+      "returned_bytes": 36871.75555555556,
+      "root_latency": 1.0,
+      "root_queried": 1.0,
+      "root_trace": 0.9333333333333333,
+      "top1": 0.7111111111111111,
+      "top_k": 0.7777777777777778,
+      "trace_support": 16.933333333333334,
+      "unavailable": 32.577777777777776,
+      "uniform_top1": 0.7111111111111111
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 2,
+      "auth_delay_replays": 3,
+      "budget": 123,
+      "cpu_queries": 41,
+      "failed": 0.0,
+      "hits": 34,
+      "latency_support": 25.77777777777778,
+      "method": "cpu-latency",
+      "raw_bytes": 1209727.2222222222,
+      "reciprocal_rank": 0.812831088664422,
+      "replays": 45,
+      "returned_bytes": 36871.75555555556,
+      "root_latency": 1.0,
+      "root_queried": 1.0,
+      "root_trace": 0.9333333333333333,
+      "top1": 0.7555555555555555,
+      "top_k": 0.8444444444444444,
+      "trace_support": 16.933333333333334,
+      "unavailable": 32.577777777777776,
+      "uniform_top1": 0.7555555555555555
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 3,
+      "auth_delay_replays": 3,
+      "budget": 123,
+      "cpu_queries": 41,
+      "failed": 0.0,
+      "hits": 41,
+      "latency_support": 25.77777777777778,
+      "method": "cpu-trace",
+      "raw_bytes": 1209727.2222222222,
+      "reciprocal_rank": 0.951851851851852,
+      "replays": 45,
+      "returned_bytes": 36871.75555555556,
+      "root_latency": 1.0,
+      "root_queried": 1.0,
+      "root_trace": 0.9333333333333333,
+      "top1": 0.9111111111111111,
+      "top_k": 1.0,
+      "trace_support": 16.933333333333334,
+      "unavailable": 32.577777777777776,
+      "uniform_top1": 0.9111111111111111
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 2,
+      "auth_delay_replays": 3,
+      "budget": 123,
+      "cpu_queries": 41,
+      "failed": 0.0,
+      "hits": 40,
+      "latency_support": 25.77777777777778,
+      "method": "multimodal",
+      "raw_bytes": 1209727.2222222222,
+      "reciprocal_rank": 0.9333333333333333,
+      "replays": 45,
+      "returned_bytes": 36871.75555555556,
+      "root_latency": 1.0,
+      "root_queried": 1.0,
+      "root_trace": 0.9333333333333333,
+      "top1": 0.8888888888888888,
+      "top_k": 1.0,
+      "trace_support": 16.933333333333334,
+      "unavailable": 32.577777777777776,
+      "uniform_top1": 0.8888888888888888
+    },
+    {
+      "abstained": 0.0,
+      "auth_delay_hits": 2,
+      "auth_delay_replays": 3,
+      "budget": 123,
+      "cpu_queries": 41,
+      "failed": 0.0,
+      "hits": 40,
+      "latency_support": 25.77777777777778,
+      "method": "logistic-multi",
+      "raw_bytes": 1209727.2222222222,
+      "reciprocal_rank": 0.9333333333333333,
+      "replays": 45,
+      "returned_bytes": 36871.75555555556,
+      "root_latency": 1.0,
+      "root_queried": 1.0,
+      "root_trace": 0.9333333333333333,
+      "top1": 0.8888888888888888,
+      "top_k": 1.0,
+      "trace_support": 16.933333333333334,
+      "unavailable": 32.577777777777776,
+      "uniform_top1": 0.8888888888888888
+    }
+  ],
+  "predictions": 4950,
+  "primary": "multimodal-minus-local-sage-auth-delay-at-8",
+  "primary_result": {
+    "control_hits": 0,
+    "hits": 9,
+    "replays": 9
+  },
+  "protocol": "re2-tt-multimodal-v1",
+  "queries": 24165,
+  "services": [
+    {
+      "budget": 5,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 11,
+      "faults": {
+        "disk": 5,
+        "loss": 0,
+        "mem": 0
+      },
+      "hits": 5,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 11,
+      "faults": {
+        "disk": 5,
+        "loss": 0,
+        "mem": 0
+      },
+      "hits": 5,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 11,
+      "faults": {
+        "disk": 5,
+        "loss": 0,
+        "mem": 0
+      },
+      "hits": 5,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 11,
+      "faults": {
+        "disk": 5,
+        "loss": 0,
+        "mem": 0
+      },
+      "hits": 5,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 11,
+      "faults": {
+        "disk": 5,
+        "loss": 0,
+        "mem": 0
+      },
+      "hits": 5,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 5,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 3,
+        "disk": 9
+      },
+      "hits": 21,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 8,
+      "coverage": 0,
+      "faults": {
+        "cpu": 0,
+        "mem": 0,
+        "socket": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 3,
+        "disk": 9
+      },
+      "hits": 21,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 10,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 3,
+        "disk": 9
+      },
+      "hits": 21,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 9,
+      "faults": {
+        "delay": 0,
+        "disk": 4,
+        "loss": 0
+      },
+      "hits": 4,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 9,
+      "faults": {
+        "delay": 2,
+        "disk": 4,
+        "loss": 0
+      },
+      "hits": 6,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 25,
+      "faults": {
+        "loss": 0,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 16,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 9,
+      "faults": {
+        "delay": 0,
+        "disk": 4,
+        "loss": 0
+      },
+      "hits": 4,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 9,
+      "faults": {
+        "delay": 2,
+        "disk": 4,
+        "loss": 0
+      },
+      "hits": 6,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 9,
+      "faults": {
+        "delay": 0,
+        "disk": 4,
+        "loss": 0
+      },
+      "hits": 4,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 20,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 0,
+        "disk": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 11,
+      "faults": {
+        "delay": 0,
+        "disk": 6,
+        "loss": 0
+      },
+      "hits": 6,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 21,
+      "faults": {
+        "cpu": 6,
+        "mem": 7,
+        "socket": 8
+      },
+      "hits": 21,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 11,
+      "faults": {
+        "delay": 2,
+        "disk": 6,
+        "loss": 0
+      },
+      "hits": 8,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 25,
+      "faults": {
+        "loss": 0,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 16,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 21,
+      "faults": {
+        "cpu": 6,
+        "mem": 7,
+        "socket": 8
+      },
+      "hits": 21,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 11,
+      "faults": {
+        "delay": 0,
+        "disk": 6,
+        "loss": 0
+      },
+      "hits": 6,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 21,
+      "faults": {
+        "cpu": 6,
+        "mem": 7,
+        "socket": 8
+      },
+      "hits": 21,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 11,
+      "faults": {
+        "delay": 2,
+        "disk": 6,
+        "loss": 0
+      },
+      "hits": 8,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 21,
+      "faults": {
+        "cpu": 6,
+        "mem": 7,
+        "socket": 8
+      },
+      "hits": 21,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 11,
+      "faults": {
+        "delay": 0,
+        "disk": 6,
+        "loss": 0
+      },
+      "hits": 6,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 25,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 7
+      },
+      "hits": 19,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 30,
+      "coverage": 21,
+      "faults": {
+        "cpu": 6,
+        "mem": 7,
+        "socket": 8
+      },
+      "hits": 21,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 0,
+        "disk": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 13,
+      "faults": {
+        "delay": 0,
+        "disk": 6,
+        "loss": 1
+      },
+      "hits": 7,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 26,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 8
+      },
+      "hits": 20,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "mem": 9,
+        "socket": 9
+      },
+      "hits": 27,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 13,
+      "faults": {
+        "delay": 3,
+        "disk": 6,
+        "loss": 1
+      },
+      "hits": 10,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 26,
+      "faults": {
+        "loss": 0,
+        "mem": 9,
+        "socket": 8
+      },
+      "hits": 17,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "mem": 9,
+        "socket": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 13,
+      "faults": {
+        "delay": 1,
+        "disk": 6,
+        "loss": 4
+      },
+      "hits": 11,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 3,
+        "mem": 9
+      },
+      "hits": 21,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 26,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 8
+      },
+      "hits": 20,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "mem": 9,
+        "socket": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 13,
+      "faults": {
+        "delay": 3,
+        "disk": 6,
+        "loss": 4
+      },
+      "hits": 13,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 3,
+        "mem": 9
+      },
+      "hits": 21,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 26,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 8
+      },
+      "hits": 20,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "mem": 9,
+        "socket": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 6,
+        "disk": 9
+      },
+      "hits": 24,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 13,
+      "faults": {
+        "delay": 1,
+        "disk": 6,
+        "loss": 4
+      },
+      "hits": 11,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 3,
+        "mem": 9
+      },
+      "hits": 21,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 26,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 8
+      },
+      "hits": 20,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 41,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "mem": 9,
+        "socket": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 3,
+        "disk": 9
+      },
+      "hits": 21,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 24,
+      "faults": {
+        "loss": 3,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 18,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "direct",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 1,
+      "faults": {
+        "delay": 1,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 1,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 0,
+        "mem": 9
+      },
+      "hits": 18,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 24,
+      "faults": {
+        "loss": 0,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 15,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-latency",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 6,
+        "mem": 9
+      },
+      "hits": 24,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 24,
+      "faults": {
+        "loss": 9,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 24,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "cpu-trace",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 1,
+      "faults": {
+        "delay": 1,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 1,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 6,
+        "mem": 9
+      },
+      "hits": 24,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 24,
+      "faults": {
+        "loss": 9,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 24,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "multimodal",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "cpu": 9,
+        "delay": 9,
+        "disk": 9
+      },
+      "hits": 27,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 1,
+      "faults": {
+        "delay": 0,
+        "disk": 0,
+        "loss": 0
+      },
+      "hits": 0,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 27,
+      "faults": {
+        "disk": 9,
+        "loss": 3,
+        "mem": 9
+      },
+      "hits": 21,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 24,
+      "faults": {
+        "loss": 9,
+        "mem": 9,
+        "socket": 6
+      },
+      "hits": 24,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 24,
+      "coverage": 11,
+      "faults": {
+        "cpu": 6,
+        "mem": 2,
+        "socket": 3
+      },
+      "hits": 11,
+      "method": "logistic-multi",
+      "replays": 27,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "delay": 0,
+        "disk": 3
+      },
+      "hits": 6,
+      "method": "direct",
+      "replays": 9,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "delay": 0,
+        "disk": 3,
+        "loss": 1
+      },
+      "hits": 4,
+      "method": "direct",
+      "replays": 9,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "disk": 3,
+        "loss": 0,
+        "mem": 3
+      },
+      "hits": 6,
+      "method": "direct",
+      "replays": 9,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "loss": 1,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 7,
+      "method": "direct",
+      "replays": 9,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "direct",
+      "replays": 9,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "delay": 2,
+        "disk": 3
+      },
+      "hits": 8,
+      "method": "cpu-latency",
+      "replays": 9,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "delay": 2,
+        "disk": 2,
+        "loss": 1
+      },
+      "hits": 5,
+      "method": "cpu-latency",
+      "replays": 9,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "disk": 3,
+        "loss": 0,
+        "mem": 3
+      },
+      "hits": 6,
+      "method": "cpu-latency",
+      "replays": 9,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "loss": 0,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 6,
+      "method": "cpu-latency",
+      "replays": 9,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "cpu-latency",
+      "replays": 9,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "hits": 9,
+      "method": "cpu-trace",
+      "replays": 9,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "delay": 2,
+        "disk": 3,
+        "loss": 2
+      },
+      "hits": 7,
+      "method": "cpu-trace",
+      "replays": 9,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "disk": 3,
+        "loss": 1,
+        "mem": 3
+      },
+      "hits": 7,
+      "method": "cpu-trace",
+      "replays": 9,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "cpu-trace",
+      "replays": 9,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "cpu-trace",
+      "replays": 9,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "delay": 2,
+        "disk": 3
+      },
+      "hits": 8,
+      "method": "multimodal",
+      "replays": 9,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "delay": 3,
+        "disk": 2,
+        "loss": 2
+      },
+      "hits": 7,
+      "method": "multimodal",
+      "replays": 9,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "disk": 3,
+        "loss": 1,
+        "mem": 3
+      },
+      "hits": 7,
+      "method": "multimodal",
+      "replays": 9,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "multimodal",
+      "replays": 9,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "multimodal",
+      "replays": 9,
+      "service": "ts-travel-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "delay": 2,
+        "disk": 3
+      },
+      "hits": 8,
+      "method": "logistic-multi",
+      "replays": 9,
+      "service": "ts-auth-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "delay": 2,
+        "disk": 3,
+        "loss": 2
+      },
+      "hits": 7,
+      "method": "logistic-multi",
+      "replays": 9,
+      "service": "ts-order-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "disk": 3,
+        "loss": 1,
+        "mem": 3
+      },
+      "hits": 7,
+      "method": "logistic-multi",
+      "replays": 9,
+      "service": "ts-route-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "logistic-multi",
+      "replays": 9,
+      "service": "ts-train-service"
+    },
+    {
+      "budget": 123,
+      "coverage": 9,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "hits": 9,
+      "method": "logistic-multi",
+      "replays": 9,
+      "service": "ts-travel-service"
+    }
+  ],
+  "split": "train",
+  "trajectories": 990
+}

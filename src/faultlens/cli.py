@@ -111,8 +111,17 @@ def main() -> None:
     fusion.add_argument(
         "--fetch", action="store_true", help="Fetch missing Train Ticket training files"
     )
+    multi = commands.add_parser(
+        "tt-multimodal", help="Rank Train Ticket services with CPU, latency and completed spans"
+    )
+    multi.add_argument("--out", type=Path, default=Path("artifacts/tt-multimodal"))
+    multi.add_argument("--fetch", action="store_true", help="Fetch missing training files")
     args = parser.parse_args()
-    if args.command == "tt-fusion":
+    if args.command == "tt-multimodal":
+        from .tt_multimodal import run_multimodal
+
+        result = run_multimodal(args.out, args.fetch)
+    elif args.command == "tt-fusion":
         from .tt_fusion import run_fusion
 
         result = run_fusion(args.out, args.fetch)

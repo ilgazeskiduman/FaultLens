@@ -4,7 +4,30 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 16 results](docs/examples/tt-fusion.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 17 results](docs/examples/tt-multimodal.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can traces reveal a slowdown on an isolated service?
+
+**At eight queries, the multimodal ranker placed Auth first in 9/9 delay replays, up from 0/9 with Sprint 16 Local-SAGE.** These are three training incidents in three seeded orders. Auth had no observed pre-alert neighbors, yet its own completed spans showed a slowdown in every incident.
+
+The new policy buys six CPU windows, then one trace summary and one latency metric for the fourth service selected by Sparse. Each purchase costs one credit. The ranker adds the positive changes in log median latency and span duration to the direct CPU score. A second model learns how to combine the signals using logistic regression on the other four root services.
+
+| Eight queries | Auth delay | All Auth faults | Overall top-1 |
+| --- | ---: | ---: | ---: |
+| Sprint 16 Local-SAGE · eight CPU windows | 0/9 | 18/27 | **48.15%** |
+| Sprint 17 direct CPU score · six CPU windows | 3/9 | 21/27 | 42.22% |
+| CPU + latency | 9/9 | 27/27 | 46.67% |
+| CPU + completed spans | 9/9 | 27/27 | 46.67% |
+| All three signals | 9/9 | 27/27 | 46.67% |
+| Logistic regression · all three signals | 9/9 | 27/27 | 46.67% |
+
+All Sprint 17 rows share the same purchases. Each comparison removes signals at scoring time. Either additional signal recovered the six delay misses of the direct CPU score. Relative to Local-SAGE, the new policy gained nine Auth diagnoses and lost 11 on Travel because the shorter CPU prefix never reached it.
+
+**At ten queries**, keeping eight CPU purchases plus the two probes recovered those 11 Travel diagnoses. The multimodal ranker reached 74/135 correct (54.81%) versus 68/135 (50.37%) for Local-SAGE at the same budget. At 30 and 41 queries, Order outranked Auth in one of the three delay incidents. The eight-query result remains exploratory.
+
+![Paired top-1 changes compared with Local-SAGE at eight queries, including the cost of replacing two CPU purchases.](docs/examples/tt-multimodal.svg)
+
+[Sprint 17](SPRINT_17.md) · [Acquisition and scoring](docs/adr/0018-tt-multimodal.md) · [All budgets and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can GraphSAGE diagnose an isolated service?
 
@@ -366,6 +389,17 @@ The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cuto
 
 ## Reproduce the RCAEval comparisons
 
+### RE2-TT · CPU, latency and completed spans
+
+```sh
+faultlens tt-multimodal --fetch
+python -m pytest -q checks/test_tt_multimodal_public.py
+```
+
+The command builds missing Sprint 12–16 references on a clean checkout. Omit `--fetch` with a verified training cache. The [public check](checks/test_tt_multimodal_public.py) independently reconstructs Auth delay summaries from the source data and verifies the CPU order, charges, held-service folds and rankings.
+
+Open `artifacts/tt-multimodal/eval.json` for the per-budget results. The 24-query run measures all three signals on the same eight services as Sprint 16. The 123-query reference measures all 41 services. These two comparisons spend more than their CPU controls. Keep raw observations, model weights and per-incident predictions local.
+
 ### RE2-TT · GraphSAGE with local CPU evidence and BARO
 
 ```sh
@@ -513,7 +547,7 @@ python -m pytest -q
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main`. It builds the package, checks dependencies, runs Ruff and mypy, executes the offline suite and compares the demo with the committed example. The default job needs no dataset or API keys.
 
-Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, exploration, Sparse and GraphSAGE fusion.
+Manual runs can select `public_data` for RE1, `graph_data` for RE2-OB, `transfer_data` for frozen transfer and `in_domain_data` for local training versus transfer. Train Ticket options include `tt_baselines_data` for the five rankers, `tt_budgets_data` for the random accuracy–cost curve, `tt_policies_data` for graph-guided acquisition, `tt_retrain_data` for policy-specific training, `tt_utility_data` for the learned policy and `tt_held_root_data` for held services, exploration, Sparse, GraphSAGE fusion and multimodal ranking.
 
 Use a dedicated branch and open a PR for owner review. The [status report](docs/STATUS.md) records the measured results and [research blueprint](docs/RESEARCH_BLUEPRINT.md) covers planned work.
 

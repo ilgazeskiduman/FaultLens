@@ -40,6 +40,8 @@ LEGACY: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "re1_latency", "load", "lat
 PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workload", "latency-50")
 RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
 RE2_CPU: tuple[Feature, ...] = ("re1_cpu",)
+TT_MULTI: tuple[Feature, ...] = ("re1_cpu", "latency-90", "span-p90")
+TT_TARIFF: dict[Feature, int] = {f: 1 for f in TT_MULTI}
 SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1", "RE2-TT": "re2-tt-v1"}
 
 
@@ -77,11 +79,15 @@ class ReplayProvider:
         self._spec = spec
         self._version: Source = "synthetic-v1"
         if catalogue is not None:
-            allowed = {"RE1-OB": (LEGACY, PERCENTILES), "RE2-OB": (RE2_CPU,), "RE2-TT": (RE2_CPU,)}
+            allowed = {
+                "RE1-OB": (LEGACY, PERCENTILES),
+                "RE2-OB": (RE2_CPU,),
+                "RE2-TT": (RE2_CPU, TT_MULTI),
+            }
             if spec.split_id != "train" or catalogue not in allowed.get(spec.system_id, ()):
                 raise ValueError("unsupported replay scope")
             self._version = SOURCES[spec.system_id]
-        self._prices = TARIFF if catalogue is None else {f: RE1_TARIFF[f] for f in catalogue}
+        self._prices = TARIFF if catalogue is None else {f: 1 for f in catalogue}
         index: dict[tuple[UUID, Feature], list[Sample]] = defaultdict(list)
         for row in samples:
             if (
@@ -108,21 +114,20 @@ class ReplayProvider:
 
     def available_actions(self, cursor: datetime) -> tuple[EvidenceAction, ...]:
         s = self._spec
-        if (
-            "metrics" not in s.permitted_modality_mask
-            or not s.alert_time_utc < utc(cursor) <= s.horizon_end
-        ):
+        if not s.alert_time_utc < utc(cursor) <= s.horizon_end:
             return ()
         return tuple(
             EvidenceAction(
                 incident_id=s.incident_id,
                 service_id=service,
                 feature=f,
+                modality="traces" if f == "span-p90" else "metrics",
                 start=s.history_start,
                 end=cursor,
                 estimated_credits=price,
             )
             for f, price in self._prices.items()
+            if ("traces" if f == "span-p90" else "metrics") in s.permitted_modality_mask
             for service in s.allowed_service_ids
         )
 
@@ -266,6 +271,8 @@ class EvidenceBroker:
         self._clock = ReplayClock(spec)
         self._provider = provider
         self._tariff = TARIFF if provider.snapshot_version() == "synthetic-v1" else RE1_TARIFF
+        if provider.snapshot_version() == "re2-tt-v1":
+            self._tariff = TT_TARIFF
         self._lock = Lock()
         self._cache: dict[str, EvidenceRecord] = {}
         self._keys: dict[str, str] = {}
@@ -316,7 +323,8 @@ class EvidenceBroker:
             return "incident"
         if q.service_id not in s.allowed_service_ids:
             return "service"
-        if q.modality != "metrics" or q.modality not in s.permitted_modality_mask:
+        expected = "traces" if q.feature == "span-p90" else "metrics"
+        if q.modality != expected or q.modality not in s.permitted_modality_mask:
             return "modality"
         if q.start != s.history_start or not s.alert_time_utc < q.end <= self.cursor:
             return "window"

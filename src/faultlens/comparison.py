@@ -21,6 +21,7 @@ class Schedule(Contract):
         "hybrid",
         "lottery",
         "sparse",
+        "multimodal",
     ]
     budget: int
     seed: int | None = None
