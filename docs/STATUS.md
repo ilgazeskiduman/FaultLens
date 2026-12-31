@@ -1,3 +1,83 @@
+# FaultLens · Sprint 23 reproducibility report
+
+**Version 0.23.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_23.md) · [ADR 0024](adr/0024-latency.md) · [Settings](../configs/latency.json) · [Results](examples/latency.json) · [Data card](DATA_CARD.md)
+
+## Earlier latency checks recovered all six target delays
+
+**At a cap of nine the earlier probes recovered three Recommendation delays and three Travel delays.** Online Boutique improved from 12/15 to 15/15 and Train Ticket from 11/15 to 14/15. The only remaining miss on recorded validation telemetry was an Auth packet loss. Auth ranked second. Top-3 increased from 27/30 to 30/30.
+
+Both arms used 225 queries (7.5 per incident), saving 16.67% against a fixed nine. The 18 early exits were correct in both arms. Returned data increased from 73,803 to 74,117 bytes. Broker input rose from 3,290,188 to 3,326,977 bytes. The top-1 gain in each system was 20 percentage points with a descriptive 95% interval of [0, 60] from resampling five groups. All three gains per system belong to one configuration.
+
+The six validation delays and their previously missed signals **informed the design**. The exploratory pilot first paid for 1,080 training observations and then 360 validation observations. It used prior training histories. Commit `fcff235` recorded the policy after this inspection and before the matched replay. These results do not estimate accuracy on unseen cases. Calibration and test remain sealed.
+
+## Which purchases changed?
+
+The [selector](../src/faultlens/latency.py) uses the first six acquired observations. Missing initial CPU evidence or a direct CPU score at least ln(3) leaves the old order intact. The ranking and stopping rules are unchanged.
+
+- In Online Boutique the relay's latency-90 moved to slot seven on weak evidence. A doubling or missing value triggered a completed-span check at eight. The second extra leaf CPU can move to nine or ten. Three recorded validation incidents had only six CPU channels by nine, compared with seven before. No injected root lost coverage in this sample. An unmeasured leaf could still matter in another incident.
+- In Train Ticket a sustained downstream call gap and a burst triggered a hub gap check at eight. A shared burst led to hub latency at nine and a span at ten. The existing score already discounts the first burst when the hub also shows one. These are delay indicators, not causal proof.
+
+## Matched cost and accuracy
+
+The [runner](../src/faultlens/latency_eval.py) reproduced all 270 Sprint 21 training controls and 360 Sprint 22 validation controls including audit hashes. Each of the 630 pairs used the same query count in both arms. The table compares correct first choices at each cap. Parentheses give total queries per arm.
+
+| Cohort and condition | Cap 8 | Cap 9 | Cap 10 |
+| --- | ---: | ---: | ---: |
+| Training, 90 incidents | 82 → 82 (637) | 87 → 87 (669) | 90 → 89 (700) |
+| Validation, 30 incidents | 20 → 26 (213) | 23 → 29 (225) | 24 → 29 (237) |
+| Validation without traces | 21 → 24 (225) | 21 → 24 (237) | 21 → 24 (249) |
+| Validation without hub CPU | 21 → 21 (240) | 24 → 24 (270) | 24 → 24 (300) |
+| Validation with 20% channel loss probability | 19 → 20 (232) | 21 → 22 (257) | 21 → 22 (282) |
+
+All previously correct validation diagnoses survived. Without traces the three Recommendation corrections remained. With random channel loss only one remained. Without hub CPU the policy kept the original order. Masks reuse the same incidents and one seeded random realization.
+
+**Training regression** — One Product Catalog packet loss moved out of first place at ten. A large relay latency rise triggered the span check. The last slot went to the quiet leaf instead of Product Catalog's incoming gap. Training top-3 declined by one at each cap. This trade-off warrants checking downstream delays before adopting the change.
+
+## Reproduction
+
+The cached run took 146.81 s including 146.05 s for history and acquisition. The 1,260 trajectories used 9,946 purchases, split evenly between arms. Within each arm, training cost 2,006 and validation cost 2,967 across all caps and conditions. Rebuilding both sets of training histories used 4,590 additional requests. Neither comparison arm had access to the pilot. Unavailable results cost one credit each (830 purchases). There were no failed calls or abstentions. Failed provider calls consume their reservation and cached repeats are free. These counts exclude instrumentation and offline file reads.
+
+All 19 manifest file hashes verified. The evaluation SHA-256 was `a351d705085ba9186d64b06c13c5ff8533bc666f9b31acffa04409f3e93c2c33`. The commands below used the existing locked environments and cache. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli latency | Out-Null
+python -m pytest -q tests/test_latency.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint23-offline.xml
+python -m pytest -q checks/test_validation_public.py checks/test_stopping_public.py --tb=short --junitxml=artifacts/sprint23-prior.xml
+```
+
+All 11 focused tests passed in 2.92 s. Ruff passed, 99 files were already formatted, mypy checked 99 files and **364 offline tests passed in 8.73 s**. Both prior public audits passed in 154.42 s. The installed wheel matched the sources and demo reference. Its [public audit](../checks/test_latency_public.py) reproduced the aggregate byte for byte in a 152.44 s replay and checked the separate pilot digests, action ordering, ledgers, scores and stopping decisions. Including that audit, **365 tests passed in 234.41 s** on the wheel. There were **367 distinct passing tests** across runs. Timings include concurrent work. The manual CI option `transfer_data` includes the public audits.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\latency-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/latency-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_latency_public.py --tb=short --junitxml=artifacts/sprint23-wheel.xml
+```
+
+**Next step** — Check how to distinguish relay delays from slow downstream calls in training and investigate the Auth packet loss. Keep future assessments on this validation cohort explicitly exploratory.
+
 # FaultLens · Sprint 22 reproducibility report
 
 **Version 0.22.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_22.md) · [ADR 0023](adr/0023-validation.md) · [Settings and file pins](../configs/validation.json) · [Results](examples/validation.json) · [Data card](DATA_CARD.md)
