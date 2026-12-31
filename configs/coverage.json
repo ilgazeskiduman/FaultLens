@@ -1,0 +1,12 @@
+{
+  "protocol": "re2-coverage-v1",
+  "network_config_sha256": "2b17d2832ebf6c2ef79bd66d6cee238343e094ff048f2f16462a7e85e3cdb977",
+  "network_projection_sha256": "786725ffbeb0dbabb440dccbbff5e25f16977e09c5a01cc6e59c090f91ea26e7",
+  "primary": "email-coverage-at-eight",
+  "extra_leaves": 2,
+  "burst_minimum_after": 3,
+  "burst_ratio": 32,
+  "burst_scale": 8,
+  "edge_dropout": 0.2,
+  "stress_seeds": 20
+}

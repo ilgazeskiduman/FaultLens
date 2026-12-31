@@ -129,8 +129,17 @@ def main() -> None:
     )
     net.add_argument("--out", type=Path, default=Path("artifacts/network"))
     net.add_argument("--fetch", action="store_true", help="Fetch missing training files")
+    cov = commands.add_parser(
+        "coverage", help="Measure low-traffic leaf coverage and historical edge sensitivity"
+    )
+    cov.add_argument("--out", type=Path, default=Path("artifacts/coverage"))
+    cov.add_argument("--fetch", action="store_true", help="Fetch missing training files")
     args = parser.parse_args()
-    if args.command == "network":
+    if args.command == "coverage":
+        from .coverage_eval import run_coverage
+
+        result = run_coverage(args.out, args.fetch)
+    elif args.command == "network":
         from .network_eval import run_network
 
         result = run_network(args.out, args.fetch)
