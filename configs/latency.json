@@ -1,0 +1,9 @@
+{
+  "protocol": "re2-early-latency-v1",
+  "validation_config_sha256": "207e66dec7cf1664e4d966abad2095673c4e153e6639cf703d603827cdd76b8f",
+  "training_controls_sha256": "8c5491e59f2b6cab3558f4f09c8c4960af48f86ef5ae58d1cad9872136bfddcd",
+  "validation_controls_sha256": "24d02abb7c9fb08b0d703a37277b1aacb7eba2586bac880684281f61386d4bc2",
+  "primary": "six-recommendation-travel-delays-at-nine",
+  "pilot_train_sha256": "2d09c26c7e7ccd64c646c94bb52573728f68a1ac131c1c7d9e894d219e4d4e2c",
+  "pilot_validation_sha256": "704dafbfe0675abbe630c9337e2140279b4515df4ff094a8f1fb1d9d2d0e5af0"
+}
