@@ -1,5 +1,15 @@
 # RCAEval · data card
 
+## Sprint 22 · Held configurations and simulated outages
+
+The [validation manifest](../configs/validation.json) adds 60 metric and trace files (474,768,440 bytes) from the same [MIT-labeled RCAEval revision](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md). The size and SHA-256 pins come from the distribution's LFS metadata. The existing training manifests and shared index add 1,248,919,148 bytes. Only aggregates and checksums are published.
+
+For each system, sort services and faults separately. The existing split assigns a pair to validation when the zero-based fault index minus the service index modulo six is three. Each pair contributes three incidents. The public audit checks disjoint groups, IDs and training-only profile medians. The same services occur with other faults in training. The split holds out combinations within each deployment.
+
+The [protocol](adr/0023-validation.md) fixes 32 seconds before and after known onset and keeps the Sprint 21 ranking and stopping policy. Each system uses all 45 of its own training snapshots to estimate historical roles. Masks remove entire channels before evidence retrieval. Empty requests still cost one credit. Trace removal also hides the current topology. The random scenario removed 618 of 3,060 possible service and feature channels, including channels that may already lack observations. One realization per case limits interpretation.
+
+**Partition status** — Sprint 22 opened RE2 validation for both systems. These cases have now been inspected. Calibration and test telemetry remain sealed. Earlier sections describe the partitions as they stood at each experiment.
+
 ## Sprint 21 · Adaptive stopping
 
 The [stopping study](adr/0022-stopping.md) reuses the 45 Online Boutique and 45 Train Ticket training incidents from Sprint 20, the same verified files and license, known onset, 32-second windows on each side, seed 7 and five held-service folds per system. Historical profiles exclude all nine incidents with the held root. A case appears once per cap and policy. These repetitions share the same underlying evidence.

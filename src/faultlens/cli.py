@@ -139,8 +139,19 @@ def main() -> None:
     )
     stop.add_argument("--out", type=Path, default=Path("artifacts/stopping"))
     stop.add_argument("--fetch", action="store_true", help="Fetch missing training files")
+    validation = commands.add_parser(
+        "validation", help="Validate frozen stopping under telemetry outages"
+    )
+    validation.add_argument("--out", type=Path, default=Path("artifacts/validation"))
+    validation.add_argument(
+        "--fetch", action="store_true", help="Fetch pinned train and validation files"
+    )
     args = parser.parse_args()
-    if args.command == "stopping":
+    if args.command == "validation":
+        from .validation import run_validation
+
+        result = run_validation(args.out, args.fetch)
+    elif args.command == "stopping":
         from .stopping_eval import run_stopping
 
         result = run_stopping(args.out, args.fetch)
