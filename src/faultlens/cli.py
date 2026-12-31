@@ -134,8 +134,17 @@ def main() -> None:
     )
     cov.add_argument("--out", type=Path, default=Path("artifacts/coverage"))
     cov.add_argument("--fetch", action="store_true", help="Fetch missing training files")
+    stop = commands.add_parser(
+        "stopping", help="Compare adaptive stopping with fixed Sprint 20 budgets"
+    )
+    stop.add_argument("--out", type=Path, default=Path("artifacts/stopping"))
+    stop.add_argument("--fetch", action="store_true", help="Fetch missing training files")
     args = parser.parse_args()
-    if args.command == "coverage":
+    if args.command == "stopping":
+        from .stopping_eval import run_stopping
+
+        result = run_stopping(args.out, args.fetch)
+    elif args.command == "coverage":
         from .coverage_eval import run_coverage
 
         result = run_coverage(args.out, args.fetch)

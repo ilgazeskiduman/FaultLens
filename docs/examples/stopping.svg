@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<title>Mean queries used and saved, with correct first diagnoses per 45 training incidents</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#172c47" font-size="15">
+<text x="28" y="39" font-size="23" font-weight="600">Adaptive stopping under fixed query caps</text>
+<text x="28" y="68">45 training incidents per system · Known onset · Same ranking and query order</text>
+<text x="28" y="110">System / cap</text><text x="255" y="110" fill="#08796a">Mean queries used</text>
+<text x="585" y="110">Saved</text><text x="695" y="110">Top-1 · fixed → stop</text>
+<text x="28" y="145">Online Boutique / 8</text>
+<rect x="220" y="128" width="264" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="128" width="244.20" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="145" fill="white">7.40</text>
+<text x="585" y="145">7.5%</text>
+<text x="712" y="145">39/45 → 39/45</text>
+<text x="28" y="193">Online Boutique / 9</text>
+<rect x="220" y="176" width="297" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="176" width="257.40" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="193" fill="white">7.80</text>
+<text x="585" y="193">13.3%</text>
+<text x="712" y="193">42/45 → 42/45</text>
+<text x="28" y="241">Online Boutique / 10</text>
+<rect x="220" y="224" width="330" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="224" width="269.87" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="241" fill="white">8.18</text>
+<text x="585" y="241">18.2%</text>
+<text x="712" y="241">41/45 → 45/45</text>
+<text x="28" y="289">Train Ticket / 8</text>
+<rect x="220" y="272" width="264" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="272" width="222.93" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="289" fill="white">6.76</text>
+<text x="585" y="289">15.6%</text>
+<text x="712" y="289">43/45 → 43/45</text>
+<text x="28" y="337">Train Ticket / 9</text>
+<rect x="220" y="320" width="297" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="320" width="233.20" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="337" fill="white">7.07</text>
+<text x="585" y="337">21.5%</text>
+<text x="712" y="337">45/45 → 45/45</text>
+<text x="28" y="385">Train Ticket / 10</text>
+<rect x="220" y="368" width="330" height="23" rx="3" fill="#d5e0ed"/>
+<rect x="220" y="368" width="243.47" height="23" rx="3" fill="#08796a"/>
+<text x="235" y="385" fill="white">7.38</text>
+<text x="585" y="385">26.2%</text>
+<text x="712" y="385">44/45 → 45/45</text>
+<text x="28" y="443" fill="#415873">Gray shows unused credits. Each query costs one credit. Historical acquisition is separate.</text></g></svg>

@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       transfer_data:
-        description: Verify transfer, network probes and coverage on both RE2 systems (1.25 GB)
+        description: Verify transfer, network, coverage and stopping on both RE2 systems (1.25 GB)
         type: boolean
         default: false
       in_domain_data:
@@ -108,6 +108,9 @@ jobs:
       - name: Check low-traffic service coverage and burst scoring
         if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
         run: python -m pytest -q checks/test_coverage_public.py
+      - name: Verify adaptive stops and fixed-budget controls
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: python -m pytest -q checks/test_stopping_public.py
       - name: Verify paired Train Ticket training and transfer
         if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
         run: |

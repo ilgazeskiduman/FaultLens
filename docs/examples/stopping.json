@@ -1,0 +1,732 @@
+{
+  "cases": 90,
+  "config_sha256": "3a0a04c970bbf26af4800612ccdfd306ddae9a00b64b484f32cb49beb1f246e5",
+  "effects": [
+    {
+      "cap": 8,
+      "control": 8,
+      "control_hits": 39,
+      "gains": 0,
+      "hits": 39,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -0.6,
+        "high": -0.33333333333333337,
+        "low": -0.8
+      },
+      "saved": 27,
+      "system": "RE2-OB",
+      "top1_change": {
+        "delta": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 9,
+      "control": 9,
+      "control_hits": 42,
+      "gains": 0,
+      "hits": 42,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -1.2,
+        "high": -0.6666666666666667,
+        "low": -1.6
+      },
+      "saved": 54,
+      "system": "RE2-OB",
+      "top1_change": {
+        "delta": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 10,
+      "control": 10,
+      "control_hits": 41,
+      "gains": 4,
+      "hits": 45,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -1.8222222222222222,
+        "high": -1.0,
+        "low": -2.4666666666666663
+      },
+      "saved": 82,
+      "system": "RE2-OB",
+      "top1_change": {
+        "delta": 0.08888888888888888,
+        "high": 0.2666666666666667,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 10,
+      "control": 9,
+      "control_hits": 42,
+      "gains": 3,
+      "hits": 45,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -0.8222222222222222,
+        "high": -2.2204460492503132e-17,
+        "low": -1.4666666666666666
+      },
+      "saved": 37,
+      "system": "RE2-OB",
+      "top1_change": {
+        "delta": 0.06666666666666667,
+        "high": 0.2,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 8,
+      "control": 8,
+      "control_hits": 43,
+      "gains": 0,
+      "hits": 43,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -1.2444444444444445,
+        "high": -0.9333333333333332,
+        "low": -1.5555555555555556
+      },
+      "saved": 56,
+      "system": "RE2-TT",
+      "top1_change": {
+        "delta": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 9,
+      "control": 9,
+      "control_hits": 45,
+      "gains": 0,
+      "hits": 45,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -1.9333333333333331,
+        "high": -1.4,
+        "low": -2.444444444444444
+      },
+      "saved": 87,
+      "system": "RE2-TT",
+      "top1_change": {
+        "delta": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 10,
+      "control": 10,
+      "control_hits": 44,
+      "gains": 1,
+      "hits": 45,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -2.6222222222222222,
+        "high": -1.8666666666666665,
+        "low": -3.3333333333333335
+      },
+      "saved": 118,
+      "system": "RE2-TT",
+      "top1_change": {
+        "delta": 0.02222222222222222,
+        "high": 0.06666666666666668,
+        "low": 0.0
+      }
+    },
+    {
+      "cap": 10,
+      "control": 9,
+      "control_hits": 45,
+      "gains": 0,
+      "hits": 45,
+      "incidents": 45,
+      "losses": 0,
+      "query_change": {
+        "delta": -1.6222222222222222,
+        "high": -0.8666666666666666,
+        "low": -2.333333333333333
+      },
+      "saved": 73,
+      "system": "RE2-TT",
+      "top1_change": {
+        "delta": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      }
+    }
+  ],
+  "history_queries": 2295,
+  "metrics": [
+    {
+      "abstained": 0,
+      "cap": 8,
+      "credits": 360,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "8": 45
+      },
+      "mean_queries": 8.0,
+      "mrr": 0.9094708994708995,
+      "policy": "coverage",
+      "queries": 360,
+      "raw_bytes": 5112641,
+      "returned_bytes": 119526,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 39,
+      "top_k": 42,
+      "unavailable": 1
+    },
+    {
+      "abstained": 0,
+      "cap": 8,
+      "credits": 333,
+      "early": 27,
+      "failed": 0,
+      "lengths": {
+        "7": 27,
+        "8": 18
+      },
+      "mean_queries": 7.4,
+      "mrr": 0.9094708994708995,
+      "policy": "stop",
+      "queries": 333,
+      "raw_bytes": 4974173,
+      "returned_bytes": 111606,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 39,
+      "top_k": 42,
+      "unavailable": 0
+    },
+    {
+      "abstained": 0,
+      "cap": 9,
+      "credits": 405,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "9": 45
+      },
+      "mean_queries": 9.0,
+      "mrr": 0.962962962962963,
+      "policy": "coverage",
+      "queries": 405,
+      "raw_bytes": 5654288,
+      "returned_bytes": 132935,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 42,
+      "top_k": 45,
+      "unavailable": 2
+    },
+    {
+      "abstained": 0,
+      "cap": 9,
+      "credits": 351,
+      "early": 27,
+      "failed": 0,
+      "lengths": {
+        "7": 27,
+        "9": 18
+      },
+      "mean_queries": 7.8,
+      "mrr": 0.962962962962963,
+      "policy": "stop",
+      "queries": 351,
+      "raw_bytes": 5169153,
+      "returned_bytes": 117039,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 42,
+      "top_k": 45,
+      "unavailable": 0
+    },
+    {
+      "abstained": 0,
+      "cap": 10,
+      "credits": 450,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "10": 45
+      },
+      "mean_queries": 10.0,
+      "mrr": 0.9555555555555556,
+      "policy": "coverage",
+      "queries": 450,
+      "raw_bytes": 6264658,
+      "returned_bytes": 146108,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 41,
+      "top_k": 45,
+      "unavailable": 3
+    },
+    {
+      "abstained": 0,
+      "cap": 10,
+      "credits": 368,
+      "early": 28,
+      "failed": 0,
+      "lengths": {
+        "10": 17,
+        "7": 27,
+        "9": 1
+      },
+      "mean_queries": 8.177777777777777,
+      "mrr": 1.0,
+      "policy": "stop",
+      "queries": 368,
+      "raw_bytes": 5394016,
+      "returned_bytes": 122033,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 0
+    },
+    {
+      "abstained": 0,
+      "cap": 8,
+      "credits": 360,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "8": 45
+      },
+      "mean_queries": 8.0,
+      "mrr": 0.9703703703703703,
+      "policy": "coverage",
+      "queries": 360,
+      "raw_bytes": 4931182,
+      "returned_bytes": 114842,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45,
+      "unavailable": 5
+    },
+    {
+      "abstained": 0,
+      "cap": 8,
+      "credits": 304,
+      "early": 28,
+      "failed": 0,
+      "lengths": {
+        "6": 28,
+        "8": 17
+      },
+      "mean_queries": 6.7555555555555555,
+      "mrr": 0.9703703703703703,
+      "policy": "stop",
+      "queries": 304,
+      "raw_bytes": 4375134,
+      "returned_bytes": 98483,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45,
+      "unavailable": 4
+    },
+    {
+      "abstained": 0,
+      "cap": 9,
+      "credits": 405,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "9": 45
+      },
+      "mean_queries": 9.0,
+      "mrr": 1.0,
+      "policy": "coverage",
+      "queries": 405,
+      "raw_bytes": 5455398,
+      "returned_bytes": 127830,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 7
+    },
+    {
+      "abstained": 0,
+      "cap": 9,
+      "credits": 318,
+      "early": 31,
+      "failed": 0,
+      "lengths": {
+        "6": 28,
+        "8": 3,
+        "9": 14
+      },
+      "mean_queries": 7.066666666666666,
+      "mrr": 1.0,
+      "policy": "stop",
+      "queries": 318,
+      "raw_bytes": 4489489,
+      "returned_bytes": 102507,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 5
+    },
+    {
+      "abstained": 0,
+      "cap": 10,
+      "credits": 450,
+      "early": 0,
+      "failed": 0,
+      "lengths": {
+        "10": 45
+      },
+      "mean_queries": 10.0,
+      "mrr": 0.9888888888888889,
+      "policy": "coverage",
+      "queries": 450,
+      "raw_bytes": 5995524,
+      "returned_bytes": 141070,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 44,
+      "top_k": 45,
+      "unavailable": 8
+    },
+    {
+      "abstained": 0,
+      "cap": 10,
+      "credits": 332,
+      "early": 31,
+      "failed": 0,
+      "lengths": {
+        "10": 14,
+        "6": 28,
+        "8": 3
+      },
+      "mean_queries": 7.377777777777778,
+      "mrr": 1.0,
+      "policy": "stop",
+      "queries": 332,
+      "raw_bytes": 4665608,
+      "returned_bytes": 106762,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 5
+    }
+  ],
+  "predictions": 540,
+  "primary": "queries-and-top1-versus-fixed-nine",
+  "protocol": "re2-adaptive-stop-v1",
+  "queries": 4436,
+  "services": [
+    {
+      "cap": 8,
+      "control_hits": 6,
+      "covered": 9,
+      "hits": 6,
+      "queries": 66,
+      "service": "checkoutservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 71,
+      "service": "currencyservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 66,
+      "service": "emailservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 8,
+      "control_hits": 6,
+      "covered": 9,
+      "hits": 6,
+      "queries": 66,
+      "service": "productcatalogservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 64,
+      "service": "recommendationservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 69,
+      "service": "checkoutservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 79,
+      "service": "currencyservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 69,
+      "service": "emailservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 9,
+      "control_hits": 6,
+      "covered": 9,
+      "hits": 6,
+      "queries": 69,
+      "service": "productcatalogservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 65,
+      "service": "recommendationservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 72,
+      "service": "checkoutservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 87,
+      "service": "currencyservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 72,
+      "service": "emailservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 72,
+      "service": "productcatalogservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 10,
+      "control_hits": 5,
+      "covered": 9,
+      "hits": 9,
+      "queries": 65,
+      "service": "recommendationservice",
+      "system": "RE2-OB"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 60,
+      "service": "ts-auth-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 8,
+      "control_hits": 7,
+      "covered": 9,
+      "hits": 7,
+      "queries": 66,
+      "service": "ts-order-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 62,
+      "service": "ts-route-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 60,
+      "service": "ts-train-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 8,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 56,
+      "service": "ts-travel-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 63,
+      "service": "ts-auth-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 72,
+      "service": "ts-order-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 65,
+      "service": "ts-route-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 62,
+      "service": "ts-train-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 9,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 56,
+      "service": "ts-travel-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 66,
+      "service": "ts-auth-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 78,
+      "service": "ts-order-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 68,
+      "service": "ts-route-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 10,
+      "control_hits": 9,
+      "covered": 9,
+      "hits": 9,
+      "queries": 64,
+      "service": "ts-train-service",
+      "system": "RE2-TT"
+    },
+    {
+      "cap": 10,
+      "control_hits": 8,
+      "covered": 9,
+      "hits": 9,
+      "queries": 56,
+      "service": "ts-travel-service",
+      "system": "RE2-TT"
+    }
+  ],
+  "split": "train",
+  "trajectories": 540,
+  "transitions": [
+    {
+      "gained_at_ten": 3,
+      "lost_at_ten": 4,
+      "protected": 4,
+      "retained": 3,
+      "system": "RE2-OB"
+    },
+    {
+      "gained_at_ten": 0,
+      "lost_at_ten": 1,
+      "protected": 1,
+      "retained": 0,
+      "system": "RE2-TT"
+    }
+  ]
+}

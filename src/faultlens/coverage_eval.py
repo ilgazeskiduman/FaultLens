@@ -196,7 +196,7 @@ def run_coverage(out: Path, fetch: bool = False) -> Row:
     for system, settings in systems:
         then = perf_counter()
         cases, episodes, profiles = network_eval.replay(
-            out, cfg, system, settings, fetch, coverage_study=True
+            out, cfg, system, settings, fetch, study="coverage"
         )
         replay_s += perf_counter() - then
         fits.extend(profiles)
