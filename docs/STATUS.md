@@ -1,3 +1,83 @@
+# FaultLens · Sprint 21 reproducibility report
+
+**Version 0.21.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_21.md) · [ADR 0022](adr/0022-stopping.md) · [Settings](../configs/stopping.json) · [Results](examples/stopping.json) · [Chart](examples/stopping.svg)
+
+## Primary comparison against Sprint 20
+
+**At a cap of nine, the policy skipped 141 of 810 purchases (17.41%) and preserved all 87 correct first diagnoses.** It stopped early in 58 of 90 incidents. The other three cases remained incorrect. Broker input fell from 11,109,686 to 9,658,642 bytes and returned data from 260,765 to 219,546 bytes (15.81% less).
+
+The [rule](../src/faultlens/stopping.py) checks each new paid record before another purchase. It waits for at least six purchases and the required CPU observations. A unique leader with a CPU score of at least ln(6) needs either a lead of ln(2) or three successive qualifying checks. Missing evidence, ties or weak CPU support reset persistence. Each trace records the checks, reason and unused credits. The [runner](../src/faultlens/stopping_eval.py) verifies that the evidence matches the beginning of a separate fixed run and reproduces the pinned digest of all 270 Sprint 20 controls.
+
+Each row covers 45 incidents. The intervals describe paired changes in queries per incident, resampling five held services per system. Negative changes indicate fewer purchases.
+
+| System | Cap | Fixed → adaptive queries | Adaptive mean | Early stops | Query change [95%] | Fixed → adaptive top-1 | Gains / losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 8 | 360 → 333 | 7.40 | 27 | −0.60 [−0.80, −0.33] | 39 → 39 | 0 / 0 |
+| Online Boutique | 9 | 405 → 351 | 7.80 | 27 | −1.20 [−1.60, −0.67] | 42 → 42 | 0 / 0 |
+| Online Boutique | 10 | 450 → 368 | 8.18 | 28 | −1.82 [−2.47, −1.00] | 41 → 45 | 4 / 0 |
+| Train Ticket | 8 | 360 → 304 | 6.76 | 28 | −1.24 [−1.56, −0.93] | 43 → 43 | 0 / 0 |
+| Train Ticket | 9 | 405 → 318 | 7.07 | 31 | −1.93 [−2.44, −1.40] | 45 → 45 | 0 / 0 |
+| Train Ticket | 10 | 450 → 332 | 7.38 | 31 | −2.62 [−3.33, −1.87] | 44 → 45 | 1 / 0 |
+
+## What happened to the tenth query?
+
+With a cap of ten, 57 incidents stopped on the margin and two on persistence. The other 31 used all ten queries. This protected all five correct diagnoses that fixed ten lost relative to fixed nine (two recommendation memory faults, two recommendation socket faults and one Travel memory fault). It retained all three product catalog packet-loss corrections. The top-1 change against fixed ten was +8.89 percentage points [0.00, 26.67] for Online Boutique and +2.22 [0.00, 6.67] for Train Ticket. At eight and nine all paired top-1 changes were zero.
+
+Compared with fixed nine, adaptive ten made three more correct diagnoses with 110 fewer queries (13.58%). Compared with adaptive nine, those three corrections cost 31 extra queries. At ten, returned bytes fell from 287,178 to 228,795 relative to fixed ten.
+
+## Verification and limits
+
+The 540 trajectories and predictions used 2,430 fixed purchases and 2,006 adaptive purchases. Unavailable measurements cost one credit each (26 fixed, 14 adaptive). There were no provider failures or abstentions. Cached repeats are free and failed provider calls consume their reservation. Historical profiles used another 2,295 CPU queries. The offline adapter still reads the files. These savings measure broker traffic and exclude instrumentation, history and benchmark overhead.
+
+The cached comparison took 79.43 s including 79.00 s for histories and replay. The first run took 79.67 s. Other checks ran concurrently. Both aggregates and charts matched byte for byte and all ten final manifest hashes verified. Evaluation SHA-256 was `20b51711f54f4829e2590cfb4005e396d57e92892af3595d0fc02fc9495febbb`.
+
+The following commands used existing locked environments and a verified cache. See [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli stopping | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint21-offline.xml
+```
+
+Ruff passed, 92 files were formatted, mypy checked 92 files and **343 offline tests passed in 7.39 s**. The first wheel ran 342 offline tests and the Sprint 20 public audit (343 passed in 93.64 s). We then restricted the rule settings to numeric fields and added a boundary test. The final wheel used a fresh target directory. Its demo matched the committed example and **344 tests passed in 88.80 s** including the [Sprint 21 public audit](../checks/test_stopping_public.py). That audit independently reconstructs the stopping checks, charges and outcomes. The separate Sprint 20 public audit passed again on the final wheel in 97.74 s, bringing the final total to **345 distinct tests**. The manual CI input `transfer_data` enables both public audits.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_coverage_public.py --tb=short --junitxml=artifacts/sprint21-wheel.xml
+$env:PYTHONPATH="$PWD\.venv-check\stop-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/stop-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_stopping_public.py --tb=short --junitxml=artifacts/sprint21-final.xml
+python -m pytest -q checks/test_coverage_public.py --tb=short --junitxml=artifacts/sprint21-control.xml
+```
+
+**Next step** — Freeze the rule and acceptance criteria for an independent validation study, including premature stops under missing telemetry. The 90 training cases were previously inspected, each cap reuses them, and the score is uncalibrated. Five service groups per system give limited evidence of generalization. Validation, calibration and test remain sealed. See the [data card](DATA_CARD.md).
+
 # FaultLens · Sprint 20 reproducibility report
 
 **Version 0.20.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_20.md) · [ADR 0021](adr/0021-coverage.md) · [Settings](../configs/coverage.json) · [Results](examples/coverage.json) · [Chart](examples/coverage.svg)

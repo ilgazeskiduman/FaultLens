@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 21 · Adaptive stopping
+
+The [stopping study](adr/0022-stopping.md) reuses the 45 Online Boutique and 45 Train Ticket training incidents from Sprint 20, the same verified files and license, known onset, 32-second windows on each side, seed 7 and five held-service folds per system. Historical profiles exclude all nine incidents with the held root. A case appears once per cap and policy. These repetitions share the same underlying evidence.
+
+The stop rule receives numeric settings, candidate IDs, required CPU IDs, acquired records and the previous check. The fixed runs use separate brokers. An adaptive run issues no requests after stopping. Missing required CPU measurements prevent early termination. A missing new result resets the streak and remains charged. A leader's score has no calibrated probability interpretation.
+
+Prior inspection informed the thresholds. Fixed controls and adaptive outcomes are paired after the replay. The raw and returned byte counts measure broker traffic. The offline adapter still reads the underlying files. Validation, calibration and test remain sealed.
+
 ## Sprint 20 · Low-traffic service coverage
 
 The [coverage comparison](adr/0021-coverage.md) reuses the pinned Sprint 19 RE2-OB and RE2-TT training data, license and 32-second windows before and after known onset. Each service profile uses the other 36 training incidents' pre-alert calls and paid CPU medians. The nine incidents with the held root stay out of that profile. A service can still appear as an ordinary candidate in the historical graphs.

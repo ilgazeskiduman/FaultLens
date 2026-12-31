@@ -4,7 +4,27 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 20 results](docs/examples/coverage.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 21 results](docs/examples/stopping.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## When should the investigator stop buying telemetry?
+
+**At a nine-query cap, adaptive stopping used 669 queries instead of 810 and kept the same 87 correct first diagnoses across 90 training incidents.** That saved 17.41% of the requests and 15.81% of the bytes returned by the broker. The comparison uses Sprint 20's query order and ranking formula.
+
+| Cap per incident | Fixed queries | Adaptive queries | Saved | Fixed top-1 | Adaptive top-1 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 720 | 637 | 11.53% | 82/90 | 82/90 |
+| 9 | 810 | 669 | 17.41% | 87/90 | 87/90 |
+| 10 | 900 | 700 | 22.22% | 85/90 | 90/90 |
+
+The policy checks after each purchase, starting once it has at least six observations and the planned CPU measurements. It stops when a strong CPU signal supports a single leader that either has a large score margin or holds first place for three consecutive checks. Other incidents can use the full budget.
+
+**Why keep the tenth query available?** In Sprint 20 it corrected three product catalog diagnoses but overturned four correct recommendation diagnoses and one Travel diagnosis. With a ten-query cap, the adaptive policy stopped early in 59 cases, protected all five diagnoses and kept all three improvements. It used 31 more queries than adaptive stopping at nine.
+
+![Fixed versus adaptive query usage and top-1 hits on Online Boutique and Train Ticket at three caps.](docs/examples/stopping.svg)
+
+These are replays of previously inspected training incidents at known onset. The 90/90 result still needs independent validation. Each cap reuses the same cases. The savings measure diagnostic queries and exclude historical profile construction, instrumentation and raw-file loading.
+
+[Sprint 21](SPRINT_21.md) · [Stopping rule](docs/adr/0022-stopping.md) · [Cost intervals and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can a low-traffic service get a diagnosis in eight queries?
 
@@ -455,6 +475,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Adaptive stopping
+
+```sh
+faultlens stopping --fetch
+python -m pytest -q checks/test_stopping_public.py
+```
+
+Omit `--fetch` with a verified cache. This command uses the pinned Online Boutique and Train Ticket training files (about 1.25 GB). It replays separate adaptive and fixed brokers and checks all 270 fixed controls against Sprint 20. Open `artifacts/stopping/eval.json` for paired outcomes and `artifacts/stopping/stopping.svg` for the comparison. Each adaptive trace records the evidence checks, termination reason and unspent credits. Keep individual traces and predictions local. The manual CI option `transfer_data` includes this audit.
 
 ### RE2 · Low-traffic service coverage
 
