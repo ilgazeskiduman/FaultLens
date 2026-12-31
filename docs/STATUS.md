@@ -1,3 +1,96 @@
+# FaultLens · Sprint 19 reproducibility report
+
+**Version 0.19.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_19.md) · [ADR 0020](adr/0020-network.md) · [Protocol](../configs/network.json) · [Results](examples/network.json) · [Chart](examples/network.svg)
+
+## Four recovered packet-loss diagnoses
+
+At eight credits, the [Network policy](../src/faultlens/network.py) ranked the failing service first in **6/6 Route and Train loss incidents**, up from 2/6 with Sprint 18 Relay. Both reached the faulty service in all six. Both policies ranked Travel and Auth first in all nine of their respective incidents. Network lost two Order diagnoses (delay and loss), reducing Order from 9/9 to 7/9. At nine credits, buying the missing relay span restored both. The overall 45/45 at nine and ten is exploratory. Inspection of the Train Ticket loss traces informed the policy.
+
+The metrics contained socket counts but no direct packet-loss counter. A trace query measures the difference between a completed caller span and its single nested remote child. Larger gaps can also reflect queuing, serialization, client work and instrumentation overhead. Each receiving service's per-second maximum becomes available at the end of that second. See the [data card](DATA_CARD.md) for filters and missingness.
+
+| Injected service | Repetition | Median before (ms) | Median after (ms) | Peak after (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Route | 1 | 3.852 | 11.446 | 1,008.437 |
+| Route | 2 | 2.529 | 15.288 | 1,033.410 |
+| Route | 3 | 3.230 | 20.917 | 1,062.614 |
+| Train | 1 | 3.4505 | 19.626 | 1,020.440 |
+| Train | 2 | 3.3625 | 6.338 | 1,024.979 |
+| Train | 3 | 3.7555 | 19.734 | 1,237.204 |
+
+These summaries come from the ten-credit purchases. Train repetition one already ranked first at eight without a gap query. The other five target incidents bought both gaps early. The [public audit](../checks/test_network_public.py) independently joined the raw spans in Python for all six cases.
+
+## Matched controls and transfer
+
+The [runner](../src/faultlens/network_eval.py) recreated both charged CPU histories from pinned RE2 training data. Five local role profiles per system each exclude all nine incidents with one held root. Each uses only the other 36 pre-alert graphs and pre-alert CPU medians. The held service remains a candidate throughout. The policy receives roles and paid evidence. The evaluator uses labels to form groups and measure outcomes. All 41 Train Ticket and 10 Online Boutique services remain eligible. Each replay uses seed 7, known onset and 32 seconds on each side. Validation, calibration and test remain sealed.
+
+For Train Ticket the eight-query control matched the Sprint 18 digest of the 45 sorted tuples of incident ID, audit hash, top-1, top-3 and reciprocal rank from the seed-7 Relay rows. The other controls use Relay's rule with additional adaptive purchases or a different deployment. Both policies share their first six purchases. When CPU and sparse span evidence are weak, Network moves gap probes for roles four and five into slots seven and eight. Otherwise they follow the two Relay purchases. This happened early in 10/45 Train Ticket and 18/45 Online Boutique cases.
+
+Each count is out of 45. The ablation uses the Network purchases with gap scoring disabled. For each policy pair, gains and losses compare Network with Relay. Percentage-point changes use descriptive 95% bootstrap intervals across five held services. Each incident appears once at each budget per policy.
+
+| System | Credits | Relay | Ablation | Network | Gains / losses | Change [95%] | Network top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train Ticket | 8 | 41 | 38 | 43 | 4 / 2 | +4.44 [−8.89, 17.78] | 45 | 0.970 |
+| Train Ticket | 9 | 42 | 40 | 45 | 3 / 0 | +6.67 [0.00, 15.56] | 45 | 1.000 |
+| Train Ticket | 10 | 43 | 41 | 45 | 2 / 0 | +4.44 [0.00, 8.89] | 45 | 1.000 |
+| Online Boutique | 8 | 25 | 25 | 26 | 1 / 0 | +2.22 [0.00, 6.67] | 33 | 0.692 |
+| Online Boutique | 9 | 24 | 25 | 26 | 3 / 1 | +4.44 [−4.44, 13.33] | 33 | 0.692 |
+| Online Boutique | 10 | 23 | 25 | 29 | 9 / 3 | +13.33 [−13.33, 40.00] | 33 | 0.733 |
+
+Across all nine packet-loss incidents per system, the eight-query comparison was 5 to 8 correct on Train Ticket and 3 to 4 on Online Boutique. The unchanged rule transferred with local history. On Online Boutique neither policy queried the email service during its nine failures. The eight-query gain came from one product catalog loss. At ten, the policy lost three checkout delays. The transfer evidence is limited by coverage, prior use of these training cohorts and the small number of held services.
+
+## Costs and checks
+
+The cached run took 86.77 s including 86.40 s for histories and acquisition, excluding startup and final manifest creation. The histories used 2,295 CPU queries. The 540 evaluation trajectories used 4,860 additional queries and produced 810 predictions, sharing the Network traces with the ablation. No failed queries or abstentions occurred. Missing results still cost one credit. The broker retains free cached repeats and charges failed provider requests once.
+
+| System | Credits | Network gap purchases | Insufficient gap support | All unavailable purchases | Network returned bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train Ticket | 8 | 20 | 3 | 5 | 114,842 |
+| Train Ticket | 9 | 55 | 4 | 7 | 127,830 |
+| Train Ticket | 10 | 90 | 5 | 8 | 141,070 |
+| Online Boutique | 8 | 36 | 0 | 46 | 113,580 |
+| Online Boutique | 9 | 63 | 1 | 47 | 126,989 |
+| Online Boutique | 10 | 90 | 2 | 48 | 140,250 |
+
+All ten manifest entries verified. Evaluation SHA-256 was `afaa2f1146dde476896c4465c02bbfd4f8099be719b743473e0464809afe73eb`. The [reproduction instructions](../README.md#reproduce-the-rcaeval-comparisons) cover the initial download. Below are the commands used with existing locked environments and verified local files.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli network | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint19-offline.xml
+```
+
+Ruff checks and formatting passed. Mypy passed on 84 source files. The editable suite passed 307 offline tests in 8.70 s. The installed wheel passed dependency and demo checks. It passed 309 tests including GraphSAGE and transfer in 63.92 s and the new cross-system audit in 96.10 s. The two Sprint 18 public replays passed in 145.02 s. Across these runs 312 distinct tests passed, including five public checks. Other public suites were not rerun.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_graph_public.py checks/test_transfer_public.py --tb=short --junitxml=artifacts/sprint19-wheel.xml
+python -m pytest -q checks/test_network_public.py --tb=short --junitxml=artifacts/sprint19-network.xml
+python -m pytest -q checks/test_tt_adaptive_public.py --tb=short --junitxml=artifacts/sprint19-adaptive.xml
+```
+
+**Next experiment.** Compare role-based selection with a coverage rule that rotates unmeasured services. Track email coverage and checkout delay regressions before using an independent partition.
+
 # FaultLens · Sprint 18 reproducibility report
 
 **Version 0.18.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_18.md) · [ADR 0019](adr/0019-tt-adaptive.md) · [Protocol](../configs/tt-adaptive.json) · [Results](examples/tt-adaptive.json) · [Chart](examples/tt-adaptive.svg)

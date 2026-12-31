@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 19 · Call gaps on two systems
+
+The [network study](adr/0020-network.md) uses the same pinned RE2-TT and RE2-OB training files and license as the earlier transfer study. It retains 41 Train Ticket and 10 Online Boutique candidates. Each system contributes 45 incidents in five held-service folds. Only the other 36 incidents supply the historical CPU medians and pre-alert graph profile for each fold. Service IDs join observations within a system. No thresholds were refit on Online Boutique.
+
+The metrics include socket counts but no direct packet-loss series. The new trace channel estimates time outside a nested remote call. It requires distinct services, a parent ID match within a trace, positive durations, consistent timestamps, unique eligible span IDs and exactly one qualifying nested remote child. Both spans must lie in the same half of the 64-second window. Each populated second releases its maximum gap in milliseconds at the end of the parent completion second. The broker charges one credit per receiving service even if there are no usable calls. Missing seconds are never filled.
+
+Only summaries with at least four populated seconds per half can contribute to ranking. A missing trace can reflect sampling, clock skew or an absent link. The gap includes other work and cannot establish the cause of a delay. Earlier inspection of Train Ticket loss examples informed the threshold choices. Validation, calibration and test telemetry remain sealed.
+
 ## Sprint 18 · Adaptive telemetry
 
 The [adaptive study](adr/0019-tt-adaptive.md) uses the same 45 RE2-TT training incidents, known onset, 41 candidate services and broker tariff as Sprint 17. Each of five historical profiles excludes all nine failures of one injected service. The other 36 pre-alert graphs and paid CPU medians come from the pinned Sprint 13 replay. A held service may still appear as an ordinary candidate in these histories. Stable service identifiers join the historical profiles to the replay catalogue.

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="483" viewBox="0 0 920 483">
+<title>RE2 training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Network versus Relay</text>
+<text x="26" y="61" font-size="14">RE2 training · Known onset · 45 incidents per system · Matched costs</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">System / queries</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-40 pp</text>
+<path d="M215.0 107V422" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V422" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">40 pp</text>
+<path d="M615.0 107V422" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">RE2-TT / 8</text>
+<path d="M370.56 135H503.89 M370.56 129v12 M503.89 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="437.22" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">+4.4 [-8.9, +17.8] pp</text>
+<text x="26" y="191">RE2-TT / 9</text>
+<path d="M415.00 186H492.78 M415.00 180v12 M492.78 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="448.33" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">+6.7 [+0.0, +15.6] pp</text>
+<text x="26" y="242">RE2-TT / 10</text>
+<path d="M415.00 237H459.44 M415.00 231v12 M459.44 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="437.22" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">+4.4 [+0.0, +8.9] pp</text>
+<text x="26" y="293">RE2-OB / 8</text>
+<path d="M415.00 288H448.33 M415.00 282v12 M448.33 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="426.11" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">+2.2 [+0.0, +6.7] pp</text>
+<text x="26" y="344">RE2-OB / 9</text>
+<path d="M392.78 339H481.67 M392.78 333v12 M481.67 333v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="437.22" cy="339" r="6" fill="#08796a"/>
+<text x="669" y="344">+4.4 [-4.4, +13.3] pp</text>
+<text x="26" y="395">RE2-OB / 10</text>
+<path d="M348.33 390H615.00 M348.33 384v12 M615.00 384v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="481.67" cy="390" r="6" fill="#08796a"/>
+<text x="669" y="395">+13.3 [-13.3, +40.0] pp</text>
+<text x="26" y="452" fill="#415873" font-size="14">Paired intervals resample five held services per system. Gap measurements include non-network overhead.</text>
+</g></g></svg>
