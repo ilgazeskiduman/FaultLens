@@ -16,6 +16,7 @@ from . import (
     adaptive,
     coverage,
     graph_data,
+    latency,
     multimodal,
     network,
     stopping,
@@ -75,8 +76,8 @@ def acquire(
     added: tuple[UUID, ...] = (),
 ) -> Episode:
     if (
-        schedule.policy not in ("network", "relay", "coverage", "stop")
-        or (added and schedule.policy not in ("coverage", "stop"))
+        schedule.policy not in ("network", "relay", "coverage", "stop", "latency")
+        or (added and schedule.policy not in ("coverage", "stop", "latency"))
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(b.spec.allowed_service_ids)
@@ -85,11 +86,18 @@ def acquire(
         raise ValueError("invalid network scope")
     b.advance(b.spec.horizon_end)
     actions = {(q.service_id, q.feature): q for q in b.available_actions()}
-    rule = stopping_rule(cfg) if schedule.policy == "stop" else None
+    rule = stopping_rule(cfg) if schedule.policy in ("stop", "latency") else None
     last = stopping.Check(0)
     checks = []
     for _ in range(schedule.budget):
-        if added:
+        selected = None
+        if schedule.policy == "latency" and rule is not None:
+            selected = latency.priority(
+                order, added, b.evidence, rule, cfg["weak_cpu_ratio"], cfg["ratio"]
+            )
+        if selected is not None:
+            key = selected
+        elif added:
             key = coverage.next_query(
                 order,
                 added,
@@ -125,7 +133,7 @@ def acquire(
         schedule,
         stream,
         cfg["min_trace_seconds"],
-        checks=checks if schedule.policy == "stop" else None,
+        checks=checks if rule is not None else None,
     )
 
 
@@ -136,7 +144,7 @@ def replay(
     target: Row,
     fetch: bool,
     *,
-    study: Literal["network", "coverage", "stopping"] = "network",
+    study: Literal["network", "coverage", "stopping", "latency"] = "network",
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -148,8 +156,10 @@ def replay(
     raw = tt_fusion.pinned(history / "traces.jsonl", expected)
     profiles, fits = tt_adaptive.historical_roles(raw, cases, system.nodes)
     rng = Random(cfg["seed"])
-    arms: tuple[Literal["coverage", "stop", "relay", "network"], ...]
-    if study == "stopping":
+    arms: tuple[Literal["coverage", "stop", "relay", "network", "latency"], ...]
+    if study == "latency":
+        arms = ("stop", "latency")
+    elif study == "stopping":
         arms = ("stop", "coverage")
     elif study == "coverage":
         arms = ("network", "coverage")
@@ -166,7 +176,7 @@ def replay(
             for arm in arms:
                 added = (
                     coverage.leaves(order, profiles[case.fold], cfg["extra_leaves"])
-                    if arm in ("coverage", "stop")
+                    if arm in ("coverage", "stop", "latency")
                     else ()
                 )
                 prefix: tuple[str, ...] = ()

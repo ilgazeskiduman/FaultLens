@@ -4,9 +4,25 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 22 validation](docs/examples/validation.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 23 results](docs/examples/latency.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
 
-## Does early stopping work on unseen incidents?
+## Can earlier latency checks recover missed delays?
+
+**At a nine-query cap, the new order identified the faulty service in 29 of 30 validation incidents, up from 23 with Sprint 22. Both policies bought 225 measurements.** The six gains were all three Recommendation delays and all three Travel delays. Auth ranked second in the remaining packet-loss case.
+
+| Cap | Sprint 22 top-1 | Sprint 23 top-1 | Queries per policy | Sprint 23 top-3 |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 20/30 | 26/30 | 213 | 27/30 |
+| 9 | 23/30 | 29/30 | 225 | 30/30 |
+| 10 | 24/30 | 29/30 | 237 | 30/30 |
+
+The policy keeps the first six measurements, ranking formula and stopping rule. When CPU changes are small, it can check the relay's latency and completed spans earlier. If a downstream call shows sustained excess duration, it checks the hub before attributing the delay to the downstream service. Neither branch uses service names.
+
+**The comparison is exploratory.** We inspected these validation cases to design the order. It preserved every previously correct first diagnosis on this validation cohort. On the training replay at ten, it lost one Product Catalog packet-loss diagnosis (90/90 → 89/90). At nine, removing current traces reduced the new result to 24/30 and random channel loss to 22/30. Calibration and test remain sealed.
+
+[Sprint 23](SPRINT_23.md) · [Probe order](docs/adr/0024-latency.md) · [Matched results](docs/examples/latency.json) · [Outages and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
+
+## Sprint 22 · Does early stopping work on unseen incidents?
 
 **At nine queries per incident, adaptive stopping saved 45 of 270 purchases (16.67%) and preserved all 23 correct first choices.** The frozen Sprint 21 policy stopped early in 18 cases. All 18 were correct. The seven mistakes also occurred with the full budget.
 
@@ -31,7 +47,7 @@ The validation set holds out ten service and fault combinations, with three repe
 
 Missing mandatory CPU evidence disabled early stopping. Removing traces lost three Checkout packet-loss diagnoses and recovered one Travel delay. Channel loss cost two correct diagnoses. These changes affected both policies. The experiment used one random mask per incident and the known fault onset. Calibration and test telemetry remain sealed.
 
-[Sprint 22](SPRINT_22.md) · [Frozen protocol](docs/adr/0023-validation.md) · [All caps and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
+[Sprint 22](SPRINT_22.md) · [Validation results](docs/examples/validation.json) · [Frozen protocol](docs/adr/0023-validation.md) · [All caps and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## When should the investigator stop buying telemetry?
 
@@ -502,6 +518,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Earlier latency and trace probes
+
+```sh
+faultlens latency --fetch
+python -m pytest -q checks/test_latency_public.py
+```
+
+The command reuses the 1.72 GB Sprint 22 cache. Omit `--fetch` for offline replay. Open `artifacts/latency/eval.json` for paired results by system, cap, condition and fault group. The public audit also reconstructs the separate inspection pilot. The manual CI option `transfer_data` includes this check. Keep individual records and predictions local.
 
 ### RE2 · Validation and missing telemetry
 

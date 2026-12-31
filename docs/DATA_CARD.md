@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 23 · Earlier latency and trace probes
+
+The [latency study](adr/0024-latency.md) reuses the exact Sprint 22 training and validation files, known onset, service inventories, licensing and outage masks. No new data were downloaded. The pilot acquired CPU for the five initial roles and any extra leaves, plus latency-90, span-p90 and call-gap on both hub and relay. Its separate budget was 13 requests per Online Boutique incident and 11 per Train Ticket incident. All pilot observations came through the broker.
+
+Training inspection preceded validation inspection. The validation delays informed the choice of probes, so these results measure recovery on known cases. The comparison keeps the same 36-case held-root profiles for training and a single 45-case training profile per system for validation. The pilot used the latter profiles for both cohorts. No pilot values are passed into the comparative replays.
+
+The [manifest](../configs/latency.json) pins both pilot digests and the previous adaptive outcomes. Policy decisions use only acquired records, historical role order and numeric settings. The second extra CPU measurement may arrive later or fall outside the cap. The broker still charges for unavailable results and early stopping still requires all planned CPU observations. Calibration and test telemetry remain sealed.
+
 ## Sprint 22 · Held configurations and simulated outages
 
 The [validation manifest](../configs/validation.json) adds 60 metric and trace files (474,768,440 bytes) from the same [MIT-labeled RCAEval revision](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md). The size and SHA-256 pins come from the distribution's LFS metadata. The existing training manifests and shared index add 1,248,919,148 bytes. Only aggregates and checksums are published.

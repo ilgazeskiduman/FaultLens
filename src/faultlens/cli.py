@@ -146,8 +146,19 @@ def main() -> None:
     validation.add_argument(
         "--fetch", action="store_true", help="Fetch pinned train and validation files"
     )
+    latency = commands.add_parser(
+        "latency", help="Compare early latency and trace probes with adaptive stopping"
+    )
+    latency.add_argument("--out", type=Path, default=Path("artifacts/latency"))
+    latency.add_argument(
+        "--fetch", action="store_true", help="Fetch pinned train and validation files"
+    )
     args = parser.parse_args()
-    if args.command == "validation":
+    if args.command == "latency":
+        from .latency_eval import run_latency
+
+        result = run_latency(args.out, args.fetch)
+    elif args.command == "validation":
         from .validation import run_validation
 
         result = run_validation(args.out, args.fetch)

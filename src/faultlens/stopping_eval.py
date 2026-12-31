@@ -40,6 +40,12 @@ def evaluate(
         ref = fixed[e.incident, e.schedule.budget]
         if e.evidence != ref.evidence[: len(e.evidence)]:
             raise ValueError("changed acquisition prefix")
+    return score_paid(out, cfg, system, cases, episodes)
+
+
+def score_paid(
+    out: Path, cfg: Row, system: System, cases: list[Case], episodes: list[Episode]
+) -> list[Row]:
     rule = network_eval.stopping_rule(cfg)
     scores = np.stack([stopping.scores(system.nodes, e.evidence, rule)[1] for e in episodes])
     labels = {c.incident: c.root for c in cases}
@@ -66,7 +72,15 @@ def evaluate(
     return rows
 
 
-def pair(rows: list[Row], cap: int, control: int, *, expected: int = 45) -> list[tuple[Row, Row]]:
+def pair(
+    rows: list[Row],
+    cap: int,
+    control: int,
+    *,
+    expected: int = 45,
+    candidate: str = "stop",
+    reference: str = "coverage",
+) -> list[tuple[Row, Row]]:
     def index(policy: str, budget: int) -> dict[str, Row]:
         sample = [r for r in rows if r["policy"] == policy and r["budget"] == budget]
         by_id = {r["incident_id"]: r for r in sample}
@@ -82,7 +96,7 @@ def pair(rows: list[Row], cap: int, control: int, *, expected: int = 45) -> list
                 raise ValueError("incorrect stopping cost")
         return by_id
 
-    current, prior = index("stop", cap), index("coverage", control)
+    current, prior = index(candidate, cap), index(reference, control)
     if current.keys() != prior.keys():
         raise ValueError("changed incident")
     pairs = [(r, prior[i]) for i, r in current.items()]
