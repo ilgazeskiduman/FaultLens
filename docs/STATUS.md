@@ -1,3 +1,96 @@
+# FaultLens · Sprint 20 reproducibility report
+
+**Version 0.20.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_20.md) · [ADR 0021](adr/0021-coverage.md) · [Settings](../configs/coverage.json) · [Results](examples/coverage.json) · [Chart](examples/coverage.svg)
+
+## Email coverage at eight credits
+
+**All nine email incidents were queried and diagnosed correctly.** Sprint 19 Network reached none. Coverage means that the broker accepted a query for the injected service. Top-1 means that service ranked first among all candidates. With the new purchases and the old score, all three disk and all three memory incidents were correct. Scoring short bursts recovered the three loss cases.
+
+The [policy](../src/faultlens/coverage.py) checks for regular terminal callees of the historical hub beyond its first five CPU candidates. In Online Boutique it measured CPU for email and payment in slots six and seven. Slot eight bought the incoming call gap for the lower-load service. Email was selected from historical measurements in every fold. There is no service-name condition. Train Ticket already covered its two regular terminal callees and retained the Network action sequence.
+
+The gap is caller duration outside one nested remote child. A spike requires at least four populated pre-alert seconds and three after onset, a peak above 100 ms and a ratio of at least 32 to the pre-alert median with a 1 ms floor. A spike triggers a check of the hub's incoming gap. If both show spikes, the hub gets priority for the new bonus. The original median-based score remains in place. See the [data card](DATA_CARD.md) for interpretation and limits.
+
+## Equal-cost comparison
+
+The [runner](../src/faultlens/coverage_eval.py) verified the digest of all 270 Sprint 19 Network control rows, including the broker trace hashes and ranking outcomes. The two new scoring runs share the same purchases. The selection column keeps the Sprint 19 score. All hit counts are out of 45. Gains and losses compare the new burst score and policy with Network, paired by incident at the same cost. The 95% intervals resample five held services within each system.
+
+| System | Credits | Network | Selection | Burst | Gains / losses | Top-1 change [95%] in points | Burst top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 8 | 26 | 36 | 39 | 14 / 1 | +28.89 [0.00, 68.89] | 42 | 0.909 |
+| Online Boutique | 9 | 26 | 39 | 42 | 17 / 1 | +35.56 [6.67, 68.89] | 45 | 0.963 |
+| Online Boutique | 10 | 29 | 39 | 41 | 16 / 4 | +26.67 [−17.78, 66.67] | 45 | 0.956 |
+| Train Ticket | 8 | 43 | 43 | 43 | 0 / 0 | 0.00 [0.00, 0.00] | 45 | 0.970 |
+| Train Ticket | 9 | 45 | 45 | 45 | 0 / 0 | 0.00 [0.00, 0.00] | 45 | 1.000 |
+| Train Ticket | 10 | 45 | 45 | 44 | 0 / 1 | −2.22 [−6.67, 0.00] | 45 | 0.989 |
+
+At eight and nine, the one regression against Network was a product catalog loss. Query nine recovered three checkout delays relative to eight by checking whether the hub also showed a burst. Query ten recovered all three product catalog losses but displaced four correct recommendation diagnoses (two memory and two socket faults). The ten-credit burst score also displaced one Travel memory diagnosis. Nine was the best observed budget in this grid. The experiment did not test an online stopping rule.
+
+## Selection under incomplete histories
+
+Each of five folds excludes all nine incidents whose injected root is held out. Historical profiles use the other 36 charged pre-alert CPU snapshots and pre-alert call graphs. The benchmark uses seed 7, all 10 Online Boutique and 41 Train Ticket candidates, and 32 seconds on each side of known onset. Both applications' prior training results informed this study. Validation, calibration and test remain sealed.
+
+The sensitivity check independently dropped each directed edge in each historical snapshot with 20% probability and rebuilt the role profiles for 20 seeds. CPU history stayed fixed. The following averages measure how many roots the selected CPU sets would cover. No additional observations were purchased or scored.
+
+| Cohort | Network, intact | Coverage, intact | Network, thinned mean | Coverage, thinned mean |
+| --- | ---: | ---: | ---: | ---: |
+| Email | 0/9 | 9/9 | 0.0/9 | 8.1/9 |
+| Online Boutique | 36/45 | 45/45 | 35.1/45 | 43.2/45 |
+| Train Ticket | 45/45 | 45/45 | 38.7/45 | 38.7/45 |
+
+Email stayed in the selected CPU set for all nine failures in 18 runs and disappeared in two. These runs reuse incidents. They do not establish out-of-sample performance. Stable service roles can identify particular services on a known deployment.
+
+## Cost and local verification
+
+The final cached run took 95.75 s including 92.19 s for histories and acquisition. The initial run took 92.66 s. Both produced the same aggregate and chart. Timing excludes interpreter startup and final manifest creation. Other checks ran concurrently. Each run used 2,295 historical CPU queries plus 4,860 evaluation queries for 540 trajectories and 810 predictions. There were no provider failures or abstentions. Missing results cost one credit. Cached repeats are free and failed provider calls consume their reservation.
+
+| System | Credits | Distinct services per replay | Gap queries | Unavailable purchases | Returned bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 8 | 7 | 45 | 1 | 119,526 |
+| Online Boutique | 9 | 7 | 90 | 2 | 132,935 |
+| Online Boutique | 10 | 7 | 132 | 3 | 146,108 |
+| Train Ticket | 8 | 5 | 20 | 5 | 114,842 |
+| Train Ticket | 9 | 5 | 55 | 7 | 127,830 |
+| Train Ticket | 10 | 5 | 90 | 8 | 141,070 |
+
+The table counts purchases once for the new policy. All ten manifest entries verified. The evaluation SHA-256 was `d9b4581621563f41a1fc4abf2debbee3f0a5fe4dad1c0a05c285378451424cb1`. Use the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout. The following commands used existing locked environments and the verified cache.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli coverage | Out-Null
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint20-offline.xml
+```
+
+Ruff checks and formatting passed. Mypy passed on 88 files. The editable suite passed 329 offline tests in 9.84 s. The installed wheel passed dependency checks, the demo comparison and 330 tests in 111.65 s, including the Sprint 19 public replay. The [Sprint 20 public audit](../checks/test_coverage_public.py) passed in 96.28 s. It reconstructed the historical roles, checked paid actions, verified gap statistics for the email loss incidents against raw spans and recomputed both scoring variants. There were 331 distinct passing tests across runs. Other public suites were not rerun.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -m pip install --no-index --no-deps --no-build-isolation --force-reinstall .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+faultlens demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_network_public.py --tb=short --junitxml=artifacts/sprint20-wheel.xml
+python -m pytest -q checks/test_coverage_public.py --tb=short --junitxml=artifacts/sprint20-coverage.xml
+```
+
+**Next experiment.** Test a stopping rule using paid evidence to avoid displacing correct diagnoses. Evaluate coverage of services missing from the historical graph before opening an independent partition.
+
 # FaultLens · Sprint 19 reproducibility report
 
 **Version 0.19.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_19.md) · [ADR 0020](adr/0020-network.md) · [Protocol](../configs/network.json) · [Results](examples/network.json) · [Chart](examples/network.svg)

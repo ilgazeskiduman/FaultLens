@@ -1,0 +1,1904 @@
+{
+  "cases": 90,
+  "config_sha256": "aa98a13c35136fae7753c804d00d4e4a62d408f6bc65786e7c046d935bb80e86",
+  "effects": [
+    {
+      "budget": 8,
+      "control_coverage": 36,
+      "control_hits": 26,
+      "coverage": 45,
+      "delta": 0.22222222222222224,
+      "gains": 11,
+      "high": 0.48888888888888876,
+      "hits": 36,
+      "losses": 1,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 36,
+      "control_hits": 26,
+      "coverage": 45,
+      "delta": 0.28888888888888886,
+      "gains": 14,
+      "high": 0.6888888888888889,
+      "hits": 39,
+      "losses": 1,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 36,
+      "control_hits": 26,
+      "coverage": 45,
+      "delta": 0.28888888888888886,
+      "gains": 14,
+      "high": 0.5111111111111111,
+      "hits": 39,
+      "losses": 1,
+      "low": 0.06666666666666668,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 36,
+      "control_hits": 26,
+      "coverage": 45,
+      "delta": 0.3555555555555555,
+      "gains": 17,
+      "high": 0.6888888888888889,
+      "hits": 42,
+      "losses": 1,
+      "low": 0.06666666666666668,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 36,
+      "control_hits": 29,
+      "coverage": 45,
+      "delta": 0.22222222222222224,
+      "gains": 13,
+      "high": 0.5111111111111111,
+      "hits": 39,
+      "losses": 3,
+      "low": -0.11166666666666669,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 36,
+      "control_hits": 29,
+      "coverage": 45,
+      "delta": 0.26666666666666666,
+      "gains": 16,
+      "high": 0.6666666666666667,
+      "hits": 41,
+      "losses": 4,
+      "low": -0.17777777777777776,
+      "replays": 45,
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 45,
+      "control_hits": 43,
+      "coverage": 45,
+      "delta": 0.0,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 43,
+      "losses": 0,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 45,
+      "control_hits": 43,
+      "coverage": 45,
+      "delta": 0.0,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 43,
+      "losses": 0,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 45,
+      "control_hits": 45,
+      "coverage": 45,
+      "delta": 0.0,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 45,
+      "losses": 0,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 45,
+      "control_hits": 45,
+      "coverage": 45,
+      "delta": 0.0,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 45,
+      "losses": 0,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 45,
+      "control_hits": 45,
+      "coverage": 45,
+      "delta": 0.0,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 45,
+      "losses": 0,
+      "low": 0.0,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 45,
+      "control_hits": 45,
+      "coverage": 45,
+      "delta": -0.02222222222222222,
+      "gains": 0,
+      "high": 0.0,
+      "hits": 44,
+      "losses": 1,
+      "low": -0.06666666666666668,
+      "replays": 45,
+      "system": "RE2-TT",
+      "variant": "burst"
+    }
+  ],
+  "history_queries": 2295,
+  "metrics": [
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 36,
+      "mrr": 0.6922751322751323,
+      "queries": 360,
+      "returned_bytes": 113580,
+      "root_queried": 36,
+      "system": "RE2-OB",
+      "top1": 26,
+      "top_k": 33,
+      "unavailable": 46,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 45,
+      "mrr": 0.8528571428571428,
+      "queries": 360,
+      "returned_bytes": 119526,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 36,
+      "top_k": 39,
+      "unavailable": 1,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 45,
+      "mrr": 0.9094708994708995,
+      "queries": 360,
+      "returned_bytes": 119526,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 39,
+      "top_k": 42,
+      "unavailable": 1,
+      "variant": "burst"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 63,
+      "mrr": 0.6922751322751323,
+      "queries": 405,
+      "returned_bytes": 126989,
+      "root_queried": 36,
+      "system": "RE2-OB",
+      "top1": 26,
+      "top_k": 33,
+      "unavailable": 47,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 0.9063492063492063,
+      "queries": 405,
+      "returned_bytes": 132935,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 39,
+      "top_k": 42,
+      "unavailable": 2,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 0.962962962962963,
+      "queries": 405,
+      "returned_bytes": 132935,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 42,
+      "top_k": 45,
+      "unavailable": 2,
+      "variant": "burst"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 0.733015873015873,
+      "queries": 450,
+      "returned_bytes": 140250,
+      "root_queried": 36,
+      "system": "RE2-OB",
+      "top1": 29,
+      "top_k": 33,
+      "unavailable": 48,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 132,
+      "mrr": 0.91005291005291,
+      "queries": 450,
+      "returned_bytes": 146108,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 39,
+      "top_k": 42,
+      "unavailable": 3,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 315,
+      "failed": 0,
+      "gaps": 132,
+      "mrr": 0.9555555555555556,
+      "queries": 450,
+      "returned_bytes": 146108,
+      "root_queried": 45,
+      "system": "RE2-OB",
+      "top1": 41,
+      "top_k": 45,
+      "unavailable": 3,
+      "variant": "burst"
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 20,
+      "mrr": 0.9703703703703703,
+      "queries": 360,
+      "returned_bytes": 114842,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45,
+      "unavailable": 5,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 20,
+      "mrr": 0.9703703703703703,
+      "queries": 360,
+      "returned_bytes": 114842,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45,
+      "unavailable": 5,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "credits": 360,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 20,
+      "mrr": 0.9703703703703703,
+      "queries": 360,
+      "returned_bytes": 114842,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45,
+      "unavailable": 5,
+      "variant": "burst"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 55,
+      "mrr": 1.0,
+      "queries": 405,
+      "returned_bytes": 127830,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 7,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 55,
+      "mrr": 1.0,
+      "queries": 405,
+      "returned_bytes": 127830,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 7,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "credits": 405,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 55,
+      "mrr": 1.0,
+      "queries": 405,
+      "returned_bytes": 127830,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 7,
+      "variant": "burst"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 1.0,
+      "queries": 450,
+      "returned_bytes": 141070,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 8,
+      "variant": "network"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 1.0,
+      "queries": 450,
+      "returned_bytes": 141070,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45,
+      "unavailable": 8,
+      "variant": "selection"
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "credits": 450,
+      "distinct": 225,
+      "failed": 0,
+      "gaps": 90,
+      "mrr": 0.9888888888888889,
+      "queries": 450,
+      "returned_bytes": 141070,
+      "root_queried": 45,
+      "system": "RE2-TT",
+      "top1": 44,
+      "top_k": 45,
+      "unavailable": 8,
+      "variant": "burst"
+    }
+  ],
+  "predictions": 810,
+  "primary": "email-coverage-at-eight",
+  "primary_result": {
+    "control_covered": 0,
+    "control_hits": 0,
+    "covered": 9,
+    "hits": 9,
+    "incidents": 9
+  },
+  "protocol": "re2-coverage-v1",
+  "queries": 4860,
+  "services": [
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 0,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 6,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 0.6666666666666666,
+      "faults": {
+        "disk": 3,
+        "loss": 0,
+        "mem": 3
+      },
+      "gains": 6,
+      "hits": 6,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 2,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 0,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 5,
+      "hits": 6,
+      "losses": 1,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 0,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 6,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 1.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 9,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 2,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 0,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 5,
+      "hits": 6,
+      "losses": 1,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.3333333333333333,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 3,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 0.6666666666666666,
+      "faults": {
+        "disk": 3,
+        "loss": 0,
+        "mem": 3
+      },
+      "gains": 6,
+      "hits": 6,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 2,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 0,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 5,
+      "hits": 6,
+      "losses": 1,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.3333333333333333,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 3,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 1.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 9,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 2,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 0,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 5,
+      "hits": 6,
+      "losses": 1,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.3333333333333333,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 3,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 0.6666666666666666,
+      "faults": {
+        "disk": 3,
+        "loss": 0,
+        "mem": 3
+      },
+      "gains": 6,
+      "hits": 6,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 5,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 4,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": -0.3333333333333333,
+      "faults": {
+        "cpu": 3,
+        "mem": 1,
+        "socket": 2
+      },
+      "gains": 0,
+      "hits": 6,
+      "losses": 3,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 6,
+      "coverage": 9,
+      "delta": 0.3333333333333333,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 3,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "checkoutservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "currencyservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 0,
+      "control_hits": 0,
+      "coverage": 9,
+      "delta": 1.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 9,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "emailservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 5,
+      "coverage": 9,
+      "delta": 0.4444444444444444,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 4,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "productcatalogservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": -0.4444444444444444,
+      "faults": {
+        "cpu": 3,
+        "mem": 1,
+        "socket": 1
+      },
+      "gains": 0,
+      "hits": 5,
+      "losses": 4,
+      "replays": 9,
+      "service": "recommendationservice",
+      "system": "RE2-OB",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 7,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 2,
+        "disk": 3,
+        "loss": 2
+      },
+      "gains": 0,
+      "hits": 7,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 7,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 2,
+        "disk": 3,
+        "loss": 2
+      },
+      "gains": 0,
+      "hits": 7,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 8,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 9,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "selection"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "cpu": 3,
+        "delay": 3,
+        "disk": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-auth-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "delay": 3,
+        "disk": 3,
+        "loss": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-order-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "disk": 3,
+        "loss": 3,
+        "mem": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-route-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": 0.0,
+      "faults": {
+        "loss": 3,
+        "mem": 3,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 9,
+      "losses": 0,
+      "replays": 9,
+      "service": "ts-train-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    },
+    {
+      "budget": 10,
+      "control_coverage": 9,
+      "control_hits": 9,
+      "coverage": 9,
+      "delta": -0.1111111111111111,
+      "faults": {
+        "cpu": 3,
+        "mem": 2,
+        "socket": 3
+      },
+      "gains": 0,
+      "hits": 8,
+      "losses": 1,
+      "replays": 9,
+      "service": "ts-travel-service",
+      "system": "RE2-TT",
+      "variant": "burst"
+    }
+  ],
+  "split": "train",
+  "stress": [
+    {
+      "dropout": 0.2,
+      "runs": [
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 0
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 1
+        },
+        {
+          "coverage": 36,
+          "coverage_email": 0,
+          "network": 36,
+          "network_email": 0,
+          "seed": 2
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 3
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 4
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 5
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 6
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 7
+        },
+        {
+          "coverage": 36,
+          "coverage_email": 9,
+          "network": 27,
+          "network_email": 0,
+          "seed": 8
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 9
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 10
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 11
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 12
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 13
+        },
+        {
+          "coverage": 27,
+          "coverage_email": 0,
+          "network": 27,
+          "network_email": 0,
+          "seed": 14
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 15
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 16
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 17
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 18
+        },
+        {
+          "coverage": 45,
+          "coverage_email": 9,
+          "network": 36,
+          "network_email": 0,
+          "seed": 19
+        }
+      ],
+      "system": "RE2-OB"
+    },
+    {
+      "dropout": 0.2,
+      "runs": [
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 0
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 1
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 2
+        },
+        {
+          "coverage": 27,
+          "network": 27,
+          "seed": 3
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 4
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 5
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 6
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 7
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 8
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 9
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 10
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 11
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 12
+        },
+        {
+          "coverage": 27,
+          "network": 27,
+          "seed": 13
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 14
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 15
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 16
+        },
+        {
+          "coverage": 36,
+          "network": 36,
+          "seed": 17
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 18
+        },
+        {
+          "coverage": 45,
+          "network": 45,
+          "seed": 19
+        }
+      ],
+      "system": "RE2-TT"
+    }
+  ],
+  "trajectories": 540
+}
