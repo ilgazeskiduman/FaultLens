@@ -73,6 +73,7 @@ def samples(db: duckdb.DuckDBPyConnection, case: Case, system: System) -> tuple[
                 value=p90,
             )
         )
+    metric_nodes = dict(zip(system.services, system.nodes, strict=True))
     path = str(folder / "metrics.parquet")
     cols = {r[0] for r in db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [path]).fetchall()}
     selected = [name for name in system.services if name + "_latency-90" in cols]
@@ -89,7 +90,7 @@ def samples(db: duckdb.DuckDBPyConnection, case: Case, system: System) -> tuple[
                     records.append(
                         Sample(
                             incident_id=case.incident,
-                            service_id=nodes[name],
+                            service_id=metric_nodes[name],
                             feature="latency-90",
                             unit="source",
                             event_time=at,

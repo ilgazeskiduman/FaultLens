@@ -108,7 +108,8 @@ def finish_acquisition(
         "ledger": [e.wire() for e in b.ledger],
     }
     stream.write(encoded(trace) + b"\n")
-    x = multimodal.features(b.spec.allowed_service_ids, b.evidence, minimum)
+    paid = tuple(r for r in b.evidence if r.query.feature != "call-gap")
+    x = multimodal.features(b.spec.allowed_service_ids, paid, minimum)
     return Episode(
         b.spec.incident_id, group, fold, schedule, digest(trace), b.evidence, x, b.total, False
     )

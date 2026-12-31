@@ -54,6 +54,12 @@ def profiles(
     cfg: Row, cases: list[graph_data.Case], nodes: tuple[UUID, ...]
 ) -> tuple[dict[int, dict[UUID, adaptive.Role]], list[Row]]:
     raw = tt_explore.verified("traces.jsonl", cfg["target_trace_sha256"])
+    return historical_roles(raw, cases, nodes)
+
+
+def historical_roles(
+    raw: bytes, cases: list[graph_data.Case], nodes: tuple[UUID, ...]
+) -> tuple[dict[int, dict[UUID, adaptive.Role]], list[Row]]:
     loads, audit = tt_sparse.load_profiles(raw, cases, nodes)
     graphs = [
         {(UUID(e["caller"]), UUID(e["callee"])) for e in json.loads(line)["graph"]}
@@ -164,7 +170,9 @@ def evaluate(
     return rows
 
 
-def paired(batch: list[Row], control: list[Row]) -> list[tuple[Row, Row]]:
+def paired(
+    batch: list[Row], control: list[Row], *, methods: tuple[str, str] | None = None
+) -> list[tuple[Row, Row]]:
     def key(r: Row) -> tuple[str, int, int]:
         return r["incident_id"], r["budget"], r["seed"]
 
@@ -174,9 +182,10 @@ def paired(batch: list[Row], control: list[Row]) -> list[tuple[Row, Row]]:
     result = []
     for r in batch:
         prior = index.pop(key(r), None)
-        if prior is None or any(
-            prior[f] != r[f] for f in ("group", "fold", "service", "fault", "method")
-        ):
+        if prior is None or any(prior[f] != r[f] for f in ("group", "fold", "service", "fault")):
+            raise ValueError("unpaired incident")
+        expected = methods if methods is not None else (r["method"], r["method"])
+        if (r["method"], prior["method"]) != expected:
             raise ValueError("unpaired incident")
         for row in (prior, r):
             if row["queries"] != row["budget"] or row["credits"] != row["budget"]:

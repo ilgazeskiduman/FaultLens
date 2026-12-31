@@ -16,7 +16,7 @@ from uuid import UUID
 import duckdb
 
 from .benchmark import Row
-from .contracts import Budget, DependencyEdge, IncidentSpec, Sample
+from .contracts import RE2_FEATURES, Budget, DependencyEdge, IncidentSpec, Sample
 from .re1 import opaque
 from .replay import RE2_CPU, TT_MULTI, EvidenceBroker, ReplayProvider
 from .training import HALF, INVENTORY, SERVICES
@@ -102,7 +102,7 @@ def root_folds(cases: list[Case], system: System) -> list[Case]:
     ordered = [node for node in system.nodes if node in roots]
     groups = Counter(c.group for c in cases)
     if (
-        system.name != "RE2-TT"
+        system.name not in ("RE2-TT", "RE2-OB")
         or len(ordered) != 5
         or len(roots) != 5
         or len(cases) != len({c.incident for c in cases})
@@ -223,6 +223,7 @@ def broker_factory(
     system: System,
     *,
     extra: tuple[Sample, ...] | None = None,
+    network: bool = False,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
@@ -261,15 +262,17 @@ def broker_factory(
                         value=float(value),
                     )
                 )
+    catalogue = RE2_CPU
+    if network and extra is None:
+        raise ValueError("missing network channels")
     if extra is not None:
-        if system.name != "RE2-TT" or any(
-            s.feature not in ("span-p90", "latency-90") for s in extra
+        catalogue = RE2_FEATURES if network else TT_MULTI
+        if (not network and system.name != "RE2-TT") or any(
+            s.feature not in catalogue[1:] for s in extra
         ):
-            raise ValueError("invalid Train Ticket channels")
+            raise ValueError("invalid RE2 channels")
         samples.extend(extra)
-    provider = ReplayProvider(
-        spec, tuple(samples), catalogue=RE2_CPU if extra is None else TT_MULTI
-    )
+    provider = ReplayProvider(spec, tuple(samples), catalogue=catalogue)
 
     def create(budget: int) -> EvidenceBroker:
         limit = Budget(credits=budget, queries=budget)

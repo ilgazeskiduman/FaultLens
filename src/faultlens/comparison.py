@@ -25,6 +25,7 @@ class Schedule(Contract):
         "roles",
         "adaptive",
         "relay",
+        "network",
     ]
     budget: int
     seed: int | None = None

@@ -32,6 +32,7 @@ Feature = Literal[
     "load",
     "workload",
     "span-p90",
+    "call-gap",
 ]
 Unit = Literal["ms", "ratio", "MB", "source"]
 Source = Literal["synthetic-v1", "re1-ob-v1", "re2-ob-v1", "re2-tt-v1"]
@@ -46,7 +47,12 @@ UNITS: dict[Feature, Unit] = {
     "load": "source",
     "workload": "source",
     "span-p90": "ms",
+    "call-gap": "ms",
 }
+
+
+TRACE_FEATURES: tuple[Feature, ...] = ("span-p90", "call-gap")
+RE2_FEATURES: tuple[Feature, ...] = ("re1_cpu", "latency-90", *TRACE_FEATURES)
 
 
 def encoded(data: object) -> bytes:
@@ -255,13 +261,11 @@ class EvidenceRecord(Contract):
         ):
             raise ValueError("scope or unit mismatch")
         real = self.source != "synthetic-v1"
-        if q.modality != ("traces" if q.feature == "span-p90" else "metrics"):
+        if q.modality != ("traces" if q.feature in TRACE_FEATURES else "metrics"):
             raise ValueError("wrong evidence modality")
-        if q.feature == "span-p90" and self.source != "re2-tt-v1":
+        if q.feature in TRACE_FEATURES and self.source not in ("re2-tt-v1", "re2-ob-v1"):
             raise ValueError("unsupported span source")
-        if (self.source == "re2-ob-v1" and q.feature != "re1_cpu") or (
-            self.source == "re2-tt-v1" and q.feature not in ("re1_cpu", "latency-90", "span-p90")
-        ):
+        if self.source in ("re2-ob-v1", "re2-tt-v1") and q.feature not in RE2_FEATURES:
             raise ValueError("unsupported RE2 channel")
         if real != isinstance(s, DistributionSummary) or real != (
             q.feature not in ("latency", "cpu")

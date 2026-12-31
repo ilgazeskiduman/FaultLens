@@ -1,0 +1,12 @@
+{
+  "protocol": "re2-call-gap-v1",
+  "adaptive_config_sha256": "113902490b0e1c7cebb367af1584d6bd74b789766c39a4182334fb74138fa2b9",
+  "relay_projection_sha256": "4af904a382993f81d5d322a40c1b13d9a6c4c6ec08a995b25066ef29696084b9",
+  "ob_history_sha256": "afdf525228937b16dfd439631f6b5c66bfca6da4220dcdd84fc9fb5b6edd6660",
+  "primary": "tt-route-train-loss-at-8-versus-relay",
+  "budgets": [8, 9, 10],
+  "seed": 7,
+  "weak_cpu_ratio": 3,
+  "peak_floor_ms": 100,
+  "median_ratio": 1.5
+}

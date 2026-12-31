@@ -12,6 +12,8 @@ from uuid import UUID
 from pydantic import ValidationError
 
 from .contracts import (
+    RE2_FEATURES,
+    TRACE_FEATURES,
     UNITS,
     Budget,
     Contract,
@@ -41,7 +43,7 @@ PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workloa
 RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
 RE2_CPU: tuple[Feature, ...] = ("re1_cpu",)
 TT_MULTI: tuple[Feature, ...] = ("re1_cpu", "latency-90", "span-p90")
-TT_TARIFF: dict[Feature, int] = {f: 1 for f in TT_MULTI}
+RE2_TARIFF: dict[Feature, int] = {f: 1 for f in RE2_FEATURES}
 SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1", "RE2-TT": "re2-tt-v1"}
 
 
@@ -81,8 +83,8 @@ class ReplayProvider:
         if catalogue is not None:
             allowed = {
                 "RE1-OB": (LEGACY, PERCENTILES),
-                "RE2-OB": (RE2_CPU,),
-                "RE2-TT": (RE2_CPU, TT_MULTI),
+                "RE2-OB": (RE2_CPU, RE2_FEATURES),
+                "RE2-TT": (RE2_CPU, TT_MULTI, RE2_FEATURES),
             }
             if spec.split_id != "train" or catalogue not in allowed.get(spec.system_id, ()):
                 raise ValueError("unsupported replay scope")
@@ -121,13 +123,13 @@ class ReplayProvider:
                 incident_id=s.incident_id,
                 service_id=service,
                 feature=f,
-                modality="traces" if f == "span-p90" else "metrics",
+                modality="traces" if f in TRACE_FEATURES else "metrics",
                 start=s.history_start,
                 end=cursor,
                 estimated_credits=price,
             )
             for f, price in self._prices.items()
-            if ("traces" if f == "span-p90" else "metrics") in s.permitted_modality_mask
+            if ("traces" if f in TRACE_FEATURES else "metrics") in s.permitted_modality_mask
             for service in s.allowed_service_ids
         )
 
@@ -271,8 +273,8 @@ class EvidenceBroker:
         self._clock = ReplayClock(spec)
         self._provider = provider
         self._tariff = TARIFF if provider.snapshot_version() == "synthetic-v1" else RE1_TARIFF
-        if provider.snapshot_version() == "re2-tt-v1":
-            self._tariff = TT_TARIFF
+        if provider.snapshot_version() in ("re2-tt-v1", "re2-ob-v1"):
+            self._tariff = RE2_TARIFF
         self._lock = Lock()
         self._cache: dict[str, EvidenceRecord] = {}
         self._keys: dict[str, str] = {}
@@ -323,7 +325,7 @@ class EvidenceBroker:
             return "incident"
         if q.service_id not in s.allowed_service_ids:
             return "service"
-        expected = "traces" if q.feature == "span-p90" else "metrics"
+        expected = "traces" if q.feature in TRACE_FEATURES else "metrics"
         if q.modality != expected or q.modality not in s.permitted_modality_mask:
             return "modality"
         if q.start != s.history_start or not s.alert_time_utc < q.end <= self.cursor:
