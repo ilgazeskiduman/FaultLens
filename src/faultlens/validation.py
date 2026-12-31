@@ -105,7 +105,7 @@ def masks(nodes: tuple[UUID, ...], hub: UUID, rng: Random, probability: float) -
 
 
 def replay(
-    out: Path, cfg: Row, system: System, training: Row, fetch: bool
+    out: Path, cfg: Row, system: System, training: Row, fetch: bool, *, latency_study: bool = False
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
     folder = out / system.name
     folder.mkdir(exist_ok=True)
@@ -149,7 +149,7 @@ def replay(
                     hide_graph=scenario == "no-traces",
                 )
                 with (out / scenario / "traces.jsonl").open("ab") as stream:
-                    for arm in ("stop", "coverage"):
+                    for arm in ("stop", "latency") if latency_study else ("stop", "coverage"):
                         previous: Episode | None = None
                         for cap in cfg["budgets"]:
                             schedule = Schedule(policy=arm, budget=cap, seed=cfg["seed"])
