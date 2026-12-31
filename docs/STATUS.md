@@ -1,3 +1,95 @@
+# FaultLens · Sprint 22 reproducibility report
+
+**Version 0.22.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_22.md) · [ADR 0023](adr/0023-validation.md) · [Settings and file pins](../configs/validation.json) · [Results](examples/validation.json) · [Data card](DATA_CARD.md)
+
+## Did early stopping lose a correct diagnosis?
+
+**No matched top-1 losses occurred in the 30 validation cases under any of the four conditions or three caps.** At the prespecified cap of nine on recorded telemetry, the policy saved 45 of 270 requests (16.67%). All 18 early diagnoses were correct. Seven of the twelve cases that used all nine queries were wrong under both policies. The faulty service was queried in all 30 cases. Returned bytes fell from 87,125 to 73,803 (15.29%). Broker input fell from 3,803,854 to 3,290,188 bytes.
+
+Both [prespecified checks](adr/0023-validation.md) passed. The primary check required lower total cost with zero matched losses. The stress check required no incremental losses at nine and no premature stops without the mandatory CPU data. Neither check sets an absolute accuracy floor.
+
+| System at nine | Fixed → adaptive queries | Mean change [95%] | Fixed → adaptive top-1 | Adaptive top-3 | Early stops |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 135 → 117 | −1.20 [−2.00, −0.40] | 12 → 12 | 15/15 | 9 |
+| Train Ticket | 135 → 108 | −1.80 [−3.00, −0.60] | 11 → 11 | 12/15 | 9 |
+
+Each interval resamples five service and fault groups within one system. The observed paired top-1 differences were all zero. These few groups cannot rule out harm on future incidents.
+
+## Where accuracy fell
+
+Sprint 21 training scored 87/90 at nine with 17.41% fewer purchases. Validation scored 23/30 at nine with 16.67% fewer purchases. At ten, the earlier 90/90 became 24/30. Service and fault combinations differ, and every validation incident uses a common profile from all 45 training snapshots in its system. The training study had 36 snapshots per held-root profile. The comparison across splits is descriptive.
+
+At nine, the three Recommendation delays and three Travel delays received only CPU queries on the injected service. Recommendation ranked second or third and Travel fourth or fifth. The other miss was an Auth packet loss. Auth ranked second behind Travel despite CPU and span purchases. Moving from eight to nine corrected three Checkout packet losses. Ten recovered one Travel delay. Neither change came from early stopping.
+
+## Missing telemetry
+
+Each row reuses the same 30 cases. Both arms had identical top-1 correctness per case at the matched cap. Top-3, mean reciprocal rank (MRR), early stops and unavailable purchases refer to the adaptive arm. All unavailable purchases cost one credit. Fixed cost equals 30 times the cap.
+
+| Condition | Cap | Queries | Saved | Early | Unavailable | Top-1 | Top-3 | MRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| As recorded | 8 | 213 | 11.25% | 18 | 0 | 20 | 25 | 0.771 |
+| As recorded | 9 | 225 | 16.67% | 18 | 0 | 23 | 27 | 0.851 |
+| As recorded | 10 | 237 | 21.00% | 18 | 0 | 24 | 29 | 0.869 |
+| No traces | 8 | 225 | 6.25% | 12 | 38 | 21 | 27 | 0.809 |
+| No traces | 9 | 237 | 12.22% | 18 | 50 | 21 | 27 | 0.809 |
+| No traces | 10 | 249 | 17.00% | 18 | 57 | 21 | 27 | 0.809 |
+| Hub CPU missing | 8 | 240 | 0.00% | 0 | 30 | 21 | 24 | 0.760 |
+| Hub CPU missing | 9 | 270 | 0.00% | 0 | 30 | 24 | 27 | 0.847 |
+| Hub CPU missing | 10 | 300 | 0.00% | 0 | 30 | 24 | 26 | 0.833 |
+| Random channel loss | 8 | 232 | 3.33% | 5 | 51 | 19 | 25 | 0.745 |
+| Random channel loss | 9 | 257 | 4.81% | 5 | 56 | 21 | 27 | 0.791 |
+| Random channel loss | 10 | 282 | 6.00% | 5 | 63 | 21 | 25 | 0.780 |
+
+At nine, removing traces cost three Checkout loss diagnoses and recovered a Travel delay. Suppressing the hub CPU disabled stopping and corrected one Auth loss. That single reversal gives little evidence about the value of the channel. Random loss cost one Checkout and one Auth diagnosis. Only one mask was sampled per incident.
+
+## Reproduction
+
+Commit `48d5f2c` locked the protocol and checksums before the first validation telemetry download. The [runner](../src/faultlens/validation.py) verifies the frozen policy files, Sprint 21 settings, published aggregate and training histories. The broker removes masked samples before serving either arm. The [public audit](../checks/test_validation_public.py) checks group rotation, fit membership, medians, random masks, costs, raw evidence hashes for missing channels, scores, labels and every stopping decision.
+
+One run used 2,295 training history purchases and 6,207 validation purchases across 720 trajectories (3,240 fixed and 2,967 adaptive). Of these validation purchases, 907 returned unavailable evidence. There were no failed calls or abstentions. Cached repeats are free and failures consume their reservation. These are retrieval counts in offline replay with known onset. Reading files, collecting telemetry and constructing histories are separate costs.
+
+Two cached runs took 66.54 s and 69.35 s (66.02 s and 68.73 s for history and replay). Other checks ran concurrently. Both produced the same aggregate SHA-256 `a2614643e3d7d5291d9b9a131929296db166f67f258522b1ff5b4b5e30760357`. All 15 output checksums verified.
+
+The following commands used existing locked environments and the verified cache. For a fresh checkout use the [download instructions](../README.md#reproduce-the-rcaeval-comparisons).
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli validation | Out-Null
+python -m pytest -q tests/test_validation.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint22-offline.xml
+```
+
+Ten focused tests passed in 2.71 s. Ruff passed, 95 files were already formatted, mypy checked 95 files and **353 offline tests passed in 7.38 s**. The installed wheel matched the Python sources and its demo matched the committed example. **355 tests passed in 161.26 s** including the Sprint 21 and 22 public audits. The manual CI option `transfer_data` now includes validation. Default PR checks stay offline.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\validation-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/validation-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_validation_public.py checks/test_stopping_public.py --tb=short --junitxml=artifacts/sprint22-wheel.xml
+```
+
+**Next step** — Investigate how to allocate latency probes when CPU evidence is weak. Develop alternatives on training data. Any follow-up on these 30 validation incidents is exploratory because their outcomes have been inspected. Keep calibration and test sealed.
+
 # FaultLens · Sprint 21 reproducibility report
 
 **Version 0.21.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_21.md) · [ADR 0022](adr/0022-stopping.md) · [Settings](../configs/stopping.json) · [Results](examples/stopping.json) · [Chart](examples/stopping.svg)

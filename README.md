@@ -4,7 +4,34 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 21 results](docs/examples/stopping.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 22 validation](docs/examples/validation.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does early stopping work on unseen incidents?
+
+**At nine queries per incident, adaptive stopping saved 45 of 270 purchases (16.67%) and preserved all 23 correct first choices.** The frozen Sprint 21 policy stopped early in 18 cases. All 18 were correct. The seven mistakes also occurred with the full budget.
+
+The validation set holds out ten service and fault combinations, with three repeats each. Online Boutique scored 12/15 and Train Ticket scored 11/15 at nine. Both systems and the services were familiar. The two cohorts below have different fault mixes and historical profiles.
+
+| Cap | Sprint 21 training top-1 | Sprint 22 validation top-1 | Validation queries, fixed → adaptive | Saved |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 82/90 | 20/30 | 240 → 213 | 11.25% |
+| 9 | 87/90 | 23/30 | 270 → 225 | 16.67% |
+| 10 | 90/90 | 24/30 | 300 → 237 | 21.00% |
+
+**The training accuracy did not carry over.** At nine, both policies missed all three Recommendation delays, all three Travel delays and one Auth packet loss. The delay cases received only CPU measurements for the faulty service. The tenth query recovered one Travel delay.
+
+### Missing telemetry at a nine-query cap
+
+| Condition | Fixed top-1 | Adaptive top-1 | Adaptive queries | Saved | Early exits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| As recorded | 23/30 | 23/30 | 225 | 16.67% | 18 |
+| No current traces | 21/30 | 21/30 | 237 | 12.22% | 18 |
+| Hub CPU missing | 24/30 | 24/30 | 270 | 0.00% | 0 |
+| 20% channel loss probability | 21/30 | 21/30 | 257 | 4.81% | 5 |
+
+Missing mandatory CPU evidence disabled early stopping. Removing traces lost three Checkout packet-loss diagnoses and recovered one Travel delay. Channel loss cost two correct diagnoses. These changes affected both policies. The experiment used one random mask per incident and the known fault onset. Calibration and test telemetry remain sealed.
+
+[Sprint 22](SPRINT_22.md) · [Frozen protocol](docs/adr/0023-validation.md) · [All caps and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## When should the investigator stop buying telemetry?
 
@@ -22,9 +49,9 @@ The policy checks after each purchase, starting once it has at least six observa
 
 ![Fixed versus adaptive query usage and top-1 hits on Online Boutique and Train Ticket at three caps.](docs/examples/stopping.svg)
 
-These are replays of previously inspected training incidents at known onset. The 90/90 result still needs independent validation. Each cap reuses the same cases. The savings measure diagnostic queries and exclude historical profile construction, instrumentation and raw-file loading.
+These are replays of previously inspected training incidents at known onset. The 90/90 training result fell to 24/30 on the held configurations above. Each cap reuses the same cases. The savings measure diagnostic queries and exclude historical profile construction, instrumentation and raw-file loading.
 
-[Sprint 21](SPRINT_21.md) · [Stopping rule](docs/adr/0022-stopping.md) · [Cost intervals and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
+[Sprint 21](SPRINT_21.md) · [Training results](docs/examples/stopping.json) · [Stopping rule](docs/adr/0022-stopping.md) · [Cost intervals and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can a low-traffic service get a diagnosis in eight queries?
 
@@ -136,7 +163,7 @@ The primary comparison was Fusion against GraphSAGE on isolated roots. Fusion ga
 
 ![Paired top-1 differences against Sprint 15 GraphSAGE at eight queries, with intervals over the five held services.](docs/examples/tt-fusion.svg)
 
-The 135 replays cover 45 training incidents in three seeded orders. An isolated root has no observed pre-alert neighbors. Auth accounts for nine of the 11 isolated incidents. Validation, calibration and test remain sealed.
+The 135 replays cover 45 training incidents in three seeded orders. An isolated root has no observed pre-alert neighbors. Auth accounts for nine of the 11 isolated incidents. This experiment used no validation, calibration or test telemetry.
 
 [Sprint 16](SPRINT_16.md) · [Model design](docs/adr/0017-tt-fusion.md) · [All budgets and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
@@ -259,7 +286,7 @@ Sprint 10 trained models on random queries. Sprint 11 trained separate models on
 
 ![Paired changes in normalized top-1 area for three rankers and two query policies. Five of the six intervals lie above zero.](docs/examples/tt-retrain.svg)
 
-All six estimates increased. The GraphSAGE interval for Centrality includes zero. BARO score and Median-MAD have no fitted parameters and reproduced every control decision. These exploratory results cover 45 training incidents with known onset, three order seeds at partial budgets and 15 service and fault groups. The intervals are unadjusted for multiple comparisons. Validation, calibration and test telemetry remain sealed.
+All six estimates increased. The GraphSAGE interval for Centrality includes zero. BARO score and Median-MAD have no fitted parameters and reproduced every control decision. These exploratory results cover 45 training incidents with known onset, three order seeds at partial budgets and 15 service and fault groups. The intervals are unadjusted for multiple comparisons. This experiment used no validation, calibration or test telemetry.
 
 [Sprint 11](SPRINT_11.md) · [Paired protocol](docs/adr/0012-tt-retrain.md) · [Results at each budget](docs/examples/tt-retrain.json) · [Reproduce the refits](#reproduce-the-rcaeval-comparisons)
 
@@ -323,7 +350,7 @@ The curve measures uniform random acquisition. The experiment did not test an ad
 
 Each method used the same 41 CPU queries per incident. GraphSAGE also used sample order and the supplied pre-alert call graph. The other methods used summaries of the acquired samples. We supplied the fault onset to all methods, so BARO evaluates its localization score only. XGBoost tied for first place on eight incidents. Choosing uniformly among tied services would raise its expected top-1 from 33.3% to 34.4%.
 
-These are exploratory training-partition results. Five folds kept all repeats of each service and fault combination together. The intervals resample 15 such groups with predictions fixed. Validation, calibration and test telemetry remain sealed.
+These are exploratory training-partition results. Five folds kept all repeats of each service and fault combination together. The intervals resample 15 such groups with predictions fixed. This experiment used no validation, calibration or test telemetry.
 
 [Sprint 08](SPRINT_08.md) · [Comparison protocol](docs/adr/0009-tt-baselines.md) · [Settings](configs/tt-baselines.json) · [Reproduce the results](#reproduce-the-rcaeval-comparisons)
 
@@ -339,7 +366,7 @@ These are exploratory training-partition results. Five folds kept all repeats of
 
 Local GraphSAGE gained ten correct first choices and lost three against matched transfer. Its advantage was **15.6 percentage points** with a paired 95% group bootstrap interval of **0.0 to 31.1**. Local training helped on this sample, though the interval reaches zero. The locally trained model still missed 28 first choices. Differences in training domain alone cannot explain all the errors.
 
-Among locally trained models, GraphSAGE placed the root in the top three in 26 incidents versus 20 without edges. Its top-1 advantage was 6.7 points (−4.4 to +17.8). The graph's contribution remains uncertain. These comparisons reuse 15 training configurations at known onset. The validation, calibration and test partitions remain sealed.
+Among locally trained models, GraphSAGE placed the root in the top three in 26 incidents versus 20 without edges. Its top-1 advantage was 6.7 points (−4.4 to +17.8). The graph's contribution remains uncertain. These comparisons reuse 15 training configurations at known onset. This experiment used only the training partition.
 
 [Sprint 07](SPRINT_07.md) · [Paired protocol](docs/adr/0008-in-domain.md) · [Top-3, MRR and intervals](docs/examples/in-domain.json)
 
@@ -355,7 +382,7 @@ Among locally trained models, GraphSAGE placed the root in the top three in 26 i
 
 All eight correct first choices from GraphSAGE were also correct without messages. The paired difference was **−11.1 percentage points** with a 95% group bootstrap interval of **−20.0 to −4.4**. Randomizing neighbors while preserving the number of incoming and outgoing links changed the total by one correct case. This diagnostic leaves the reason for the gap unresolved.
 
-The target has 41 candidate services. Only 27 appeared in traces, and two incidents had no eligible pre-alert links. All candidates and incidents remained in the comparison. This pilot uses the training partitions of two systems and known onset. Validation, calibration and test telemetry remain sealed. The ten-query results below come from a smaller inventory on a different system.
+The target has 41 candidate services. Only 27 appeared in traces, and two incidents had no eligible pre-alert links. All candidates and incidents remained in the comparison. This pilot uses the training partitions of two systems and known onset. This experiment used no validation, calibration or test telemetry. The ten-query results below come from a smaller inventory on a different system.
 
 [Sprint 06](SPRINT_06.md) · [Transfer protocol](docs/adr/0007-transfer.md) · [Service inventory and checksums](configs/transfer.json)
 
@@ -372,7 +399,7 @@ GraphSAGE gained three correct first choices and lost two. The paired top-1 diff
 
 The [dataset audit](docs/examples/graph-inventory.json) found traces in 240 of 735 indexed cases. We selected RE2-OB for its trace coverage and familiar ten-service inventory. A fixed snapshot uses calls completed in the 32 seconds before known onset. In 44 cases the graph covered seven services. In one case it covered three. All ten remained eligible. Call direction describes observed traffic and does not establish fault propagation.
 
-The two models share a temporal encoder and two 64-unit layers. GraphSAGE aggregates callers and callees separately, weighted by observed call counts. The control disables both message paths. Five grouped folds and three seeds produced one ranking per model and incident. The snapshot is supplied upfront, with its size reported separately from CPU queries. Validation, calibration and test telemetry remain sealed.
+The two models share a temporal encoder and two 64-unit layers. GraphSAGE aggregates callers and callees separately, weighted by observed call counts. The control disables both message paths. Five grouped folds and three seeds produced one ranking per model and incident. The snapshot is supplied upfront, with its size reported separately from CPU queries. This experiment used no validation, calibration or test telemetry.
 
 [Sprint 05](SPRINT_05.md) · [Graph protocol](docs/adr/0006-graph.md) · [Frozen settings and checksums](configs/graph.json)
 
@@ -475,6 +502,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Validation and missing telemetry
+
+```sh
+faultlens validation --fetch
+python -m pytest -q checks/test_validation_public.py
+```
+
+A clean run needs 1.72 GB of pinned training and validation data (475 MB beyond Sprint 21). Omit `--fetch` for offline replay with a verified cache. Inspect `artifacts/validation/eval.json` for results by system, group, budget and outage, including paired intervals and the two prespecified checks. The `transfer_data` manual CI option also runs this audit. Keep raw telemetry, individual traces, masks and predictions local.
 
 ### RE2 · Adaptive stopping
 
