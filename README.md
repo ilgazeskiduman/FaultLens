@@ -4,7 +4,30 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 18 results](docs/examples/tt-adaptive.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 19 results](docs/examples/network.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can call timing recover the four packet-loss misses?
+
+**At eight queries, Network ranked the faulty service first in all six Route and Train packet-loss incidents. Sprint 18 Relay found two.** Moving two trace queries earlier also cost two Order diagnoses, one delay and one packet loss. A ninth query restored both by measuring the relay service's own spans.
+
+The dataset has no direct packet-loss counter. For a caller span with one nested remote call, FaultLens subtracts the callee's processing time from the caller's duration. The gap can include network delay, client work and queuing. A large peak contributes to the callee's score only when the median gap also rises. Each query costs one credit.
+
+| System and queries | Relay top-1 | Network purchases, gap score off | Network top-1 |
+| --- | ---: | ---: | ---: |
+| Train Ticket · 8 | 41/45 | 38/45 | **43/45 (95.56%)** |
+| Train Ticket · 9 | 42/45 | 40/45 | **45/45 (100%)** |
+| Train Ticket · 10 | 43/45 | 41/45 | **45/45 (100%)** |
+| Online Boutique · 8 | 25/45 | 25/45 | **26/45 (57.78%)** |
+| Online Boutique · 9 | 24/45 | 25/45 | **26/45 (57.78%)** |
+| Online Boutique · 10 | 23/45 | 25/45 | **29/45 (64.44%)** |
+
+**Transfer was limited.** With unchanged rules and local historical profiles, Network gained one Online Boutique diagnosis at eight queries. Neither policy reached the email service in any of its nine failures. At ten queries, Network gained nine diagnoses and lost three relative to Relay. All three losses were checkout delays.
+
+These are training replays at known onset. The six Train Ticket loss cases informed the design. The five historical roles covered every injected service there, compared with four of five in Online Boutique. The perfect Train Ticket result needs independent validation. Only the eight-query Train Ticket control is the original Sprint 18 benchmark. The other controls run the same rule on a second system or extend its query sequence.
+
+![Top-1 changes against Relay at matched query budgets on Train Ticket and Online Boutique, with intervals over five held services.](docs/examples/network.svg)
+
+[Sprint 19](SPRINT_19.md) · [Policy and measurement](docs/adr/0020-network.md) · [Costs and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can eight queries reach both Travel and Order?
 
@@ -409,6 +432,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Network evidence across two systems
+
+```sh
+faultlens network --fetch
+python -m pytest -q checks/test_network_public.py
+```
+
+The command verifies the pinned Train Ticket and Online Boutique training files (about 1.25 GB), rebuilds both CPU histories and checks the eight-query Relay predictions against Sprint 18. Omit `--fetch` with a verified cache. Open `artifacts/network/eval.json` for aggregate results and `artifacts/network/network.svg` for the paired comparison. The manual CI option `transfer_data` includes the public replay. Keep individual traces and predictions local.
 
 ### RE2-TT · Adaptive telemetry acquisition
 

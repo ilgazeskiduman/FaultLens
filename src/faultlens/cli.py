@@ -124,8 +124,17 @@ def main() -> None:
         "--relay-check", action="store_true", help="Run the separate eight-query relay follow-up"
     )
     adaptive.add_argument("--fetch", action="store_true", help="Fetch missing training files")
+    net = commands.add_parser(
+        "network", help="Compare call-gap probes on Train Ticket and Online Boutique"
+    )
+    net.add_argument("--out", type=Path, default=Path("artifacts/network"))
+    net.add_argument("--fetch", action="store_true", help="Fetch missing training files")
     args = parser.parse_args()
-    if args.command == "tt-adaptive":
+    if args.command == "network":
+        from .network_eval import run_network
+
+        result = run_network(args.out, args.fetch)
+    elif args.command == "tt-adaptive":
         from .tt_adaptive import run_adaptive
 
         folder = "tt-relay" if args.relay_check else "tt-adaptive"
