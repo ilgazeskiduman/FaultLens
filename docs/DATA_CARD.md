@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 20 · Low-traffic service coverage
+
+The [coverage comparison](adr/0021-coverage.md) reuses the pinned Sprint 19 RE2-OB and RE2-TT training data, license and 32-second windows before and after known onset. Each service profile uses the other 36 training incidents' pre-alert calls and paid CPU medians. The nine incidents with the held root stay out of that profile. A service can still appear as an ordinary candidate in the historical graphs.
+
+Email coverage and packet-loss examples motivated the new selection and scoring rules. The burst score accepts three populated post-alert seconds with at least four pre-alert seconds. The original median-based gap score still requires four per half. A high gap can also arise from upstream delay or other application work. No missing seconds are imputed. The policy has no service-name or system-name conditions.
+
+An additional selection check independently drops historical directed edges with 20% probability across 20 seeds and recomputes the profiles. It keeps CPU history fixed and does not simulate changes to telemetry values. Repeated edge removals share the same 90 incidents. Both applications informed the design. Validation, calibration and test remain sealed.
+
 ## Sprint 19 · Call gaps on two systems
 
 The [network study](adr/0020-network.md) uses the same pinned RE2-TT and RE2-OB training files and license as the earlier transfer study. It retains 41 Train Ticket and 10 Online Boutique candidates. Each system contributes 45 incidents in five held-service folds. Only the other 36 incidents supply the historical CPU medians and pre-alert graph profile for each fold. Service IDs join observations within a system. No thresholds were refit on Online Boutique.

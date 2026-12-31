@@ -14,6 +14,7 @@ import numpy as np
 
 from . import (
     adaptive,
+    coverage,
     graph_data,
     multimodal,
     network,
@@ -54,9 +55,11 @@ def acquire(
     order: tuple[UUID, ...],
     stream: BinaryIO,
     cfg: Row,
+    added: tuple[UUID, ...] = (),
 ) -> Episode:
     if (
-        schedule.policy not in ("network", "relay")
+        schedule.policy not in ("network", "relay", "coverage")
+        or (added and schedule.policy != "coverage")
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(b.spec.allowed_service_ids)
@@ -66,14 +69,25 @@ def acquire(
     b.advance(b.spec.horizon_end)
     actions = {(q.service_id, q.feature): q for q in b.available_actions()}
     for _ in range(schedule.budget):
-        key = network.next_query(
-            order,
-            b.evidence,
-            network=schedule.policy == "network",
-            minimum=cfg["min_trace_seconds"],
-            ratio=cfg["ratio"],
-            weak_cpu=cfg["weak_cpu_ratio"],
-        )
+        if added:
+            key = coverage.next_query(
+                order,
+                added,
+                b.evidence,
+                minimum=cfg["min_trace_seconds"],
+                after=cfg["burst_minimum_after"],
+                floor=cfg["peak_floor_ms"],
+                ratio=cfg["burst_ratio"],
+            )
+        else:
+            key = network.next_query(
+                order,
+                b.evidence,
+                network=schedule.policy != "relay",
+                minimum=cfg["min_trace_seconds"],
+                ratio=cfg["ratio"],
+                weak_cpu=cfg["weak_cpu_ratio"],
+            )
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid network purchase")
@@ -83,7 +97,7 @@ def acquire(
 
 
 def replay(
-    out: Path, cfg: Row, system: System, target: Row, fetch: bool
+    out: Path, cfg: Row, system: System, target: Row, fetch: bool, *, coverage_study: bool = False
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -103,11 +117,18 @@ def replay(
             order = adaptive.role_order(
                 profiles[case.fold], tuple(rng.sample(system.nodes, len(system.nodes)))
             )
-            for arm in ("relay", "network"):
+            for arm in ("network", "coverage") if coverage_study else ("relay", "network"):
+                added = (
+                    coverage.leaves(order, profiles[case.fold], cfg["extra_leaves"])
+                    if arm == "coverage"
+                    else ()
+                )
                 prefix: tuple[str, ...] = ()
                 for budget in cfg["budgets"]:
                     schedule = Schedule(policy=arm, budget=budget, seed=cfg["seed"])
-                    e = acquire(create(budget), case.group, case.fold, schedule, order, stream, cfg)
+                    e = acquire(
+                        create(budget), case.group, case.fold, schedule, order, stream, cfg, added
+                    )
                     ids = tuple(r.evidence_id for r in e.evidence)
                     if ids[: len(prefix)] != prefix:
                         raise ValueError("non-nested purchases")
@@ -117,7 +138,13 @@ def replay(
 
 
 def evaluate(
-    out: Path, cfg: Row, system: System, cases: list[Case], episodes: list[Episode]
+    out: Path,
+    cfg: Row,
+    system: System,
+    cases: list[Case],
+    episodes: list[Episode],
+    *,
+    coverage_study: bool = False,
 ) -> list[Row]:
     labels = {c.incident: c.root for c in cases}
     families = {c.incident: c.name.split("_")[-2] for c in cases}
@@ -133,9 +160,22 @@ def evaluate(
                 cfg["median_ratio"],
                 cfg["peak_floor_ms"],
             )
-            scores = {"multimodal": base[None, :]}
-            if e.schedule.policy == "network":
+            scores = {} if coverage_study else {"multimodal": base[None, :]}
+            if e.schedule.policy in ("network", "coverage"):
                 scores["with-gap"] = (base + extra)[None, :]
+            revised = extra
+            if e.schedule.policy == "coverage":
+                revised = coverage.bonus(
+                    system.nodes,
+                    e.evidence,
+                    extra,
+                    minimum=cfg["min_trace_seconds"],
+                    after=cfg["burst_minimum_after"],
+                    floor=cfg["peak_floor_ms"],
+                    ratio=cfg["burst_ratio"],
+                    scale=cfg["burst_scale"],
+                )
+                scores["with-burst"] = (base + revised)[None, :]
             batch = record_predictions(
                 stream, [e], scores, labels, tuple(scores), system.nodes, audit_ties=True
             )
@@ -155,6 +195,15 @@ def evaluate(
                     bonuses=int(np.count_nonzero(extra)),
                     root_queried=any(v.query.service_id == root for v in e.evidence),
                 )
+                if r["method"] == "with-burst":
+                    r["bonuses"] = int(np.count_nonzero(revised))
+                    r["unsupported"] = sum(
+                        v.summary.before_count < cfg["min_trace_seconds"]
+                        or v.summary.after_count < cfg["burst_minimum_after"]
+                        for v in gaps
+                    )
+                if coverage_study:
+                    r["distinct"] = len({v.query.service_id for v in e.evidence})
                 rows.append(r)
     return rows
 

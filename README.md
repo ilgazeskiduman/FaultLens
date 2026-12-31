@@ -4,7 +4,30 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 19 results](docs/examples/network.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 20 results](docs/examples/coverage.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can a low-traffic service get a diagnosis in eight queries?
+
+**Online Boutique's email service went from 0/9 to 9/9 for both coverage and correct first diagnoses.** In Sprint 19 it ranked seventh in the historical query order. Network stopped at five distinct services and spent the remaining credits on follow-up measurements.
+
+Sprint 20 finds the service with the most historical neighbors. It then looks for regular callees of that hub that rarely call other services. It buys CPU measurements for up to two omitted services, starting with the one with the lowest historical CPU load. In Online Boutique those slots went to email and payment. With the old score, the extra measurements recovered all six email disk and memory incidents. A new score for brief spikes in call duration outside the receiving service recovered the three packet-loss incidents.
+
+| System and queries | Sprint 19 Network | New purchases, old score | New purchases and burst score |
+| --- | ---: | ---: | ---: |
+| Online Boutique · 8 | 26/45 | 36/45 | **39/45 (86.67%)** |
+| Online Boutique · 9 | 26/45 | 39/45 | **42/45 (93.33%)** |
+| Online Boutique · 10 | 29/45 | 39/45 | 41/45 (91.11%) |
+| Train Ticket · 8 | 43/45 | 43/45 | 43/45 (95.56%) |
+| Train Ticket · 9 | 45/45 | 45/45 | 45/45 (100%) |
+| Train Ticket · 10 | 45/45 | 45/45 | 44/45 (97.78%) |
+
+**Nine queries gave the highest observed top-1 accuracy on both systems.** The ninth query checked whether checkout also showed a spike and recovered all three checkout delays. The tenth recovered three product catalog losses but displaced four correct recommendation diagnoses. Train Ticket already covered its regular terminal services. Its purchases stayed unchanged, and the burst score cost one Travel diagnosis at ten.
+
+**How stable is coverage?** We repeated service selection 20 times, dropping each historical call edge with 20% probability. Email remained in the selected set for all nine failures in 18 runs and disappeared in two. These simulations measure coverage only. Both systems use previously inspected training data, known onset and local historical profiles. The results need confirmation on independent incidents.
+
+![Paired change in top-1 accuracy against Sprint 19 at eight, nine and ten credits on both systems.](docs/examples/coverage.svg)
+
+[Sprint 20](SPRINT_20.md) · [Policy design](docs/adr/0021-coverage.md) · [Costs and checks](docs/STATUS.md) · [Reproduce the comparison](#reproduce-the-rcaeval-comparisons)
 
 ## Can call timing recover the four packet-loss misses?
 
@@ -432,6 +455,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Low-traffic service coverage
+
+```sh
+faultlens coverage --fetch
+python -m pytest -q checks/test_coverage_public.py
+```
+
+Omit `--fetch` with a verified cache. This command uses the pinned Train Ticket and Online Boutique training subsets (about 1.25 GB), recreates both histories and verifies 270 Sprint 19 control replays. Open `artifacts/coverage/eval.json` for coverage, service results, costs and edge removal runs. The chart is `artifacts/coverage/coverage.svg`. The manual CI option `transfer_data` includes this audit. Keep individual traces, profiles and predictions local.
 
 ### RE2 · Network evidence across two systems
 

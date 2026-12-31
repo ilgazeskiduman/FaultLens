@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       transfer_data:
-        description: Verify transfer and network probes on both RE2 systems (1.25 GB)
+        description: Verify transfer, network probes and coverage on both RE2 systems (1.25 GB)
         type: boolean
         default: false
       in_domain_data:
@@ -105,6 +105,9 @@ jobs:
         run: |
           faultlens transfer --fetch
           python -m pytest -q checks/test_transfer_public.py checks/test_network_public.py
+      - name: Check low-traffic service coverage and burst scoring
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: python -m pytest -q checks/test_coverage_public.py
       - name: Verify paired Train Ticket training and transfer
         if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
         run: |

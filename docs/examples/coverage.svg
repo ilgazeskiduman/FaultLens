@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="483" viewBox="0 0 920 483">
+<title>RE2 training cases. Paired top-1 difference in percentage points.</title>
+<rect width="100%" height="100%" fill="#f6f9fc"/>
+<g font-family="Segoe UI, sans-serif" fill="#14263c">
+<text x="26" y="35" font-size="21" font-weight="600">Top-1 difference · Coverage with burst scoring versus Network</text>
+<text x="26" y="61" font-size="14">RE2 training · Known onset · 45 incidents per system · Equal budgets</text>
+<g font-size="14" fill="#415873">
+<text x="26" y="97">System / queries</text>
+<text x="669" y="97">Difference [95% interval]</text>
+<text x="215.0" y="97" text-anchor="middle">-70 pp</text>
+<path d="M215.0 107V422" stroke="#d2dce6" stroke-dasharray="4 3"/>
+<text x="415.0" y="97" text-anchor="middle">0 pp</text>
+<path d="M415.0 107V422" stroke="#64748b" stroke-dasharray="4 3"/>
+<text x="615.0" y="97" text-anchor="middle">70 pp</text>
+<path d="M615.0 107V422" stroke="#d2dce6" stroke-dasharray="4 3"/>
+</g><g font-size="15">
+<text x="26" y="140">RE2-OB / 8</text>
+<path d="M415.00 135H611.83 M415.00 129v12 M611.83 129v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="497.54" cy="135" r="6" fill="#08796a"/>
+<text x="669" y="140">+28.9 [+0.0, +68.9] pp</text>
+<text x="26" y="191">RE2-OB / 9</text>
+<path d="M434.05 186H611.83 M434.05 180v12 M611.83 180v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="516.59" cy="186" r="6" fill="#08796a"/>
+<text x="669" y="191">+35.6 [+6.7, +68.9] pp</text>
+<text x="26" y="242">RE2-OB / 10</text>
+<path d="M364.21 237H605.48 M364.21 231v12 M605.48 231v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="491.19" cy="237" r="6" fill="#08796a"/>
+<text x="669" y="242">+26.7 [-17.8, +66.7] pp</text>
+<text x="26" y="293">RE2-TT / 8</text>
+<path d="M415.00 288H415.00 M415.00 282v12 M415.00 282v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="415.00" cy="288" r="6" fill="#08796a"/>
+<text x="669" y="293">+0.0 [+0.0, +0.0] pp</text>
+<text x="26" y="344">RE2-TT / 9</text>
+<path d="M415.00 339H415.00 M415.00 333v12 M415.00 333v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="415.00" cy="339" r="6" fill="#08796a"/>
+<text x="669" y="344">+0.0 [+0.0, +0.0] pp</text>
+<text x="26" y="395">RE2-TT / 10</text>
+<path d="M395.95 390H415.00 M395.95 384v12 M415.00 384v12" stroke="#08796a" stroke-width="2.5"/>
+<circle cx="408.65" cy="390" r="6" fill="#08796a"/>
+<text x="669" y="395">-2.2 [-6.7, +0.0] pp</text>
+<text x="26" y="452" fill="#415873" font-size="14">Paired intervals resample five held services. Top-1 counts correct first diagnoses.</text>
+</g></g></svg>
