@@ -86,7 +86,10 @@ class ReplayProvider:
                 "RE2-OB": (RE2_CPU, RE2_FEATURES),
                 "RE2-TT": (RE2_CPU, TT_MULTI, RE2_FEATURES),
             }
-            if spec.split_id != "train" or catalogue not in allowed.get(spec.system_id, ()):
+            validation = spec.split_id == "validation" and catalogue == RE2_FEATURES
+            if (spec.split_id != "train" and not validation) or catalogue not in allowed.get(
+                spec.system_id, ()
+            ):
                 raise ValueError("unsupported replay scope")
             self._version = SOURCES[spec.system_id]
         self._prices = TARIFF if catalogue is None else {f: 1 for f in catalogue}

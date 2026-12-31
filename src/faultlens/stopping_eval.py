@@ -66,11 +66,11 @@ def evaluate(
     return rows
 
 
-def pair(rows: list[Row], cap: int, control: int) -> list[tuple[Row, Row]]:
+def pair(rows: list[Row], cap: int, control: int, *, expected: int = 45) -> list[tuple[Row, Row]]:
     def index(policy: str, budget: int) -> dict[str, Row]:
         sample = [r for r in rows if r["policy"] == policy and r["budget"] == budget]
         by_id = {r["incident_id"]: r for r in sample}
-        if len(sample) != 45 or len(by_id) != 45:
+        if len(sample) != expected or len(by_id) != expected:
             raise ValueError("incomplete stopping cohort")
         for r in sample:
             if (

@@ -28,15 +28,16 @@ def protocol() -> Row:
     return {**tt_explore.protocol(), **cfg, "policies": cfg["arms"]}
 
 
-def load_profiles(
+def training_medians(
     raw: bytes, cases: list[graph_data.Case], nodes: tuple[UUID, ...]
-) -> tuple[dict[int, dict[UUID, float]], list[Row]]:
-    """Project only paid pre-onset medians. Fit each profile on the other four folds."""
+) -> dict[UUID, dict[UUID, float]]:
+    """Project only pre-onset CPU medians from paid training evidence."""
     observations: dict[UUID, dict[UUID, float]] = {}
     for case, line in zip(cases, raw.splitlines(), strict=True):
         trace = json.loads(line)
         if (
-            trace["spec"]["incident_id"] != str(case.incident)
+            case.split != "train"
+            or trace["spec"]["incident_id"] != str(case.incident)
             or trace["spec"]["split_id"] != "train"
             or case.incident in observations
             or trace["schedule"]["policy"] != "fixed"
@@ -64,6 +65,13 @@ def load_profiles(
         if values.keys() != set(nodes):
             raise ValueError("incomplete training snapshot")
         observations[case.incident] = values
+    return observations
+
+
+def load_profiles(
+    raw: bytes, cases: list[graph_data.Case], nodes: tuple[UUID, ...]
+) -> tuple[dict[int, dict[UUID, float]], list[Row]]:
+    observations = training_medians(raw, cases, nodes)
     profiles = {}
     audit = []
     for fold in range(5):

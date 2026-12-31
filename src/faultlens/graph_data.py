@@ -1,4 +1,4 @@
-"""Trusted RCAEval Parquet inventory and RE2-OB training downloads."""
+"""Trusted RCAEval Parquet inventory and pinned RE2 training and validation downloads."""
 
 import hashlib
 import json
@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import sleep
+from typing import Literal
 from urllib.error import URLError
 from urllib.request import urlopen
 from uuid import UUID
@@ -16,7 +17,7 @@ from uuid import UUID
 import duckdb
 
 from .benchmark import Row
-from .contracts import RE2_FEATURES, Budget, DependencyEdge, IncidentSpec, Sample
+from .contracts import RE2_FEATURES, Budget, DependencyEdge, Feature, IncidentSpec, Sample
 from .re1 import opaque
 from .replay import RE2_CPU, TT_MULTI, EvidenceBroker, ReplayProvider
 from .training import HALF, INVENTORY, SERVICES
@@ -52,7 +53,7 @@ def verified(name: str, cfg: Row, fetch: bool) -> Path:
                     raise RuntimeError(f"download failed for {name}") from None
                 sleep(2**attempt)
     else:
-        raise FileNotFoundError("missing graph data, run faultlens graph --fetch")
+        raise FileNotFoundError("missing graph data, rerun the experiment with --fetch")
     if len(raw) != entry["size"] or hashlib.sha256(raw).hexdigest() != entry["sha256"]:
         raise ValueError(f"checksum mismatch for {name}")
     if not path.exists():
@@ -74,6 +75,7 @@ class Case:
     group: UUID
     fold: int
     root: UUID
+    split: Literal["train", "validation"] = "train"
 
     @property
     def incident(self) -> UUID:
@@ -115,8 +117,14 @@ def root_folds(cases: list[Case], system: System) -> list[Case]:
 
 
 def inventory(
-    db: duckdb.DuckDBPyConnection, cfg: Row, system: System = BOUTIQUE
+    db: duckdb.DuckDBPyConnection,
+    cfg: Row,
+    system: System = BOUTIQUE,
+    *,
+    split: Literal["train", "validation"] = "train",
 ) -> tuple[list[Row], list[Case]]:
+    if split not in ("train", "validation"):
+        raise ValueError("sealed partition")
     path = str(verified("cases.parquet", cfg, False))
     rows = db.execute(
         """
@@ -147,7 +155,7 @@ def inventory(
         col = (faults.index(fault) - i) % 6
         if name != f"{prefix}_{service}_{fault}_{rep}" or rep not in (1, 2, 3):
             raise ValueError("case key drift")
-        if cfg["split_by_rotated_fault"][col] != "train":
+        if cfg["split_by_rotated_fault"][col] != split:
             continue
         selected.append(
             Case(
@@ -156,6 +164,7 @@ def inventory(
                 opaque("group", f"{system.name}/{i}/{col}"),
                 (i + 2 * col) % 5,
                 system.nodes[system.services.index(service)],
+                split,
             )
         )
     expected = {
@@ -163,10 +172,11 @@ def inventory(
     }
     if (
         expected | {"cases.parquet"} != set(cfg["files"])
-        or Counter(c.fold for c in selected) != Counter({i: 9 for i in range(5)})
+        or Counter(c.fold for c in selected)
+        != Counter({i: 9 if split == "train" else 3 for i in range(5)})
         or set(Counter(c.group for c in selected).values()) != {3}
     ):
-        raise ValueError("training manifest mismatch")
+        raise ValueError(f"{split} manifest mismatch")
     return summary, selected
 
 
@@ -224,15 +234,19 @@ def broker_factory(
     *,
     extra: tuple[Sample, ...] | None = None,
     network: bool = False,
+    missing: frozenset[tuple[UUID, Feature]] = frozenset(),
+    hide_graph: bool = False,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
-    graph = topology(db, folder / "traces.parquet", case.onset, system)
+    if (missing or hide_graph) and case.split != "validation":
+        raise ValueError("masks require validation")
+    graph = () if hide_graph else topology(db, folder / "traces.parquet", case.onset, system)
     boundary = datetime.fromtimestamp(case.onset, UTC)
     spec = IncidentSpec(
         incident_id=case.incident,
         system_id=system.name,
-        split_id="train",
+        split_id=case.split,
         history_start=boundary - timedelta(seconds=HALF),
         alert_time_utc=boundary,
         horizon_end=boundary + timedelta(seconds=HALF),
@@ -272,6 +286,10 @@ def broker_factory(
         ):
             raise ValueError("invalid RE2 channels")
         samples.extend(extra)
+    if missing:
+        if any(n not in system.nodes or f not in catalogue for n, f in missing):
+            raise ValueError("unknown masked channel")
+        samples = [s for s in samples if (s.service_id, s.feature) not in missing]
     provider = ReplayProvider(spec, tuple(samples), catalogue=catalogue)
 
     def create(budget: int) -> EvidenceBroker:
