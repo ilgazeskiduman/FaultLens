@@ -1,0 +1,11 @@
+# 0022 · Stop on a clear or persistent CPU-supported leader
+
+Sprint 20 gained three correct diagnoses but lost five when moving from nine to ten purchases. The training results motivated an exploratory stop rule. It uses the current Sprint 20 score, with no calibration or new fitting. CPU change is a direct local signal. A large call gap alone can reflect a shared delay and still needs its follow-up.
+
+## Rule fixed before the comparison
+
+Use the original seed, histories, incident groups, tariffs, ranking and query order in each system. Replay separate fixed and adaptive brokers at caps 8, 9 and 10. Check only after at least six purchases and after all planned initial CPU windows (five plus any extra leaves) are observed. Keep buying when any required CPU measurement is unavailable. A unique top scorer must have a direct CPU component of at least log(6), twice the Sprint 19 weak CPU ratio before taking logs. Stop if its total score leads by at least log(2), or if it remains the same qualifying leader for three consecutive checks with newly observed evidence. A tie, weak leader or unavailable new result resets the streak. Always stop at the cap. The ranking thresholds have no probability interpretation.
+
+Make the decision before requesting the next action. Record each check and the real unspent budget. Do not refund an observed result, truncate a full run after scoring or revise the selected leader. Verify prefix equality and the pinned projection of 270 fixed Sprint 20 rows. The primary comparison uses adaptive cap nine versus fixed nine, the best common budget in the prior study. Report the other matched caps regardless of performance. Also compare adaptive cap ten directly with fixed nine and quantify how many ninth-query successes overturned by the tenth are protected and how many tenth-query gains survive.
+
+Use the same 45 training incidents per system and five held-root profiles. Resample held services for paired descriptive cost and top-1 intervals. Report both early losses and gains. Query savings count broker purchases. Offline adapter work, control replays and historical profiles must be reported separately. This is a training-only heuristic. Freeze and validate any release rule independently before calibration. Do not open validation, calibration or test here.

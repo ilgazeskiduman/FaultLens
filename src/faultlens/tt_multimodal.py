@@ -95,18 +95,45 @@ def acquire(
 
 
 def finish_acquisition(
-    b: EvidenceBroker, group: UUID, fold: int, schedule: Schedule, stream: BinaryIO, minimum: int
+    b: EvidenceBroker,
+    group: UUID,
+    fold: int,
+    schedule: Schedule,
+    stream: BinaryIO,
+    minimum: int,
+    *,
+    checks: list[Row] | None = None,
 ) -> Episode:
-    budget = schedule.budget
-    if len(b.evidence) != budget or b.total.credits != budget or b.total.queries != budget:
+    count = len(b.evidence)
+    left = schedule.budget - count
+    if (
+        left < 0
+        or b.total.credits != count
+        or b.total.queries != count
+        or b.remaining.credits != left
+        or b.remaining.queries != left
+    ):
         raise ValueError("incomplete acquisition")
-    trace = {
+    if schedule.policy == "stop":
+        if (
+            not checks
+            or len(checks) != count
+            or (left and checks[-1]["reason"] not in ("margin", "persistent"))
+        ):
+            raise ValueError("missing stop decision")
+    elif left or checks is not None:
+        raise ValueError("incomplete acquisition")
+    trace: Row = {
         "spec": b.spec.wire(),
         "schedule": schedule.wire(),
         "graph": [e.wire() for e in b.graph],
         "evidence": [r.wire() for r in b.evidence],
         "ledger": [e.wire() for e in b.ledger],
     }
+    if checks is not None:
+        trace.update(
+            checks=checks, unspent=left, termination=checks[-1]["reason"] if left else "cap"
+        )
     stream.write(encoded(trace) + b"\n")
     paid = tuple(r for r in b.evidence if r.query.feature != "call-gap")
     x = multimodal.features(b.spec.allowed_service_ids, paid, minimum)

@@ -6,7 +6,7 @@ from pathlib import Path
 from random import Random
 from statistics import fmean
 from time import perf_counter
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 from uuid import UUID
 
 import duckdb
@@ -18,6 +18,7 @@ from . import (
     graph_data,
     multimodal,
     network,
+    stopping,
     transfer,
     tt_adaptive,
     tt_baselines,
@@ -47,6 +48,22 @@ def protocol() -> Row:
     return {**tt_adaptive.protocol(), **cfg}
 
 
+def stopping_rule(cfg: Row) -> stopping.Rule:
+    """Only numeric settings cross from the trusted runner to the stop policy."""
+    return stopping.Rule(
+        min_trace_seconds=cfg["min_trace_seconds"],
+        median_ratio=cfg["median_ratio"],
+        peak_floor_ms=cfg["peak_floor_ms"],
+        burst_minimum_after=cfg["burst_minimum_after"],
+        burst_ratio=cfg["burst_ratio"],
+        burst_scale=cfg["burst_scale"],
+        earliest=cfg["earliest"],
+        cpu_ratio=cfg["cpu_ratio"],
+        margin_ratio=cfg["margin_ratio"],
+        streak=cfg["streak"],
+    )
+
+
 def acquire(
     b: EvidenceBroker,
     group: UUID,
@@ -58,8 +75,8 @@ def acquire(
     added: tuple[UUID, ...] = (),
 ) -> Episode:
     if (
-        schedule.policy not in ("network", "relay", "coverage")
-        or (added and schedule.policy != "coverage")
+        schedule.policy not in ("network", "relay", "coverage", "stop")
+        or (added and schedule.policy not in ("coverage", "stop"))
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(b.spec.allowed_service_ids)
@@ -68,6 +85,9 @@ def acquire(
         raise ValueError("invalid network scope")
     b.advance(b.spec.horizon_end)
     actions = {(q.service_id, q.feature): q for q in b.available_actions()}
+    rule = stopping_rule(cfg) if schedule.policy == "stop" else None
+    last = stopping.Check(0)
+    checks = []
     for _ in range(schedule.budget):
         if added:
             key = coverage.next_query(
@@ -91,13 +111,32 @@ def acquire(
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid network purchase")
+        if rule is not None:
+            last = stopping.check(
+                b.spec.allowed_service_ids, order[:5] + added, b.evidence, last, rule
+            )
+            checks.append(last.wire())
+            if last.stop:
+                break
     return tt_multimodal.finish_acquisition(
-        b, group, fold, schedule, stream, cfg["min_trace_seconds"]
+        b,
+        group,
+        fold,
+        schedule,
+        stream,
+        cfg["min_trace_seconds"],
+        checks=checks if schedule.policy == "stop" else None,
     )
 
 
 def replay(
-    out: Path, cfg: Row, system: System, target: Row, fetch: bool, *, coverage_study: bool = False
+    out: Path,
+    cfg: Row,
+    system: System,
+    target: Row,
+    fetch: bool,
+    *,
+    study: Literal["network", "coverage", "stopping"] = "network",
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -109,6 +148,13 @@ def replay(
     raw = tt_fusion.pinned(history / "traces.jsonl", expected)
     profiles, fits = tt_adaptive.historical_roles(raw, cases, system.nodes)
     rng = Random(cfg["seed"])
+    arms: tuple[Literal["coverage", "stop", "relay", "network"], ...]
+    if study == "stopping":
+        arms = ("stop", "coverage")
+    elif study == "coverage":
+        arms = ("network", "coverage")
+    else:
+        arms = ("relay", "network")
     episodes = []
     with duckdb.connect(config={"threads": 2}) as db, (out / "traces.jsonl").open("ab") as stream:
         for case in cases:
@@ -117,10 +163,10 @@ def replay(
             order = adaptive.role_order(
                 profiles[case.fold], tuple(rng.sample(system.nodes, len(system.nodes)))
             )
-            for arm in ("network", "coverage") if coverage_study else ("relay", "network"):
+            for arm in arms:
                 added = (
                     coverage.leaves(order, profiles[case.fold], cfg["extra_leaves"])
-                    if arm == "coverage"
+                    if arm in ("coverage", "stop")
                     else ()
                 )
                 prefix: tuple[str, ...] = ()

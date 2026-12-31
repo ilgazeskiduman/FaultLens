@@ -27,6 +27,7 @@ class Schedule(Contract):
         "relay",
         "network",
         "coverage",
+        "stop",
     ]
     budget: int
     seed: int | None = None

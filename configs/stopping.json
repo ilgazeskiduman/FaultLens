@@ -1,0 +1,10 @@
+{
+  "protocol": "re2-adaptive-stop-v1",
+  "coverage_config_sha256": "aa98a13c35136fae7753c804d00d4e4a62d408f6bc65786e7c046d935bb80e86",
+  "control_sha256": "379c5f7f72a5502d4fbb84d5a1ed5e1da30c118aab53b903d37e04dc6b2e35c0",
+  "primary": "queries-and-top1-versus-fixed-nine",
+  "earliest": 6,
+  "cpu_ratio": 6,
+  "margin_ratio": 2,
+  "streak": 3
+}
