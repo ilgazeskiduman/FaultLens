@@ -1,6 +1,6 @@
 """Prioritize additional evidence only from the current paid prefix."""
 
-from math import log
+from math import log1p
 from uuid import UUID
 
 from . import coverage, multimodal
@@ -23,7 +23,8 @@ def priority(
     if (
         len(cpu) != 5 + bool(added)
         or any(r.availability != "observed" for r in cpu)
-        or max(map(multimodal.cpu_change, cpu)) >= log(weak_cpu)
+        # Match cpu_change at the exact boundary even when libm rounds log and log1p differently.
+        or max(map(multimodal.cpu_change, cpu)) >= log1p(weak_cpu - 1.0)
     ):
         return None
     hub, relay = order[:2]

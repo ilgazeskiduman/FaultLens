@@ -76,6 +76,16 @@ if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples
 python -m pytest -q tests checks/test_latency_public.py --tb=short --junitxml=artifacts/sprint23-wheel.xml
 ```
 
+### Cross-platform boundary check
+
+The first Linux CI run exposed a rounding difference between ln(3) and log1p(2) at exactly two units of CPU change. The new selector now uses log1p on both sides of that comparison. The threshold is unchanged. The synthetic test covers equality and a value just below it. We rechecked all 630 candidate prefixes. The 474 with complete initial CPU evidence contained no exact boundary and both formulas selected the same branches. The other 156 had missing initial CPU evidence. All 364 local offline tests passed again in 8.63 s, along with Ruff and mypy.
+
+```powershell
+python -m pytest -q --tb=short --junitxml=artifacts/sprint23-boundary.xml
+python -W error::RuntimeWarning -m faultlens.cli latency --out artifacts/latency-boundary | Out-Null
+if ((Get-FileHash artifacts/latency-boundary/eval.json).Hash -ne (Get-FileHash docs/examples/latency.json).Hash) {throw 'aggregate mismatch'}
+```
+
 **Next step** — Check how to distinguish relay delays from slow downstream calls in training and investigate the Auth packet loss. Keep future assessments on this validation cohort explicitly exploratory.
 
 # FaultLens · Sprint 22 reproducibility report

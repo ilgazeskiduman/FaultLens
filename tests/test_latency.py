@@ -123,6 +123,8 @@ def test_strong_cpu_and_missing_cpu(leaves: int) -> None:
     strong = simulate(10, leaves, cpu=10)
     assert len(strong.evidence) == (7 if leaves else 6)
     assert actions(simulate(10, leaves, cpu=3))[6][1] != "latency-90"
+    if leaves:
+        assert actions(simulate(10, leaves, cpu=2.999))[6][1] == "latency-90"
     missing = simulate(10, leaves, missing="re1_cpu")
     assert len(missing.evidence) == 10
     assert actions(missing)[6][1] != "latency-90"
