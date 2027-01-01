@@ -112,6 +112,20 @@ def masks(nodes: tuple[UUID, ...], hub: UUID, rng: Random, probability: float) -
     }
 
 
+def stress_masks(
+    nodes: tuple[UUID, ...], hub: UUID, draws: list[Random], probability: float
+) -> dict[str, Mask]:
+    if not draws or not 0 <= probability <= 1 or hub not in nodes:
+        raise ValueError("invalid stress masks")
+    conditions: dict[str, Mask] = {}
+    for i, rng in enumerate(draws):
+        sample = masks(nodes, hub, rng, probability)
+        conditions[f"channels-{i}"] = sample.pop("channel-loss")
+        if i == 0:
+            conditions.update(sample)
+    return conditions
+
+
 def replay(
     out: Path,
     cfg: Row,
@@ -120,11 +134,16 @@ def replay(
     fetch: bool,
     *,
     study: Literal[
-        "validation", "latency", "loss", "confidence", "corroborate", "stability"
+        "validation", "latency", "loss", "confidence", "corroborate", "stability", "resilience"
     ] = "validation",
     split: Literal["validation", "calibration"] = "validation",
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
-    if split == "calibration" and study not in ("confidence", "corroborate", "stability"):
+    if split == "calibration" and study not in (
+        "confidence",
+        "corroborate",
+        "stability",
+        "resilience",
+    ):
         raise ValueError("calibration requires frozen confidence replay")
     folder = out / system.name
     folder.mkdir(exist_ok=True)
@@ -136,7 +155,7 @@ def replay(
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
     arms: tuple[Literal["stop", "latency", "loss", "coverage", "corroborate"], ...]
-    if study == "stability":
+    if study in ("stability", "resilience"):
         arms = ("corroborate",)
     elif study == "corroborate":
         arms = ("loss", "corroborate")
@@ -148,6 +167,11 @@ def replay(
         arms = ("stop", "latency")
     else:
         arms = ("stop", "coverage")
+    draws = (
+        [Random(seed + (10000 if split == "calibration" else 0)) for seed in cfg["mask_seeds"]]
+        if study == "resilience"
+        else []
+    )
     audit = []
     with duckdb.connect(config={"threads": 2}) as db:
         _, cases = graph_data.inventory(db, validation, system, split=split)
@@ -161,14 +185,16 @@ def replay(
             required = set(order[:5] + added)
             child = (
                 loss.shared_terminal(order, roles)
-                if study in ("loss", "confidence", "corroborate", "stability")
+                if study in ("loss", "confidence", "corroborate", "stability", "resilience")
                 else None
             )
-            conditions: dict[str, Mask] = (
-                {"as-recorded": frozenset()}
-                if study in ("confidence", "corroborate", "stability")
-                else masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
-            )
+            conditions: dict[str, Mask]
+            if study == "resilience":
+                conditions = stress_masks(system.nodes, order[0], draws, cfg["channel_probability"])
+            elif study in ("confidence", "corroborate", "stability"):
+                conditions = {"as-recorded": frozenset()}
+            else:
+                conditions = masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
             audit.append(
                 dict(
                     incident_id=str(c.incident),
@@ -188,6 +214,7 @@ def replay(
                     network=True,
                     missing=mask,
                     hide_graph=scenario == "no-traces",
+                    calibration_stress=study == "resilience" and split == "calibration",
                 )
                 with (out / scenario / "traces.jsonl").open("ab") as stream:
                     for arm in arms:

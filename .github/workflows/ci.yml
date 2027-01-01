@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       transfer_data:
-        description: Verify RE2 transfer through ranking stability on train, validation and calibration (2.13 GB)
+        description: Verify RE2 transfer through resilience on train, validation and calibration (2.13 GB)
         type: boolean
         default: false
       in_domain_data:
@@ -130,6 +130,9 @@ jobs:
       - name: Audit ranking changes after additional purchases
         if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
         run: python -m pytest -q checks/test_stability_public.py
+      - name: Audit graph and telemetry loss with the frozen rankers
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: python -m pytest -q checks/test_resilience_public.py
       - name: Verify paired Train Ticket training and transfer
         if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
         run: |

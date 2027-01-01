@@ -236,10 +236,13 @@ def broker_factory(
     network: bool = False,
     missing: frozenset[tuple[UUID, Feature]] = frozenset(),
     hide_graph: bool = False,
+    calibration_stress: bool = False,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
-    if (missing or hide_graph) and case.split != "validation":
+    if calibration_stress and (case.split != "calibration" or not network):
+        raise ValueError("invalid calibration stress scope")
+    if (missing or hide_graph) and case.split != "validation" and not calibration_stress:
         raise ValueError("masks require validation")
     graph = () if hide_graph else topology(db, folder / "traces.parquet", case.onset, system)
     boundary = datetime.fromtimestamp(case.onset, UTC)

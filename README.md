@@ -4,7 +4,29 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 27 results](docs/examples/stability.json) · [Sprint 26 results](docs/examples/corroboration.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 28 results](docs/examples/resilience.json) · [Sprint 27 results](docs/examples/stability.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## How well does the diagnosis survive missing evidence?
+
+**Random channel loss had the largest effect.** With a cap of ten, Sprint 27 ranked the correct service first in 60/60 recorded incidents. Hiding each service and feature combination with 20% probability reduced accuracy to 71.3%. Removing the entire current graph alone cost one correct diagnosis.
+
+| Stress at cap 10 | Sprint 26 top-1 | Sprint 27 top-1 | Sprint 27 accuracy | Mean queries per incident |
+| --- | ---: | ---: | ---: | ---: |
+| As recorded | 59/60 | 60/60 | 100% | 7.67 |
+| 50% edge loss | 295/300 | 298/300 | 99.3% | 7.67 |
+| No current graph | 59/60 | 59/60 | 98.3% | 7.67 |
+| No current traces or graph | 50/60 | 50/60 | 83.3% | 8.17 |
+| Hub CPU missing | 47/60 | 47/60 | 78.3% | 10.00 |
+| 20% channel loss | 216/300 | 214/300 | 71.3% | 9.49 |
+| Both random losses | 216/300 | 215/300 | 71.7% | 9.49 |
+
+Sprint 28 tested both frozen rankings on 30 validation and 30 inspected calibration incidents. Rows with 300 observations replay those same cases under five masks. Both rankings shared each purchase. Missing responses still cost one credit. The release test remains sealed.
+
+**The Train fix has a tradeoff.** With no current graph, the original Train reversal returned. With random channel loss, the rule incorrectly discounted Travel's own delay in two masks of one incident. The tenth purchase corrected 12 answers but spoiled 13 in this condition.
+
+**Independent caller delays can look like a downstream queue.** In separate synthetic tests, the two faults produced identical observations. With an edge visible, Sprint 27 found the downstream cause in 9/9 examples and missed the independent caller stall in 9/9. Adding caller CPU or latency evidence restored 9/9 in each variant. These fixtures test the scoring rule in isolation.
+
+[Experiment](SPRINT_28.md) · [Mask design](docs/adr/0029-resilience.md) · [All caps, failures and uncertainty](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## When an extra query overturns a correct answer
 
@@ -595,6 +617,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Resilience to missing evidence
+
+```sh
+faultlens resilience --fetch
+python -m pytest -q checks/test_resilience_public.py
+```
+
+Omit `--fetch` for the verified 2.13 GB cache. The runner rebuilds its histories and purchases from pinned inputs. In `artifacts/resilience/eval.json`, use `metrics` for top-1 counts and costs, `changes` for paired differences and budget transitions, and `synthetic` for the separate delay experiment. Graph variants reuse the same trace, so adding every row's costs would double count purchases. The manual CI option `transfer_data` includes this audit. Keep individual masks, predictions, traces and fixtures local.
 
 ### RE2 · Ranking stability
 
