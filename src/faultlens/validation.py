@@ -7,6 +7,7 @@ from pathlib import Path
 from random import Random
 from statistics import fmean, median
 from time import perf_counter
+from typing import Literal
 from uuid import UUID
 
 import duckdb
@@ -15,6 +16,7 @@ from . import (
     adaptive,
     coverage,
     graph_data,
+    loss,
     multimodal,
     network,
     network_eval,
@@ -105,7 +107,13 @@ def masks(nodes: tuple[UUID, ...], hub: UUID, rng: Random, probability: float) -
 
 
 def replay(
-    out: Path, cfg: Row, system: System, training: Row, fetch: bool, *, latency_study: bool = False
+    out: Path,
+    cfg: Row,
+    system: System,
+    training: Row,
+    fetch: bool,
+    *,
+    study: Literal["validation", "latency", "loss"] = "validation",
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
     folder = out / system.name
     folder.mkdir(exist_ok=True)
@@ -116,6 +124,13 @@ def replay(
     validation = partition(training, cfg, system)
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
+    arms: tuple[Literal["stop", "latency", "loss", "coverage"], ...]
+    if study == "loss":
+        arms = ("latency", "loss")
+    elif study == "latency":
+        arms = ("stop", "latency")
+    else:
+        arms = ("stop", "coverage")
     audit = []
     with duckdb.connect(config={"threads": 2}) as db:
         _, cases = graph_data.inventory(db, validation, system, split="validation")
@@ -127,6 +142,7 @@ def replay(
             )
             added = coverage.leaves(order, roles, cfg["extra_leaves"])
             required = set(order[:5] + added)
+            child = loss.shared_terminal(order, roles) if study == "loss" else None
             conditions = masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
             audit.append(
                 dict(
@@ -149,12 +165,20 @@ def replay(
                     hide_graph=scenario == "no-traces",
                 )
                 with (out / scenario / "traces.jsonl").open("ab") as stream:
-                    for arm in ("stop", "latency") if latency_study else ("stop", "coverage"):
+                    for arm in arms:
                         previous: Episode | None = None
                         for cap in cfg["budgets"]:
                             schedule = Schedule(policy=arm, budget=cap, seed=cfg["seed"])
                             e = network_eval.acquire(
-                                create(cap), c.group, c.fold, schedule, order, stream, cfg, added
+                                create(cap),
+                                c.group,
+                                c.fold,
+                                schedule,
+                                order,
+                                stream,
+                                cfg,
+                                added,
+                                child,
                             )
                             if (
                                 previous is not None

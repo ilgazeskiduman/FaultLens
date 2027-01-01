@@ -9,7 +9,7 @@ from time import perf_counter
 
 import numpy as np
 
-from . import coverage_eval, graph_data, network_eval, stopping, transfer, tt_baselines
+from . import coverage_eval, graph_data, loss, network_eval, stopping, transfer, tt_baselines
 from .benchmark import Row, paired_interval
 from .contracts import digest
 from .folds import Episode
@@ -44,23 +44,39 @@ def evaluate(
 
 
 def score_paid(
-    out: Path, cfg: Row, system: System, cases: list[Case], episodes: list[Episode]
+    out: Path,
+    cfg: Row,
+    system: System,
+    cases: list[Case],
+    episodes: list[Episode],
+    *,
+    tail: loss.Tail | None = None,
 ) -> list[Row]:
     rule = network_eval.stopping_rule(cfg)
     scores = np.stack([stopping.scores(system.nodes, e.evidence, rule)[1] for e in episodes])
+    variants = {"with-burst": scores}
+    if tail is not None:
+        variants["with-tail"] = np.stack(
+            [
+                loss.adjust(system.nodes, e.evidence, v, tail)
+                for e, v in zip(episodes, scores, strict=True)
+            ]
+        )
     labels = {c.incident: c.root for c in cases}
     families = {c.incident: c.name.split("_")[-2] for c in cases}
     with (out / "predictions.jsonl").open("ab") as stream:
         rows = record_predictions(
             stream,
             episodes,
-            {"with-burst": scores},
+            variants,
             labels,
-            ("with-burst",),
+            tuple(variants),
             system.nodes,
             audit_ties=True,
+            validation=cases[0].split == "validation",
         )
-    for r, e in zip(rows, episodes, strict=True):
+    decisions = (e for e in episodes for _ in variants)
+    for r, e in zip(rows, decisions, strict=True):
         root = labels[e.incident]
         r.update(
             system=system.name,

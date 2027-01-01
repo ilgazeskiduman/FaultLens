@@ -153,8 +153,19 @@ def main() -> None:
     latency.add_argument(
         "--fetch", action="store_true", help="Fetch pinned train and validation files"
     )
+    loss = commands.add_parser(
+        "loss", help="Compare shared callee probes and span peaks with Sprint 23"
+    )
+    loss.add_argument("--out", type=Path, default=Path("artifacts/loss"))
+    loss.add_argument(
+        "--fetch", action="store_true", help="Fetch pinned train and validation files"
+    )
     args = parser.parse_args()
-    if args.command == "latency":
+    if args.command == "loss":
+        from .loss_eval import run_loss
+
+        result = run_loss(args.out, args.fetch)
+    elif args.command == "latency":
         from .latency_eval import run_latency
 
         result = run_latency(args.out, args.fetch)
