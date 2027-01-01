@@ -1,0 +1,21 @@
+{
+  "protocol": "re2-stability-v1",
+  "corroboration_sha256": "86f338bf758ae341fd9df13e5f9732e6413b5fb160b013be7c8a3e13902ce533",
+  "corroboration_reference_sha256": "0d6a2b184158637bc13c1d3022244492001c4cdcbc91406a81b616305605cdef",
+  "primary_cap": 10,
+  "retained_margin": 0.5,
+  "stability_fields": [
+    "incident_id",
+    "budget",
+    "audit_hash",
+    "credits",
+    "queries",
+    "top1",
+    "top_k",
+    "position",
+    "returned_bytes",
+    "root",
+    "group"
+  ],
+  "control_sha256": "983a1ae80fbfdaa546b72e5340ef67d44eaaac53987431043ba279d755e6f891"
+}

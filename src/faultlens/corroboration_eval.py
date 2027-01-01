@@ -160,15 +160,15 @@ def evaluate(
     return records
 
 
-def replay(
+def acquire(
     out: Path,
     cfg: Row,
     split: Split,
     fetch: bool,
-    temps: dict[Key, float],
     fits: list[Row],
     files: list[str],
-) -> tuple[list[Row], float]:
+    study: Literal["corroborate", "stability"],
+) -> tuple[list[tuple[System, list[Case], list[Episode]]], float]:
     directory = out / split
     trace = (
         directory / "traces.jsonl"
@@ -181,7 +181,7 @@ def replay(
     if split == "calibration":
         cfg = {**cfg, "files": cfg["calibration_files"]}
     tt = transfer.settings()
-    rows = []
+    batches = []
     seconds = 0.0
     for system, training in [
         (graph_data.BOUTIQUE, graph_data.settings()),
@@ -190,17 +190,33 @@ def replay(
         start = perf_counter()
         if split == "train":
             cases, episodes, profiles = network_eval.replay(
-                directory, cfg, system, training, fetch, study="corroborate"
+                directory, cfg, system, training, fetch, study=study
             )
         else:
             cases, by_scenario, fit = validation.replay(
-                directory, cfg, system, training, fetch, study="corroborate", split=split
+                directory, cfg, system, training, fetch, study=study, split=split
             )
             episodes = by_scenario["as-recorded"]
             profiles = [fit]
         seconds += perf_counter() - start
         fits.extend(dict(**f, split=split) for f in profiles)
         files.append(f"{split}/{system.name}/traces.jsonl")
+        batches.append((system, cases, episodes))
+    return batches, seconds
+
+
+def replay(
+    out: Path,
+    cfg: Row,
+    split: Split,
+    fetch: bool,
+    temps: dict[Key, float],
+    fits: list[Row],
+    files: list[str],
+) -> tuple[list[Row], float]:
+    batches, seconds = acquire(out, cfg, split, fetch, fits, files, "corroborate")
+    rows = []
+    for system, cases, episodes in batches:
         rows.extend(evaluate(out, cfg, split, system, cases, episodes, temps, fits))
     controls = sorted(
         tuple(r[k] for k in cfg["control_fields"]) for r in rows if r["policy"] == "loss"

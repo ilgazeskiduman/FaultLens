@@ -172,7 +172,9 @@ def replay(
     target: Row,
     fetch: bool,
     *,
-    study: Literal["network", "coverage", "stopping", "latency", "loss", "corroborate"] = "network",
+    study: Literal[
+        "network", "coverage", "stopping", "latency", "loss", "corroborate", "stability"
+    ] = "network",
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -187,7 +189,9 @@ def replay(
     arms: tuple[
         Literal["coverage", "stop", "relay", "network", "latency", "loss", "corroborate"], ...
     ]
-    if study == "corroborate":
+    if study == "stability":
+        arms = ("corroborate",)
+    elif study == "corroborate":
         arms = ("loss", "corroborate")
     elif study == "loss":
         arms = ("latency", "loss")
@@ -209,7 +213,7 @@ def replay(
             )
             child = (
                 loss.shared_terminal(order, profiles[case.fold])
-                if study in ("loss", "corroborate")
+                if study in ("loss", "corroborate", "stability")
                 else None
             )
             for arm in arms:
