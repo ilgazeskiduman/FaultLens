@@ -1,0 +1,5 @@
+# Sprint 26 | Corroborate apparent causes before reporting confidence
+
+Compare Sprint 25 against a revised policy on the same recorded RE2 train, validation and previously inspected calibration cases. Require the pinned control digests for 450 case/cap pairs, common first seven purchases or earlier stop, identical credit caps and no access to release test. Use nine as primary, eight and ten as secondary. Report top-1 gains, regressions, query counts, matched confidence errors, high-confidence errors and coverage at fixed cutoffs.
+
+The design pilot examined the three Product Catalog delays, the three Travel disk cases and comparable validation delays. It is retrospective. Refit temperatures only on validation for each policy, system and cap. Evaluate a fixed 5% uniform probability mixture as a separate ablation on each policy. Never reuse Sprint 25 conformal thresholds after changing acquisition. See [ADR 0027](docs/adr/0027-corroboration.md) and [protocol pins](configs/corroboration.json).

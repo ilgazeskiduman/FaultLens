@@ -14,6 +14,7 @@ import numpy as np
 
 from . import (
     adaptive,
+    corroboration,
     coverage,
     graph_data,
     latency,
@@ -89,8 +90,9 @@ def acquire(
     child: UUID | None = None,
 ) -> Episode:
     if (
-        schedule.policy not in ("network", "relay", "coverage", "stop", "latency", "loss")
-        or (added and schedule.policy not in ("coverage", "stop", "latency", "loss"))
+        schedule.policy
+        not in ("network", "relay", "coverage", "stop", "latency", "loss", "corroborate")
+        or (added and schedule.policy not in ("coverage", "stop", "latency", "loss", "corroborate"))
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(b.spec.allowed_service_ids)
@@ -99,15 +101,25 @@ def acquire(
         raise ValueError("invalid network scope")
     b.advance(b.spec.horizon_end)
     actions = {(q.service_id, q.feature): q for q in b.available_actions()}
-    rule = stopping_rule(cfg) if schedule.policy in ("stop", "latency", "loss") else None
-    tail = tail_rule(cfg) if schedule.policy == "loss" else None
+    rule = (
+        stopping_rule(cfg)
+        if schedule.policy in ("stop", "latency", "loss", "corroborate")
+        else None
+    )
+    tail = tail_rule(cfg) if schedule.policy in ("loss", "corroborate") else None
     last = stopping.Check(0)
     checks = []
     for _ in range(schedule.budget):
         selected = None
         if tail is not None and rule is not None:
             selected = loss.priority(order, added, child, b.evidence, rule, tail)
-        if selected is None and schedule.policy in ("latency", "loss") and rule is not None:
+            if selected is None and schedule.policy == "corroborate":
+                selected = corroboration.priority(order, added, child, b.evidence, rule, tail)
+        if (
+            selected is None
+            and schedule.policy in ("latency", "loss", "corroborate")
+            and rule is not None
+        ):
             selected = latency.priority(
                 order, added, b.evidence, rule, cfg["weak_cpu_ratio"], cfg["ratio"]
             )
@@ -160,7 +172,7 @@ def replay(
     target: Row,
     fetch: bool,
     *,
-    study: Literal["network", "coverage", "stopping", "latency", "loss"] = "network",
+    study: Literal["network", "coverage", "stopping", "latency", "loss", "corroborate"] = "network",
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -172,8 +184,12 @@ def replay(
     raw = tt_fusion.pinned(history / "traces.jsonl", expected)
     profiles, fits = tt_adaptive.historical_roles(raw, cases, system.nodes)
     rng = Random(cfg["seed"])
-    arms: tuple[Literal["coverage", "stop", "relay", "network", "latency", "loss"], ...]
-    if study == "loss":
+    arms: tuple[
+        Literal["coverage", "stop", "relay", "network", "latency", "loss", "corroborate"], ...
+    ]
+    if study == "corroborate":
+        arms = ("loss", "corroborate")
+    elif study == "loss":
         arms = ("latency", "loss")
     elif study == "latency":
         arms = ("stop", "latency")
@@ -191,11 +207,15 @@ def replay(
             order = adaptive.role_order(
                 profiles[case.fold], tuple(rng.sample(system.nodes, len(system.nodes)))
             )
-            child = loss.shared_terminal(order, profiles[case.fold]) if study == "loss" else None
+            child = (
+                loss.shared_terminal(order, profiles[case.fold])
+                if study in ("loss", "corroborate")
+                else None
+            )
             for arm in arms:
                 added = (
                     coverage.leaves(order, profiles[case.fold], cfg["extra_leaves"])
-                    if arm in ("coverage", "stop", "latency", "loss")
+                    if arm in ("coverage", "stop", "latency", "loss", "corroborate")
                     else ()
                 )
                 prefix: tuple[str, ...] = ()

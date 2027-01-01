@@ -4,7 +4,27 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 25 results](docs/examples/confidence.json) · [Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 26 results](docs/examples/corroboration.json) · [Sprint 25 results](docs/examples/confidence.json) · [Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Checking a slow caller against its dependencies
+
+**Sprint 26 recovered three Product Catalog delays and one Travel disk incident at nine queries.** On the same 30 previously inspected calibration incidents, top-1 accuracy rose from 26/30 to 30/30 at the same cost. No previously correct first choice was lost across 450 paired replays of training, validation and calibration cases.
+
+| Query cap | Sprint 25 top-1 | Sprint 26 top-1 | Queries per policy | NLL, Sprint 25 → 26 | Errors above 90% confidence |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 26/30 | 30/30 | 207 | 0.904 → 0.305 | 2 → 0 |
+| **9** | **26/30** | **30/30** | **215** | **1.946 → 0.055** | **2 → 0** |
+| 10 | 26/30 | 29/30 | 223 | 2.100 → 0.250 | 3 → 1 |
+
+- **Product Catalog** slowed Recommendation too. The new eighth query checks latency at the shared downstream service. A large peak there prompts an incoming call-gap check. All three Recommendation delays in validation still ranked correctly.
+- **Travel** showed rising CPU and longer spans. Moving the span measurement from query ten to eight recovered the remaining miss. The system localizes the service. These measurements alone cannot identify disk failure.
+- **Train** still lost first place to Travel on one delay at ten. Its incoming gap identified Train at nine, but the last query exposed a much longer Travel span. Both policies made this error.
+
+**What reduced overconfidence?** The new queries fixed the rankings. Separately, mixing 5% uniform probability into each prediction reduced Sprint 25 log loss from 1.946 to 0.563 at nine while leaving all four mistakes in place. On the revised policy it increased log loss from 0.007 to 0.055. The remaining wrong prediction at ten still carried 94.8% confidence.
+
+These are retrospective results on cases that informed the policy. No independent generalization or conformal coverage claim follows. The release test remains sealed.
+
+[Protocol](SPRINT_26.md) · [Method](docs/adr/0027-corroboration.md) · [Probability comparisons and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Can we trust the top-ranked service?
 
@@ -557,6 +577,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Corroborating probes and confidence
+
+```sh
+faultlens corroborate --fetch
+python -m pytest -q checks/test_corroboration_public.py
+```
+
+Omit `--fetch` with the verified 2.13 GB Sprint 25 cache. In `artifacts/corroboration/eval.json`, compare `loss` (Sprint 25) with `corroborate` (Sprint 26). The `scaled` and `smoothed` columns isolate probability smoothing on each policy. Each policy pays once. The manual CI option `transfer_data` includes the public audit. Keep histories, fits, traces, rankings and evaluation labels local.
 
 ### RE2 · Terminal confidence and conformal sets
 

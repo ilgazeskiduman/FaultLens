@@ -1,0 +1,7 @@
+# 0027 | Check a shared callee or a rising hub with a second signal
+
+Accepted for exploratory replay after Sprint 25 error inspection. Looking at a slow caller alone can amplify a downstream delay. After seven purchases, preserve the existing packet-loss branch. On a rising relay latency median and peak, check a unique historical shared terminal callee's latency. If its peak is also large, measure its incoming gap next. Otherwise check the relay span. A supported child peak contributes its log ratio in place of a smaller median latency ratio. Repeated latency measures are correlated.
+
+On the sparse schedule, when the first downstream gap has no burst and the hub has both rising median CPU and a peak at least twice baseline, bring its span forward. Follow with the second downstream gap and the relay span. This is an indirect symptom check. It does not identify a disk mechanism. Preserve stopping, minimum support, known onset, role construction and maximum budget. Keep service names, labels and final cap out of selection.
+
+Compare the validation-fitted softmax to a mixture with 5% uniform mass over the full service inventory. This fixed sensitivity analysis bounds log loss even when the leading service is wrong. Its ceiling mechanically removes 99% predictions, so also report NLL, Brier, ECE, 90% acceptance and error. It cannot repair a ranking. Treat all previously inspected cases as development evidence. The release test remains sealed and no formal coverage claim transfers to the new trajectories.
