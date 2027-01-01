@@ -1,5 +1,15 @@
 # RCAEval · data card
 
+## Sprint 28 · Frozen resilience experiment
+
+The [protocol](adr/0029-resilience.md) reuses the 301 pinned files and the two previously inspected RE2 cohorts. Sprint 28 introduces no new public system, label split or calibration fit. The [settings](../configs/resilience.json) bind the scoring code, reference results and 180 recorded controls. The release test remains sealed. All public runs use the same 32 seconds before and after known onset and the same training-only role histories.
+
+Each system uses five channel masks with base seeds 2207, 2801, 2803, 2819 and 2833. Calibration adds 10,000 to each channel seed. Each stream advances in manifest order across all service and feature combinations. Masking withholds the complete channel from the replay provider before purchase. The first validation draw matches the earlier Sprint 22–24 masks. In total 6,229 of 30,600 channel slots were masked. Slots include channels that could already lack samples. The broker preserves query eligibility and charges for missing results.
+
+Graph loss applies only to the visible current snapshot. A digest of the base seed, opaque incident ID and directed endpoints gives the same edge mask at every cap and in the joint outage. Of 7,485 edge opportunities across five draws, 3,696 remained visible. The policy acquires evidence using historical roles. The scoring step receives the thinned graph. Withholding all traces also removes the current graph. Hiding the graph alone keeps trace queries available.
+
+The [synthetic fixtures](../src/faultlens/delay_stress.py) use the RE2-TT replay schema for distribution summaries, with three synthetic IDs and a separate synthetic output. They have no public incident labels or acquired public measurements. A fixed six-query schedule buys three CPU channels, a callee gap, caller latency and a caller span. Delay source is set before scoring. A remote queue before the child span and a local stall during the same outbound interval deliberately share identical evidence. All fixtures are local simulations. No external service was slowed.
+
 ## Sprint 27 · Ranking stability on recorded trajectories
 
 The [experiment](adr/0028-stability.md) reuses Sprint 26's 301 input files, known onset, historical roles, service inventory and stopping procedure. A single acquisition supplies both terminal rankings. The [controls](../configs/stability.json) bind each trajectory's evidence hash, group, root, rank, query count and byte cost. No new telemetry was acquired for the scoring rule.

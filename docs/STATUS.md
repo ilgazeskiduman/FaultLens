@@ -1,3 +1,105 @@
+# FaultLens · Sprint 28 reproducibility report
+
+**Version 0.28.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_28.md) · [ADR 0029](adr/0029-resilience.md) · [Settings](../configs/resilience.json) · [Results](examples/resilience.json) · [Data card](DATA_CARD.md)
+
+## What failed under missing evidence?
+
+**The greatest loss came from withholding complete service channels.** At ten credits, top-1 accuracy dropped from 100% to 71.3% across five draws. The new [audit](../src/faultlens/resilience.py) tested the frozen Sprint 26 and 27 rankings on the 30 validation and 30 inspected calibration incidents. All 180 unmasked case/cap controls matched their pinned evidence hashes, ranks and costs. No thresholds were tuned. Training supplied historical profiles only.
+
+| Condition | Sprint 27 at 8 | Sprint 27 at 9 | Sprint 26 at 10 | Sprint 27 at 10 | Queries at 10 | Unavailable at 10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | 57/60 | 60/60 | 59/60 | 60/60 | 460 | 0 |
+| Half the edges removed in expectation | 285/300 | 300/300 | 295/300 | 298/300 | 2,300 | 0 |
+| All current edges hidden | 57/60 | 60/60 | 59/60 | 59/60 | 460 | 0 |
+| Current traces and graph hidden | 50/60 | 50/60 | 50/60 | 50/60 | 490 | 90 |
+| Hub CPU hidden | 41/60 | 45/60 | 47/60 | 47/60 | 600 | 60 |
+| 20% channel loss probability | 202/300 | 215/300 | 216/300 | 214/300 | 2,846 | 624 |
+| Random channel and edge loss | 202/300 | 215/300 | 216/300 | 215/300 | 2,846 | 624 |
+
+At eight and nine both versions gave identical top-1 counts. Random rows cover five masks on the same 60 cases. Costs in graph-only rows refer to the underlying purchases, which are reused. Withholding hub CPU disabled early stopping and charged the full ten credits for every case. There were no first-place ties in the public runs. A tie counts as a miss.
+
+## Failure mechanisms
+
+- **Train delay** reverted to the Sprint 26 miss when the current graph was absent. The partial graph preserved the correction in three of five draws. The role history was unchanged.
+- **Travel delay** accounted for both extra misses relative to Sprint 26 under channel loss. The same validation incident lost Route CPU in draws 2801 and 2819. Train's incoming gap reached a median of 202 ms. Travel's own span reached 410 ms. The rule penalized Travel and put Train first. One of the two penalties disappeared in the joint outage when the edge was absent. This single change explains 215 versus 214 hits. Dropping edges is not an established improvement.
+- **No traces** lost all three Checkout packet losses, three Train delays, two Travel delays, one Auth packet loss and one Travel disk incident at ten. **Missing hub CPU** lost all three Recommendation delays, Travel delays and Travel disk cases, plus four other incidents.
+- Under random channel loss, moving from eight to nine corrected 13 errors and lost no correct first choices. From nine to ten, 12 wrong answers became correct and 13 correct answers became wrong. The extra 255 requests reduced total hits by one. This is a comparison across repeated masks.
+
+On the first validation draw (2207), channel masks matched Sprint 24 exactly. Sprint 24, 26 and 27 all gave 23/30 under channel loss at ten, 24/30 under the trace outage, 24/30 without hub CPU and 30/30 as recorded. Across the five draws, channel-loss validation hits ranged from 17 to 23. A single draw would conceal the variation.
+
+## Paired uncertainty and calibration
+
+| Condition at ten | Validation hits | Calibration hits | Calibration NLL | Errors / predictions at ≥90% confidence |
+| --- | ---: | ---: | ---: | ---: |
+| Recorded | 30/30 | 30/30 | 0.0553 | 0/29 |
+| Random edge loss | 150/150 | 148/150 | 0.1333 | 2/143 |
+| No graph | 30/30 | 29/30 | 0.2504 | 1/28 |
+| No traces | 24/30 | 26/30 | 0.4827 | 1/26 |
+| Missing hub CPU | 24/30 | 23/30 | 0.9693 | 2/23 |
+| Random channel loss | 100/150 | 114/150 | 0.8070 | 6/111 |
+| Both random losses | 101/150 | 114/150 | 0.8098 | 6/110 |
+
+The runner uses Sprint 27's recorded validation temperatures and 5% uniform mixture. Under channel loss, paired changes in top-1 versus recorded were −33.3 percentage points on validation (descriptive 95% interval −52.7 to −16.7) and −24.0 points on calibration (−30.7 to −16.0). Each cohort has ten system-specific service/fault groups. Average the three repeats and five masks within each group and resample groups 2,000 times. Intervals hold the chosen masks and fitted temperatures fixed. Neither cohort is an independent release test.
+
+## Independent delay fixtures
+
+The [fixture generator](../src/faultlens/delay_stress.py) varied delay across 150, 300 and 600 ms and baseline caller span across 8, 12 and 16 ms. Each combination used six purchases. Every scenario ran with and without the directed edge. These are deterministic tests of the terminal ranker, separate from the adaptive policy benchmark.
+
+| Delay source | Sprint 26 with edge | Sprint 27 with edge | Sprint 27 without edge |
+| --- | ---: | ---: | ---: |
+| Independent work outside outgoing call | 9/9 | 9/9 | 9/9 |
+| Remote queue before child span | 0/9 | 9/9 | 0/9 |
+| Local stall in outbound interval | 9/9 | 0/9 | 9/9 |
+| Local stall with caller CPU rise | 9/9 | 9/9 | 9/9 |
+| Local stall with caller latency rise | 9/9 | 9/9 | 9/9 |
+
+The unsupported local stall and the remote queue produce identical observations by design. The visible edge changes which explanation wins. A direct call cannot resolve the ambiguity on its own. A next experiment should compare purchasing independent caller evidence with returning both candidates when the signals are ambiguous. The release test remains sealed.
+
+## Reproduction
+
+Commit `036cf8d` fixed the design before replay. The verified cache took 135.19 s, including 133.50 s for public acquisition and histories. The 1,440 broker trajectories cost 12,122 queries including 2,100 unavailable responses. There were 3,420 scoring views, each comparing both versions. Two passes also rebuilt 4,590 training CPU observations. The 90 synthetic runs consumed 540 separate fixture queries. Missing and failed requests cost their reservation. Cached repeats are free.
+
+All 28 output file hashes verified. The evaluation SHA-256 was `020402bc50a77cd6dde0f37a98bc8070d7bc27268bcfe09387bbbd6c09679f07`. The following commands used existing locked environments. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli resilience | Out-Null
+python -m pytest -q tests/test_resilience.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint28-offline.xml
+python -m pytest -q checks/test_stability_public.py --tb=short --junitxml=artifacts/sprint28-prior.xml
+```
+
+Ruff and formatting passed. Mypy checked 119 files. All 17 focused tests passed in 2.41 s. **455 offline tests passed in 8.71 s.** The Sprint 27 public audit passed in 120.77 s. The [Sprint 28 audit](../checks/test_resilience_public.py) recomputes masks, checks charges, missingness and nested evidence, reconstructs graph views and checks probabilities. Manual CI with `transfer_data` includes it.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\resilience-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/resilience-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_resilience_public.py --tb=short --junitxml=artifacts/sprint28-wheel.xml
+```
+
+The installed wheel passed **456 tests in 148.47 s** including the new public audit. The demo and dependency checks passed. Across all runs **457 distinct tests passed**. Some checks ran concurrently.
+
 # FaultLens · Sprint 27 reproducibility report
 
 **Version 0.27.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_27.md) · [ADR 0028](adr/0028-stability.md) · [Settings](../configs/stability.json) · [Results](examples/stability.json) · [Data card](DATA_CARD.md)

@@ -1,0 +1,3410 @@
+{
+  "acquisitions": 1440,
+  "changes": [
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        27
+      ],
+      "scenario": "as-recorded",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "as-recorded",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "as-recorded",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        27
+      ],
+      "scenario": "no-graph",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "no-graph",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "no-graph",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 9,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.5,
+        "mean": -0.2
+      },
+      "per_seed_hits": [
+        21
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.5,
+        "mean": -0.2
+      },
+      "per_seed_hits": [
+        24
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 30,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.5,
+        "mean": -0.2
+      },
+      "per_seed_hits": [
+        24
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 30,
+          "original": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.2333333333333333,
+        "mean": -0.1
+      },
+      "per_seed_hits": [
+        24
+      ],
+      "scenario": "no-traces",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.4333333333333333,
+        "mean": -0.2
+      },
+      "per_seed_hits": [
+        24
+      ],
+      "scenario": "no-traces",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 12,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.4333333333333333,
+        "mean": -0.2
+      },
+      "per_seed_hits": [
+        24
+      ],
+      "scenario": "no-traces",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 60,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 75,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "scenario": "edge-loss",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 75,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 75,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "scenario": "edge-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 3,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 75,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 75,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "scenario": "edge-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 12,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 43,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 49,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.14,
+        "low": -0.47333333333333333,
+        "mean": -0.2866666666666667
+      },
+      "per_seed_hits": [
+        21,
+        17,
+        18,
+        19,
+        17
+      ],
+      "scenario": "channel-loss",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 54,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 49,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16,
+        "low": -0.49333333333333335,
+        "mean": -0.31333333333333335
+      },
+      "per_seed_hits": [
+        23,
+        19,
+        23,
+        20,
+        18
+      ],
+      "scenario": "channel-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 23,
+          "original": {
+            "changes": 2,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 2,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 5,
+            "gains": 5,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 5,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 51,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 49,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16666666666666669,
+        "low": -0.5266666666666666,
+        "mean": -0.33333333333333337
+      },
+      "per_seed_hits": [
+        23,
+        18,
+        23,
+        19,
+        17
+      ],
+      "scenario": "channel-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 22,
+          "original": {
+            "changes": 6,
+            "gains": 2,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 1,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 4,
+            "gains": 1,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 1
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 43,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 49,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.14,
+        "low": -0.47333333333333333,
+        "mean": -0.2866666666666667
+      },
+      "per_seed_hits": [
+        21,
+        17,
+        18,
+        19,
+        17
+      ],
+      "scenario": "joint-loss",
+      "split": "validation"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 54,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 49,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16,
+        "low": -0.49333333333333335,
+        "mean": -0.31333333333333335
+      },
+      "per_seed_hits": [
+        23,
+        19,
+        23,
+        20,
+        18
+      ],
+      "scenario": "joint-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 23,
+          "original": {
+            "changes": 2,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 2,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 5,
+            "gains": 5,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 5,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 51,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 50,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16666666666666669,
+        "low": -0.5133333333333334,
+        "mean": -0.32666666666666666
+      },
+      "per_seed_hits": [
+        23,
+        19,
+        23,
+        19,
+        17
+      ],
+      "scenario": "joint-loss",
+      "split": "validation",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 22,
+          "original": {
+            "changes": 6,
+            "gains": 2,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 6,
+            "gains": 2,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 4,
+            "gains": 1,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 0,
+            "losses": 1
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "as-recorded",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "no-graph",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 15,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30
+      ],
+      "scenario": "no-graph",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 14,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.1,
+        "mean": -0.03333333333333333
+      },
+      "per_seed_hits": [
+        29
+      ],
+      "scenario": "no-graph",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 9,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": -0.1,
+        "low": -0.6333333333333333,
+        "mean": -0.33333333333333337
+      },
+      "per_seed_hits": [
+        20
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 10,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": -0.06666666666666668,
+        "low": -0.5666666666666667,
+        "mean": -0.3
+      },
+      "per_seed_hits": [
+        21
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 30,
+          "original": {
+            "changes": 2,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 2,
+            "gains": 1,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 12,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": -0.03333333333333334,
+        "low": -0.4666666666666666,
+        "mean": -0.2333333333333333
+      },
+      "per_seed_hits": [
+        23
+      ],
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 30,
+          "original": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 1
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.33333333333333337,
+        "mean": -0.13333333333333333
+      },
+      "per_seed_hits": [
+        26
+      ],
+      "scenario": "no-traces",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.33333333333333337,
+        "mean": -0.13333333333333333
+      },
+      "per_seed_hits": [
+        26
+      ],
+      "scenario": "no-traces",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 15,
+          "system": "RE2-OB",
+          "total": 15
+        },
+        {
+          "hits": 11,
+          "system": "RE2-TT",
+          "total": 15
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.33333333333333337,
+        "mean": -0.13333333333333333
+      },
+      "per_seed_hits": [
+        26
+      ],
+      "scenario": "no-traces",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 75,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 75,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "scenario": "edge-loss",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 75,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 75,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "per_seed_hits": [
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 75,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 73,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": 0.0,
+        "low": -0.04,
+        "mean": -0.013333333333333332
+      },
+      "per_seed_hits": [
+        30,
+        30,
+        29,
+        30,
+        29
+      ],
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 8,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 1
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 50,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 60,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.13333333333333336,
+        "low": -0.4466666666666666,
+        "mean": -0.26666666666666666
+      },
+      "per_seed_hits": [
+        22,
+        23,
+        22,
+        25,
+        18
+      ],
+      "scenario": "channel-loss",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 52,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 60,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.12,
+        "low": -0.4333333333333333,
+        "mean": -0.2533333333333333
+      },
+      "per_seed_hits": [
+        22,
+        24,
+        22,
+        25,
+        19
+      ],
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 24,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 28,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 55,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 59,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16,
+        "low": -0.3066666666666667,
+        "mean": -0.24
+      },
+      "per_seed_hits": [
+        22,
+        24,
+        24,
+        26,
+        18
+      ],
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 6,
+            "gains": 3,
+            "losses": 3
+          },
+          "stable": {
+            "changes": 6,
+            "gains": 3,
+            "losses": 3
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 24,
+          "original": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 28,
+          "original": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 3
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 3
+          }
+        }
+      ]
+    },
+    {
+      "budget": 8,
+      "by_system": [
+        {
+          "hits": 50,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 60,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.13333333333333336,
+        "low": -0.4466666666666666,
+        "mean": -0.26666666666666666
+      },
+      "per_seed_hits": [
+        22,
+        23,
+        22,
+        25,
+        18
+      ],
+      "scenario": "joint-loss",
+      "split": "calibration"
+    },
+    {
+      "budget": 9,
+      "by_system": [
+        {
+          "hits": 52,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 60,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.12,
+        "low": -0.4333333333333333,
+        "mean": -0.2533333333333333
+      },
+      "per_seed_hits": [
+        22,
+        24,
+        22,
+        25,
+        19
+      ],
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 24,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 9,
+          "cases": 30,
+          "extra_queries": 28,
+          "original": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 1,
+            "gains": 1,
+            "losses": 0
+          }
+        }
+      ]
+    },
+    {
+      "budget": 10,
+      "by_system": [
+        {
+          "hits": 55,
+          "system": "RE2-OB",
+          "total": 75
+        },
+        {
+          "hits": 59,
+          "system": "RE2-TT",
+          "total": 75
+        }
+      ],
+      "delta": {
+        "high": -0.16,
+        "low": -0.3066666666666667,
+        "mean": -0.24
+      },
+      "per_seed_hits": [
+        22,
+        24,
+        24,
+        26,
+        18
+      ],
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "transitions": [
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 26,
+          "original": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 0,
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 27,
+          "original": {
+            "changes": 6,
+            "gains": 3,
+            "losses": 3
+          },
+          "stable": {
+            "changes": 6,
+            "gains": 3,
+            "losses": 3
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 24,
+          "original": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          },
+          "stable": {
+            "changes": 3,
+            "gains": 2,
+            "losses": 0
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 25,
+          "original": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 2
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 3,
+            "losses": 2
+          }
+        },
+        {
+          "cap": 10,
+          "cases": 30,
+          "extra_queries": 28,
+          "original": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 3
+          },
+          "stable": {
+            "changes": 5,
+            "gains": 2,
+            "losses": 3
+          }
+        }
+      ]
+    }
+  ],
+  "config_sha256": "0eae14c6782d8d033aee5fb2a43fc340db2a22406750cc70a1fe1631859742d8",
+  "metrics": [
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 213,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 27,
+      "min_hits": 27,
+      "observations": 30,
+      "queries": 213,
+      "returned_bytes": 70471,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "stable_top3": 27,
+      "top1": 27,
+      "unavailable": 0
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 225,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 74150,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 237,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 77900,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 213,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 27,
+      "min_hits": 27,
+      "observations": 30,
+      "queries": 213,
+      "returned_bytes": 70471,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "stable_top3": 27,
+      "top1": 27,
+      "unavailable": 0
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 225,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 74150,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 237,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 77900,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 240,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 6,
+      "max_hits": 21,
+      "min_hits": 21,
+      "observations": 30,
+      "queries": 240,
+      "returned_bytes": 75197,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 21,
+      "stable_top3": 24,
+      "top1": 21,
+      "unavailable": 30
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 270,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 6,
+      "max_hits": 24,
+      "min_hits": 24,
+      "observations": 30,
+      "queries": 270,
+      "returned_bytes": 84008,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 24,
+      "stable_top3": 27,
+      "top1": 24,
+      "unavailable": 30
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 300,
+      "draws": 1,
+      "edges": 822,
+      "gains": 0,
+      "limited": 0,
+      "losses": 6,
+      "max_hits": 24,
+      "min_hits": 24,
+      "observations": 30,
+      "queries": 300,
+      "returned_bytes": 92747,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 24,
+      "stable_top3": 26,
+      "top1": 24,
+      "unavailable": 30
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 225,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 3,
+      "max_hits": 24,
+      "min_hits": 24,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 72098,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 24,
+      "stable_top3": 28,
+      "top1": 24,
+      "unavailable": 35
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 237,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 6,
+      "max_hits": 24,
+      "min_hits": 24,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 74846,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 24,
+      "stable_top3": 28,
+      "top1": 24,
+      "unavailable": 47
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 249,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "limited": 0,
+      "losses": 6,
+      "max_hits": 24,
+      "min_hits": 24,
+      "observations": 30,
+      "queries": 249,
+      "returned_bytes": 78841,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 24,
+      "stable_top3": 27,
+      "top1": 24,
+      "unavailable": 48
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 1065,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 27,
+      "min_hits": 27,
+      "observations": 150,
+      "queries": 1065,
+      "returned_bytes": 352355,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 135,
+      "stable_top3": 135,
+      "top1": 135,
+      "unavailable": 0
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 1125,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 150,
+      "queries": 1125,
+      "returned_bytes": 370750,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "stable_top3": 150,
+      "top1": 150,
+      "unavailable": 0
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 1185,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "observations": 150,
+      "queries": 1185,
+      "returned_bytes": 389500,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "stable_top3": 150,
+      "top1": 150,
+      "unavailable": 0
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 1164,
+      "draws": 5,
+      "edges": 4110,
+      "gains": 0,
+      "limited": 0,
+      "losses": 43,
+      "max_hits": 21,
+      "min_hits": 17,
+      "observations": 150,
+      "queries": 1164,
+      "returned_bytes": 356545,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 92,
+      "stable_top3": 109,
+      "top1": 92,
+      "unavailable": 258
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 1290,
+      "draws": 5,
+      "edges": 4110,
+      "gains": 0,
+      "limited": 0,
+      "losses": 47,
+      "max_hits": 23,
+      "min_hits": 18,
+      "observations": 150,
+      "queries": 1290,
+      "returned_bytes": 392094,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 103,
+      "stable_top3": 122,
+      "top1": 103,
+      "unavailable": 281
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 1415,
+      "draws": 5,
+      "edges": 4110,
+      "gains": 0,
+      "limited": 2,
+      "losses": 50,
+      "max_hits": 23,
+      "min_hits": 17,
+      "observations": 150,
+      "queries": 1415,
+      "returned_bytes": 426751,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 100,
+      "stable_top3": 118,
+      "top1": 102,
+      "unavailable": 318
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 1164,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 0,
+      "losses": 43,
+      "max_hits": 21,
+      "min_hits": 17,
+      "observations": 150,
+      "queries": 1164,
+      "returned_bytes": 356545,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 92,
+      "stable_top3": 109,
+      "top1": 92,
+      "unavailable": 258
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 1290,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 0,
+      "losses": 47,
+      "max_hits": 23,
+      "min_hits": 18,
+      "observations": 150,
+      "queries": 1290,
+      "returned_bytes": 392094,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 103,
+      "stable_top3": 122,
+      "top1": 103,
+      "unavailable": 281
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 1415,
+      "draws": 5,
+      "edges": 2035,
+      "gains": 0,
+      "limited": 1,
+      "losses": 49,
+      "max_hits": 23,
+      "min_hits": 17,
+      "observations": 150,
+      "queries": 1415,
+      "returned_bytes": 426751,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 101,
+      "stable_top3": 118,
+      "top1": 102,
+      "unavailable": 318
+    },
+    {
+      "accepted": 15,
+      "budget": 8,
+      "cases": 30,
+      "credits": 207,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.30472530389488955,
+      "observations": 30,
+      "queries": 207,
+      "returned_bytes": 68827,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "accepted": 29,
+      "budget": 9,
+      "cases": 30,
+      "credits": 215,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.05487955790010289,
+      "observations": 30,
+      "queries": 215,
+      "returned_bytes": 71178,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "accepted": 29,
+      "budget": 10,
+      "cases": 30,
+      "credits": 223,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 2,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.055286450689540974,
+      "observations": 30,
+      "queries": 223,
+      "returned_bytes": 73624,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 29,
+      "unavailable": 0
+    },
+    {
+      "accepted": 15,
+      "budget": 8,
+      "cases": 30,
+      "credits": 207,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.30472530389488955,
+      "observations": 30,
+      "queries": 207,
+      "returned_bytes": 68827,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "accepted": 29,
+      "budget": 9,
+      "cases": 30,
+      "credits": 215,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.05487955790010289,
+      "observations": 30,
+      "queries": 215,
+      "returned_bytes": 71178,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "stable_top3": 30,
+      "top1": 30,
+      "unavailable": 0
+    },
+    {
+      "accepted": 28,
+      "budget": 10,
+      "cases": 30,
+      "credits": 223,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 1,
+      "limited": 0,
+      "losses": 1,
+      "max_hits": 29,
+      "min_hits": 29,
+      "nll": 0.2503514392312548,
+      "observations": 30,
+      "queries": 223,
+      "returned_bytes": 73624,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 29,
+      "stable_top3": 30,
+      "top1": 29,
+      "unavailable": 0
+    },
+    {
+      "accepted": 12,
+      "budget": 8,
+      "cases": 30,
+      "credits": 240,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 1,
+      "limited": 0,
+      "losses": 10,
+      "max_hits": 20,
+      "min_hits": 20,
+      "nll": 1.3393176081510634,
+      "observations": 30,
+      "queries": 240,
+      "returned_bytes": 75554,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 20,
+      "stable_top3": 21,
+      "top1": 20,
+      "unavailable": 30
+    },
+    {
+      "accepted": 21,
+      "budget": 9,
+      "cases": 30,
+      "credits": 270,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 1,
+      "limited": 0,
+      "losses": 9,
+      "max_hits": 21,
+      "min_hits": 21,
+      "nll": 1.1377991414112627,
+      "observations": 30,
+      "queries": 270,
+      "returned_bytes": 84373,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 21,
+      "stable_top3": 22,
+      "top1": 21,
+      "unavailable": 30
+    },
+    {
+      "accepted": 23,
+      "budget": 10,
+      "cases": 30,
+      "credits": 300,
+      "draws": 1,
+      "edges": 675,
+      "gains": 0,
+      "high_errors": 2,
+      "limited": 0,
+      "losses": 7,
+      "max_hits": 23,
+      "min_hits": 23,
+      "nll": 0.9692602861876676,
+      "observations": 30,
+      "queries": 300,
+      "returned_bytes": 93305,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 23,
+      "stable_top3": 25,
+      "top1": 23,
+      "unavailable": 30
+    },
+    {
+      "accepted": 11,
+      "budget": 8,
+      "cases": 30,
+      "credits": 225,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 4,
+      "max_hits": 26,
+      "min_hits": 26,
+      "nll": 0.6308516043777825,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 72401,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 26,
+      "stable_top3": 28,
+      "top1": 26,
+      "unavailable": 33
+    },
+    {
+      "accepted": 25,
+      "budget": 9,
+      "cases": 30,
+      "credits": 233,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 4,
+      "max_hits": 26,
+      "min_hits": 26,
+      "nll": 0.3820879003577431,
+      "observations": 30,
+      "queries": 233,
+      "returned_bytes": 74233,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 26,
+      "stable_top3": 28,
+      "top1": 26,
+      "unavailable": 41
+    },
+    {
+      "accepted": 26,
+      "budget": 10,
+      "cases": 30,
+      "credits": 241,
+      "draws": 1,
+      "edges": 0,
+      "gains": 0,
+      "high_errors": 1,
+      "limited": 0,
+      "losses": 4,
+      "max_hits": 26,
+      "min_hits": 26,
+      "nll": 0.48271418604446953,
+      "observations": 30,
+      "queries": 241,
+      "returned_bytes": 76861,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 26,
+      "stable_top3": 28,
+      "top1": 26,
+      "unavailable": 42
+    },
+    {
+      "accepted": 75,
+      "budget": 8,
+      "cases": 30,
+      "credits": 1035,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.30472530389488955,
+      "observations": 150,
+      "queries": 1035,
+      "returned_bytes": 344135,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "stable_top3": 150,
+      "top1": 150,
+      "unavailable": 0
+    },
+    {
+      "accepted": 145,
+      "budget": 9,
+      "cases": 30,
+      "credits": 1075,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 0,
+      "limited": 0,
+      "losses": 0,
+      "max_hits": 30,
+      "min_hits": 30,
+      "nll": 0.0548795579001029,
+      "observations": 150,
+      "queries": 1075,
+      "returned_bytes": 355890,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "stable_top3": 150,
+      "top1": 150,
+      "unavailable": 0
+    },
+    {
+      "accepted": 143,
+      "budget": 10,
+      "cases": 30,
+      "credits": 1115,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 2,
+      "limited": 6,
+      "losses": 2,
+      "max_hits": 30,
+      "min_hits": 29,
+      "nll": 0.1333124461062265,
+      "observations": 150,
+      "queries": 1115,
+      "returned_bytes": 368120,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 148,
+      "stable_top3": 150,
+      "top1": 145,
+      "unavailable": 0
+    },
+    {
+      "accepted": 60,
+      "budget": 8,
+      "cases": 30,
+      "credits": 1171,
+      "draws": 5,
+      "edges": 3375,
+      "gains": 0,
+      "high_errors": 2,
+      "limited": 0,
+      "losses": 40,
+      "max_hits": 25,
+      "min_hits": 18,
+      "nll": 0.9457389897849123,
+      "observations": 150,
+      "queries": 1171,
+      "returned_bytes": 361513,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 110,
+      "stable_top3": 124,
+      "top1": 110,
+      "unavailable": 242
+    },
+    {
+      "accepted": 109,
+      "budget": 9,
+      "cases": 30,
+      "credits": 1301,
+      "draws": 5,
+      "edges": 3375,
+      "gains": 0,
+      "high_errors": 3,
+      "limited": 0,
+      "losses": 38,
+      "max_hits": 25,
+      "min_hits": 19,
+      "nll": 0.8340321991574623,
+      "observations": 150,
+      "queries": 1301,
+      "returned_bytes": 398177,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 112,
+      "stable_top3": 124,
+      "top1": 112,
+      "unavailable": 269
+    },
+    {
+      "accepted": 111,
+      "budget": 10,
+      "cases": 30,
+      "credits": 1431,
+      "draws": 5,
+      "edges": 3375,
+      "gains": 0,
+      "high_errors": 6,
+      "limited": 2,
+      "losses": 36,
+      "max_hits": 26,
+      "min_hits": 18,
+      "nll": 0.8069927499157097,
+      "observations": 150,
+      "queries": 1431,
+      "returned_bytes": 434421,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 114,
+      "stable_top3": 129,
+      "top1": 114,
+      "unavailable": 306
+    },
+    {
+      "accepted": 60,
+      "budget": 8,
+      "cases": 30,
+      "credits": 1171,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 2,
+      "limited": 0,
+      "losses": 40,
+      "max_hits": 25,
+      "min_hits": 18,
+      "nll": 0.9457389897849123,
+      "observations": 150,
+      "queries": 1171,
+      "returned_bytes": 361513,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 110,
+      "stable_top3": 124,
+      "top1": 110,
+      "unavailable": 242
+    },
+    {
+      "accepted": 109,
+      "budget": 9,
+      "cases": 30,
+      "credits": 1301,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 3,
+      "limited": 0,
+      "losses": 38,
+      "max_hits": 25,
+      "min_hits": 19,
+      "nll": 0.8340321991574623,
+      "observations": 150,
+      "queries": 1301,
+      "returned_bytes": 398177,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 112,
+      "stable_top3": 124,
+      "top1": 112,
+      "unavailable": 269
+    },
+    {
+      "accepted": 110,
+      "budget": 10,
+      "cases": 30,
+      "credits": 1431,
+      "draws": 5,
+      "edges": 1661,
+      "gains": 0,
+      "high_errors": 6,
+      "limited": 1,
+      "losses": 36,
+      "max_hits": 26,
+      "min_hits": 18,
+      "nll": 0.8098441243134054,
+      "observations": 150,
+      "queries": 1431,
+      "returned_bytes": 434421,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 114,
+      "stable_top3": 129,
+      "top1": 114,
+      "unavailable": 306
+    }
+  ],
+  "primary_cap": 10,
+  "protocol": "re2-resilience-v1",
+  "queries": 12122,
+  "recorded_controls": 180,
+  "scored_views": 3420,
+  "synthetic": [
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-work",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": true
+    },
+    {
+      "cases": 9,
+      "limited": 9,
+      "mode": "remote-queue",
+      "queries": 54,
+      "sprint26": 0,
+      "sprint27": 9,
+      "visible": true
+    },
+    {
+      "cases": 9,
+      "limited": 9,
+      "mode": "local-stall",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 0,
+      "visible": true
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-cpu",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": true
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-latency",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": true
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-work",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": false
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "remote-queue",
+      "queries": 54,
+      "sprint26": 0,
+      "sprint27": 0,
+      "visible": false
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-stall",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": false
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-cpu",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": false
+    },
+    {
+      "cases": 9,
+      "limited": 0,
+      "mode": "local-latency",
+      "queries": 54,
+      "sprint26": 9,
+      "sprint27": 9,
+      "visible": false
+    }
+  ]
+}

@@ -185,8 +185,22 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    resilience = commands.add_parser(
+        "resilience",
+        help="Stress Sprint 26 and 27 with missing graphs, telemetry and independent delays",
+    )
+    resilience.add_argument("--out", type=Path, default=Path("artifacts/resilience"))
+    resilience.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "stability":
+    if args.command == "resilience":
+        from .resilience import run_resilience
+
+        result = run_resilience(args.out, args.fetch)
+    elif args.command == "stability":
         from .stability_eval import run_stability
 
         result = run_stability(args.out, args.fetch)
