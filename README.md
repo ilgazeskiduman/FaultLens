@@ -4,7 +4,25 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 28 results](docs/examples/resilience.json) · [Sprint 27 results](docs/examples/stability.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 29 results](docs/examples/recovery.json) · [Sprint 28 results](docs/examples/resilience.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can a different query recover a missing measurement?
+
+**With 20% channel loss, the new policy raised top-1 accuracy from 71.3% to 82.3% at the same cost.** After a paid request returns no data, the policy can check latency and call timing even when CPU coverage is incomplete. Under this stress it corrected 35 mistakes and introduced two, both for one Order memory incident. Both policies spent 2,846 credits. Unavailable responses fell from 624 to 594.
+
+| Forced first choice at cap 10 | Sprint 28 | Sprint 29 |
+| --- | ---: | ---: |
+| Recorded | 60/60 | 60/60 |
+| Hub CPU missing | 47/60 | 52/60 |
+| No current traces or graph | 50/60 | 52/60 |
+| 20% channel loss | 214/300 | 247/300 |
+| Channel and edge loss | 215/300 | 245/300 |
+
+Across the 60 delay observations under channel loss, hits rose from **23 to 55**. Nine credits gave the best overall result under channel loss, 251/300. The tenth query fixed three cases and spoiled seven. The 300 observations repeat 60 inspected incidents under five masks. Neither cohort is a fresh test.
+
+**When the cause is ambiguous, the policy can withhold a diagnosis.** On 90 separate synthetic delays, forcing a choice gave 72 correct and 18 wrong. With the optional check, 54 were correct, none were wrong and 36 were unanswered. This traded coverage for fewer errors. On the recorded data the check also withheld two correct Train diagnoses. The table uses the forced ranking throughout.
+
+[Protocol](SPRINT_29.md) · [Decision rules](docs/adr/0030-recovery.md) · [Costs, regressions and uncertainty](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## How well does the diagnosis survive missing evidence?
 
@@ -617,6 +635,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Adaptive recovery
+
+```sh
+faultlens recovery --fetch
+python -m pytest -q checks/test_recovery_public.py
+```
+
+Omit `--fetch` with the verified 2.13 GB cache. This command rebuilds both arms. In `artifacts/recovery/eval.json`, compare `stable_top1` with `new_stable_top1` for forced rankings. Use `new_correct`, `new_wrong` and `new_abstained` for selective decisions. The `changes` section pairs masks within groups. The `synthetic` section covers the separate delay fixtures. The manual CI option `transfer_data` runs the public audit.
 
 ### RE2 · Resilience to missing evidence
 

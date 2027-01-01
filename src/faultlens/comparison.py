@@ -31,6 +31,7 @@ class Schedule(Contract):
         "latency",
         "loss",
         "corroborate",
+        "recovery",
     ]
     budget: int
     seed: int | None = None

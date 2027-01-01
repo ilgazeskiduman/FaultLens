@@ -1,0 +1,334 @@
+"""Matched recovery and control trajectories with optional selective diagnosis."""
+
+import json
+from pathlib import Path
+from statistics import fmean
+from time import perf_counter
+from typing import BinaryIO
+from uuid import UUID
+
+from . import (
+    delay_stress,
+    graph_data,
+    network_eval,
+    recovery,
+    resilience,
+    stability,
+    transfer,
+    tt_baselines,
+    validation,
+)
+from .benchmark import Row, paired_interval
+from .contracts import DependencyEdge, digest, encoded
+from .folds import Episode
+from .graph_data import Case, System
+from .report import write_json
+from .tabular import rank_margins
+
+CONFIG_HASH = "b11c369b077de6ecbc1309d89d9ae4be822a62447f2c6a645788892f974a9ec2"
+REFERENCE = Path("docs/examples/resilience.json")
+
+
+def protocol() -> Row:
+    p = Path("configs/recovery.json")
+    if validation.fingerprint(p) != CONFIG_HASH:
+        raise ValueError("recovery protocol drift")
+    cfg = json.loads(p.read_bytes())
+    if (
+        cfg["resilience_sha256"] != resilience.CONFIG_HASH
+        or validation.fingerprint(REFERENCE) != cfg["reference_sha256"]
+    ):
+        raise ValueError("resilience reference drift")
+    return {**resilience.protocol(), **cfg}
+
+
+def predict(
+    nodes: tuple[UUID, ...], paid: recovery.Paid, graph: tuple[DependencyEdge, ...], cfg: Row
+) -> Row:
+    rule = network_eval.stopping_rule(cfg)
+    _, scores, limits = stability.compare(
+        nodes, paid, graph, rule, network_eval.tail_rule(cfg), cfg["retained_margin"]
+    )
+    ranked = rank_margins(nodes, scores)
+    a, b = ranked[:2]
+    tie = a.logit == b.logit
+    conflict = recovery.conflict((a.service_id, b.service_id), paid, rule)
+    return dict(
+        ranking=[str(s.service_id) for s in ranked],
+        logits=[s.logit for s in ranked],
+        limits=[v.wire() for v in limits],
+        tie=int(tie),
+        conflict=int(conflict),
+        decision=None if tie or conflict else str(a.service_id),
+    )
+
+
+def synthetic(out: Path, cfg: Row) -> list[Row]:
+    report = []
+    with (out / "synthetic.jsonl").open("wb") as stream:
+        for visible in (True, False):
+            for mode in delay_stress.MODES:
+                rows = []
+                for delay in cfg["delay_ms"]:
+                    for baseline in cfg["span_baselines_ms"]:
+                        b, truth = delay_stress.fixture(mode, delay, baseline, visible)
+                        p = predict(b.spec.allowed_service_ids, b.evidence, b.graph, cfg)
+                        stream.write(
+                            encoded(
+                                dict(
+                                    synthetic=True,
+                                    mode=mode,
+                                    visible=visible,
+                                    delay_ms=delay,
+                                    baseline_ms=baseline,
+                                    ledger=[v.wire() for v in b.ledger],
+                                    evidence=[r.wire() for r in b.evidence],
+                                    graph=[g.wire() for g in b.graph],
+                                    **p,
+                                )
+                            )
+                            + b"\n"
+                        )
+                        rows.append(
+                            dict(
+                                forced=int(p["ranking"][0] == str(truth) and not p["tie"]),
+                                correct=int(p["decision"] == str(truth)),
+                                abstained=int(p["decision"] is None),
+                                wrong=int(p["decision"] not in (str(truth), None)),
+                                queries=b.total.queries,
+                            )
+                        )
+                report.append(
+                    dict(
+                        mode=mode,
+                        visible=visible,
+                        cases=len(rows),
+                        **{k: sum(r[k] for r in rows) for k in rows[0]},
+                    )
+                )
+    ref = json.loads(REFERENCE.read_bytes())["synthetic"]
+    if any(
+        (r["mode"], r["visible"], r["forced"], r["queries"])
+        != (s["mode"], s["visible"], s["sprint27"], s["queries"])
+        for r, s in zip(report, ref, strict=True)
+    ):
+        raise ValueError("delay control drift")
+    return report
+
+
+def paired(
+    stream: BinaryIO, cfg: Row, system: System, c: Case, source: str, old: Episode, new: Episode
+) -> list[Row]:
+    miss = next((i for i, r in enumerate(old.evidence, 1) if r.availability == "unavailable"), None)
+    if (
+        old.failed
+        or new.failed
+        or old.incident != new.incident
+        or old.incident != c.incident
+        or old.schedule.budget != new.schedule.budget
+        or old.graph != new.graph
+        or old.evidence[:miss] != new.evidence[:miss]
+    ):
+        raise ValueError("unmatched outage prefix")
+    rows = []
+    for (scenario, seed, a), (name, draw, b) in zip(
+        resilience.views(old, source, cfg), resilience.views(new, source, cfg), strict=True
+    ):
+        if (scenario, seed, a.graph) != (name, draw, b.graph):
+            raise ValueError("unmatched graph")
+        key = dict(
+            system=system.name,
+            split=c.split,
+            incident_id=str(old.incident),
+            budget=old.schedule.budget,
+            source=source,
+            scenario=scenario,
+            seed=seed,
+        )
+        prior = predict(system.nodes, a.evidence, a.graph, cfg)
+        candidate = predict(system.nodes, b.evidence, b.graph, cfg)
+        stream.write(
+            encoded(
+                dict(
+                    **key,
+                    visible_edges=[(str(e.caller), str(e.callee)) for e in a.graph],
+                    control=dict(audit_hash=a.audit, **prior),
+                    recovery=dict(audit_hash=b.audit, **candidate),
+                )
+            )
+            + b"\n"
+        )
+        # Truth joins only after the two predictions have been written.
+        root = str(c.root)
+        row: Row = dict(
+            **key,
+            root=root,
+            group=str(c.group),
+            edges=len(a.graph),
+            first_miss=miss,
+            changed=int(a.evidence != b.evidence),
+        )
+        for prefix, e, p in (("", a, prior), ("new_", b, candidate)):
+            position = p["ranking"].index(root) + 1
+            fields = dict(
+                audit_hash=e.audit,
+                queries=e.cost.queries,
+                credits=e.cost.credits,
+                returned_bytes=e.cost.returned_bytes,
+                unavailable=sum(r.availability == "unavailable" for r in e.evidence),
+                stable_position=position,
+                stable_top1=int(position == 1 and not p["tie"]),
+                stable_tie=p["tie"],
+                stable_leader=None if p["tie"] else p["ranking"][0],
+                limited=len(p["limits"]),
+                conflict=p["conflict"],
+                abstained=int(p["decision"] is None),
+                correct=int(p["decision"] == root),
+                wrong=int(p["decision"] not in (None, root)),
+            )
+            row.update({prefix + k: v for k, v in fields.items()})
+        rows.append(row)
+    return rows
+
+
+def summarize(rows: list[Row], cfg: Row) -> Row:
+    if digest(sorted(tuple(r[k] for k in cfg["control_fields"]) for r in rows)) != cfg["controls"]:
+        raise ValueError("Sprint 28 controls changed")
+    metrics = []
+    changes = []
+    for split in ("validation", "calibration"):
+        for scenario in (*resilience.FIXED, *resilience.RANDOM):
+            seeds = cfg["mask_seeds"] if scenario in resilience.RANDOM else [0]
+            for cap in cfg["budgets"]:
+                part = [
+                    r
+                    for r in rows
+                    if (r["split"], r["scenario"], r["budget"]) == (split, scenario, cap)
+                ]
+                delta = [r["new_stable_top1"] - r["stable_top1"] for r in part]
+                metrics.append(
+                    dict(
+                        split=split,
+                        scenario=scenario,
+                        budget=cap,
+                        observations=len(part),
+                        gains=delta.count(1),
+                        losses=delta.count(-1),
+                        changed=sum(r["changed"] for r in part),
+                        **{
+                            prefix + k: sum(r[prefix + k] for r in part)
+                            for prefix in ("", "new_")
+                            for k in (
+                                "stable_top1",
+                                "stable_tie",
+                                "queries",
+                                "credits",
+                                "unavailable",
+                                "returned_bytes",
+                                "conflict",
+                                "abstained",
+                                "correct",
+                                "wrong",
+                            )
+                        },
+                    )
+                )
+                groups = sorted({r["group"] for r in part})
+                means = [
+                    fmean(d for r, d in zip(part, delta, strict=True) if r["group"] == g)
+                    for g in groups
+                ]
+                changes.append(
+                    dict(
+                        split=split,
+                        scenario=scenario,
+                        budget=cap,
+                        delta=paired_interval(
+                            means, cfg["bootstrap_draws"], cfg["bootstrap_seed"], "mean"
+                        ),
+                        seed_hits=[
+                            [
+                                sum(r[k] for r in part if r["seed"] == s)
+                                for k in ("stable_top1", "new_stable_top1")
+                            ]
+                            for s in seeds
+                        ],
+                    )
+                )
+    paid = [r for r in rows if r["scenario"] not in ("edge-loss", "no-graph", "joint-loss")]
+    return dict(
+        metrics=metrics,
+        changes=changes,
+        matched_views=len(rows),
+        pairs=len(paid),
+        queries=sum(r["queries"] for r in paid),
+        new_queries=sum(r["new_queries"] for r in paid),
+    )
+
+
+def run_recovery(out: Path, fetch: bool = False) -> Row:
+    cfg = protocol()
+    manifest = out / "manifest.json"
+    if (
+        out.exists()
+        and any(out.iterdir())
+        and (
+            not manifest.is_file() or json.loads(manifest.read_bytes()).get("config") != CONFIG_HASH
+        )
+    ):
+        raise ValueError("use a separate recovery output directory")
+    start = perf_counter()
+    write_json(manifest, dict(complete=False, config=CONFIG_HASH))
+    files = ["eval.json", "synthetic.jsonl", "predictions.jsonl", "fits.json"]
+    fixtures = synthetic(out, cfg)
+    rows = []
+    fits = []
+    replay_s = 0.0
+    tt = transfer.settings()
+    with (out / "predictions.jsonl").open("wb") as stream:
+        for split in ("validation", "calibration"):
+            directory = out / split
+            for source in cfg["scenarios"]:
+                for prefix in ("", "recovery-"):
+                    trace = directory / (prefix + source) / "traces.jsonl"
+                    trace.parent.mkdir(exist_ok=True, parents=True)
+                    trace.write_bytes(b"")
+                    files.append(trace.relative_to(out).as_posix())
+            selection = cfg if split == "validation" else {**cfg, "files": cfg["calibration_files"]}
+            for system, training in [
+                (graph_data.BOUTIQUE, graph_data.settings()),
+                (transfer.ticket(tt), tt),
+            ]:
+                then = perf_counter()
+                cases, batches, fit = validation.replay(
+                    directory,
+                    selection,
+                    system,
+                    training,
+                    fetch,
+                    study="resilience",
+                    split="validation" if split == "validation" else "calibration",
+                    paired_recovery=True,
+                )
+                replay_s += perf_counter() - then
+                fits.append(dict(split=split, **fit))
+                files.append(f"{split}/{system.name}/traces.jsonl")
+                labels = {c.incident: c for c in cases}
+                for source in cfg["scenarios"]:
+                    for old, new in zip(
+                        batches[source], batches["recovery-" + source], strict=True
+                    ):
+                        rows.extend(
+                            paired(stream, cfg, system, labels[old.incident], source, old, new)
+                        )
+    result = dict(
+        protocol=cfg["protocol"],
+        config_sha256=CONFIG_HASH,
+        primary_cap=cfg["primary_cap"],
+        primary_scenario=cfg["primary_scenario"],
+        synthetic=fixtures,
+        **summarize(rows, cfg),
+    )
+    write_json(out / "eval.json", result)
+    tt_baselines.finish(out, files, fits, result["metrics"], rows, start, replay_s, CONFIG_HASH)
+    return result
