@@ -1,0 +1,29 @@
+{
+  "protocol": "re2-recovery-v1",
+  "primary_scenario": "channel-loss",
+  "resilience_sha256": "0eae14c6782d8d033aee5fb2a43fc340db2a22406750cc70a1fe1631859742d8",
+  "reference_sha256": "020402bc50a77cd6dde0f37a98bc8070d7bc27268bcfe09387bbbd6c09679f07",
+  "control_fields": [
+    "system",
+    "split",
+    "incident_id",
+    "group",
+    "root",
+    "budget",
+    "source",
+    "scenario",
+    "seed",
+    "audit_hash",
+    "queries",
+    "credits",
+    "returned_bytes",
+    "unavailable",
+    "edges",
+    "stable_position",
+    "stable_top1",
+    "stable_tie",
+    "stable_leader",
+    "limited"
+  ],
+  "controls": "5196a2d30d629af53d04cc394a559f4b3441bbf99546fdf016ff62078621e2ee"
+}
