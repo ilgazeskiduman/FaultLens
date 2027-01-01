@@ -1,5 +1,20 @@
 # RCAEval · data card
 
+## Sprint 25 · RE2 calibration access
+
+After protocol commit `9a8842c`, Sprint 25 opened the calibration partition on Online Boutique and Train Ticket. The release test stays sealed. Each earlier section records the data status **at that sprint**.
+
+The [manifest](../configs/confidence.json) adds 60 metric and trace files totaling 402,781,879 bytes. Sizes and SHA-256 values come from LFS metadata for the existing [MIT-labeled RCAEval distribution](https://huggingface.co/datasets/phamquiluan/RCAEval/blob/8b6c06a7a15bcecdbf70b611a13b789c5925dc17/README.md). Including the shared index and train and validation files, the cache holds 301 files and 2,126,469,467 bytes. No logs are required.
+
+The zero-based fault index minus the service index modulo six equals four for calibration. All three repeats stay together. The 15 cases per system include the following five groups.
+
+| System | Service and injection |
+| --- | --- |
+| Online Boutique | Checkout memory, Currency socket, Email CPU, Product Catalog delay, Recommendation disk |
+| Train Ticket | Auth memory, Order socket, Route CPU, Train delay, Travel disk |
+
+The [runner](../src/faultlens/confidence_eval.py) builds roles from 45 training incidents per system and fits temperatures on 15 validation incidents per system. It uses 32 seconds on each side of known onset. Only terminal scores from purchased summaries enter probability scaling. The evaluator joins labels for fitting and scoring. Conformal diagnostics exclude all three target repeats when constructing each threshold. Final thresholds use all calibration groups and have no independent test score. Reuse of these cases to change acquisition or scaling would make further comparisons exploratory.
+
 ## Sprint 24 · Packet-loss follow-up
 
 The [study](adr/0025-loss.md) reuses Sprint 23's files, license, training profiles, validation cases, outage masks and windows around known onset. The [settings](../configs/loss.json) pin the previous configuration and a digest of 630 Sprint 23 control outcomes and trace hashes. Both the Auth validation miss and the Product Catalog training regression were inspected before choosing the rule. These are exploratory replays. Calibration and test remain sealed.

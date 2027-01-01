@@ -160,8 +160,19 @@ def main() -> None:
     loss.add_argument(
         "--fetch", action="store_true", help="Fetch pinned train and validation files"
     )
+    confidence = commands.add_parser(
+        "confidence", help="Calibrate frozen Sprint 24 rankings and measure terminal coverage"
+    )
+    confidence.add_argument("--out", type=Path, default=Path("artifacts/confidence"))
+    confidence.add_argument(
+        "--fetch", action="store_true", help="Fetch pinned train, validation and calibration data"
+    )
     args = parser.parse_args()
-    if args.command == "loss":
+    if args.command == "confidence":
+        from .confidence_eval import run_confidence
+
+        result = run_confidence(args.out, args.fetch)
+    elif args.command == "loss":
         from .loss_eval import run_loss
 
         result = run_loss(args.out, args.fetch)

@@ -75,7 +75,7 @@ class Case:
     group: UUID
     fold: int
     root: UUID
-    split: Literal["train", "validation"] = "train"
+    split: Literal["train", "validation", "calibration"] = "train"
 
     @property
     def incident(self) -> UUID:
@@ -121,9 +121,9 @@ def inventory(
     cfg: Row,
     system: System = BOUTIQUE,
     *,
-    split: Literal["train", "validation"] = "train",
+    split: Literal["train", "validation", "calibration"] = "train",
 ) -> tuple[list[Row], list[Case]]:
-    if split not in ("train", "validation"):
+    if split not in ("train", "validation", "calibration"):
         raise ValueError("sealed partition")
     path = str(verified("cases.parquet", cfg, False))
     rows = db.execute(
@@ -290,7 +290,9 @@ def broker_factory(
         if any(n not in system.nodes or f not in catalogue for n, f in missing):
             raise ValueError("unknown masked channel")
         samples = [s for s in samples if (s.service_id, s.feature) not in missing]
-    provider = ReplayProvider(spec, tuple(samples), catalogue=catalogue)
+    provider = ReplayProvider(
+        spec, tuple(samples), catalogue=catalogue, calibration=case.split == "calibration"
+    )
 
     def create(budget: int) -> EvidenceBroker:
         limit = Budget(credits=budget, queries=budget)

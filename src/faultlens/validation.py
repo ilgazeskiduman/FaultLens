@@ -68,12 +68,18 @@ def partition(training: Row, cfg: Row, system: System) -> Row:
 
 
 def history(
-    raw: bytes, train: list[Case], held: list[Case], system: System
+    raw: bytes,
+    train: list[Case],
+    held: list[Case],
+    system: System,
+    *,
+    split: Literal["validation", "calibration"] = "validation",
 ) -> tuple[dict[UUID, adaptive.Role], Row]:
     if (
         len(train) != 45
         or len(held) != 15
-        or any(c.split != "validation" for c in held)
+        or any(c.split != split for c in held)
+        or any(c.split != "train" for c in train)
         or {c.incident for c in train} & {c.incident for c in held}
         or {c.group for c in train} & {c.group for c in held}
         or len({c.incident for c in held}) != 15
@@ -113,8 +119,11 @@ def replay(
     training: Row,
     fetch: bool,
     *,
-    study: Literal["validation", "latency", "loss"] = "validation",
+    study: Literal["validation", "latency", "loss", "confidence"] = "validation",
+    split: Literal["validation", "calibration"] = "validation",
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
+    if split == "calibration" and study != "confidence":
+        raise ValueError("calibration requires frozen confidence replay")
     folder = out / system.name
     folder.mkdir(exist_ok=True)
     graph_data.verified("cases.parquet", training, fetch)
@@ -125,7 +134,9 @@ def replay(
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
     arms: tuple[Literal["stop", "latency", "loss", "coverage"], ...]
-    if study == "loss":
+    if study == "confidence":
+        arms = ("loss",)
+    elif study == "loss":
         arms = ("latency", "loss")
     elif study == "latency":
         arms = ("stop", "latency")
@@ -133,8 +144,8 @@ def replay(
         arms = ("stop", "coverage")
     audit = []
     with duckdb.connect(config={"threads": 2}) as db:
-        _, cases = graph_data.inventory(db, validation, system, split="validation")
-        roles, fit = history(raw, train, cases, system)
+        _, cases = graph_data.inventory(db, validation, system, split=split)
+        roles, fit = history(raw, train, cases, system, split=split)
         graph_data.verify_all(validation, fetch)
         for c in cases:
             order = adaptive.role_order(
@@ -142,8 +153,12 @@ def replay(
             )
             added = coverage.leaves(order, roles, cfg["extra_leaves"])
             required = set(order[:5] + added)
-            child = loss.shared_terminal(order, roles) if study == "loss" else None
-            conditions = masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
+            child = loss.shared_terminal(order, roles) if study in ("loss", "confidence") else None
+            conditions: dict[str, Mask] = (
+                {"as-recorded": frozenset()}
+                if study == "confidence"
+                else masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
+            )
             audit.append(
                 dict(
                     incident_id=str(c.incident),

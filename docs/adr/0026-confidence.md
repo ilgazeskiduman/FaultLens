@@ -1,0 +1,9 @@
+# 0026 | Calibrate frozen terminal scores separately by system and cap
+
+Accepted before calibration telemetry access. The loss policy stops on purchased signals. A terminal-only transformation preserves that trajectory and the original service ordering. Temperature and set size cannot trigger further acquisition.
+
+Fit one positive temperature per system and cap on the 15 previously inspected validation incidents, using minimum mean multiclass NLL over 2^(i/20) for integers -40 through 40. Break ties closest to one on the log scale, then by grid order. Freeze all six temperatures before replaying calibration. Compare against T=1 on identical paid evidence. Use stable log probabilities. A confidence cut accepts equality, and risk is undefined when nothing passes.
+
+On each disjoint 15-incident calibration cohort, use 1 minus the terminal probability of the true service as nonconformity. Primary grouped split conformal uses the maximum score of three repeats per service/fault group. Also show an incident-level diagnostic that ignores within-group dependence. Fix alpha at 0.10. Take the ceil((n+1) times 0.90) order statistic with ties included, returning all candidates for an unattainable rank (serialize infinity as null). Five groups cannot support a finite 90% threshold.
+
+For empirical diagnostics hold out each whole group in turn, fitting thresholds on the other four groups or twelve incidents. Only then fit the separate final thresholds on all five groups or fifteen incidents for future use. Never score final thresholds on their own fit cases. Intervals summarize variation across the five held group outcomes with fixed predictions, without accounting for overlapping fits. No claim of exchangeability or independent test performance. Empty sets abstain. Even a singleton remains an unverified candidate.

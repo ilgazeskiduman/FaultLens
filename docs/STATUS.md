@@ -1,3 +1,99 @@
+# FaultLens · Sprint 25 reproducibility report
+
+**Version 0.25.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_25.md) · [ADR 0026](adr/0026-confidence.md) · [Settings](../configs/confidence.json) · [Results](examples/confidence.json) · [Reliability plot](examples/confidence.svg) · [Data card](DATA_CARD.md)
+
+## What changed on new cases?
+
+**Keep confidence advisory.** At nine, mean NLL increased from 1.382 to 1.946 on the 30 calibration incidents. Brier improved from 0.504 to 0.212. Mean top confidence rose from 44.44% to 96.88% while accuracy stayed at 86.67%. Two extremely confident mistakes explain why the primary measure worsened.
+
+[The evaluation](../src/faultlens/confidence_eval.py) reproduced all 90 recorded validation controls from Sprint 24, including audit hashes, charges, top-1 and top-3. The original validation outcome at nine was 30/30 with 225 queries. The calibration cohort contains different service and fault combinations. Within the new cohort each pair uses the same observations and ordering. The 26/30 outcome applies equally to raw Sprint 24 and scaled Sprint 25.
+
+| System | Cap | Temperature | Top-1 | Queries | NLL raw → scaled | Brier raw → scaled | ECE raw → scaled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 8 | 0.9013 | 12/15 | 109 | 1.687 → 1.697 | 0.593 → 0.547 | 0.578 → 0.537 |
+| Online Boutique | 9 | 0.25 | 12/15 | 113 | 1.687 → 3.780 | 0.593 → 0.356 | 0.578 → 0.167 |
+| Online Boutique | 10 | 0.25 | 12/15 | 117 | 1.688 → 3.781 | 0.593 → 0.356 | 0.578 → 0.166 |
+| Train Ticket | 8 | 0.25 | 14/15 | 98 | 1.077 → 0.111 | 0.416 → 0.067 | 0.564 → 0.042 |
+| Train Ticket | 9 | 0.25 | 14/15 | 102 | 1.077 → 0.111 | 0.416 → 0.067 | 0.564 → 0.042 |
+| Train Ticket | 10 | 0.25 | 14/15 | 106 | 1.059 → 0.420 | 0.457 → 0.149 | 0.597 → 0.084 |
+
+The [scaler](../src/faultlens/confidence.py) minimizes natural-log loss on the validation cohort separately by system and cap. Five temperatures reached the grid minimum. The multiclass Brier score sums squared probability errors over services before averaging incidents. ECE weights absolute gaps between accuracy and mean top confidence by bin count. Ten fixed bins are sparse with 15 incidents. The [plot](examples/confidence.svg) shows occupied bins only.
+
+At nine, the scaled minus raw NLL change was **+2.093** for Online Boutique (95% interval −0.836 to +7.869) and **−0.966** for Train Ticket (−1.168 to −0.748). The Brier changes were −0.237 (−0.361 to −0.033) and −0.349 (−0.428 to −0.270). The descriptive intervals use 2,000 resamples of five service/fault groups with predictions fixed. They omit fit uncertainty. Caps repeat the same incidents.
+
+## Failure analysis at nine
+
+- **Product Catalog delay** accounted for all three Online Boutique misses. The policy bought Product Catalog CPU but no timing channel for it. Recommendation ranked first in every repeat. Two predictions already carried about 98.8% raw confidence. Both exceeded 99.99% after scaling and assigned the true service less than one part in a billion. Their individual log losses exceeded 26.
+- **Travel disk** accounted for the Train Ticket miss. Auth ranked first with 59.8% scaled confidence. Travel was in the top three. All four missed cases used the full nine queries.
+
+| Minimum scaled confidence | Cases accepted | Incorrect | Error among accepted |
+| ---: | ---: | ---: | ---: |
+| 0% | 30 | 4 | 13.33% |
+| 90% | 28 | 2 | 7.14% |
+| 95% | 27 | 2 | 7.41% |
+| 99% | 26 | 2 | 7.69% |
+
+These are retrospective operating points. The runner never stops early based on temperature or set size. No candidate is promoted to a verified diagnosis.
+
+## Conformal prediction
+
+Commit `9a8842c` locked alpha at 0.10 before calibration access. A held group contains all three repeats. For the primary grouped rule, the maximum nonconformity in each of the four fit groups gives rank 5 of 4. The final fit has rank 6 of 5 and resolution 1/6. Both return all candidates. Coverage was 100% in every group with mean sizes 10 and 41 and no empty or singleton sets. The fixed-outcome bootstrap interval collapses to 100% because inclusion is automatic. At least nine exchangeable groups per system would permit a finite threshold at 90%.
+
+The **incident-level diagnostic** still holds out entire groups but fits the threshold on 12 individual scores. Rank 12 of 12 takes the maximum. The final fit uses rank 15 of 15 (resolution 1/16). Within-group dependence prevents a nominal coverage claim.
+
+| System | Cap | Covered | 95% interval | Worst group | Mean size | Empty | Singletons |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 8, 9, 10 each | 12/15 | 40–100% | 0/3 | 8.13 | 1 | 2 |
+| Train Ticket | 8, 9 each | 14/15 | 80–100% | 2/3 | 0.93 | 1 | 14 |
+| Train Ticket | 10 | 13/15 | 60–100% | 1/3 | 1.13 | 1 | 11 |
+
+The held-group fits overlap. Only the out-of-fold predictions contributed to those diagnostics. Final thresholds in `bundle.json` have no independent evaluation. The calibration cases have now been inspected. The release test remains sealed. The next step is to investigate the two failure modes on development data and obtain additional independent calibration groups before relying on a rejection threshold.
+
+## Reproduction
+
+The verified local cache took 137.39 s to replay and evaluate, including 137.00 s for histories and acquisition. The two replays rebuilt 4,590 historical CPU observations. Validation consumed 675 credits and calibration 645 across all three caps. All 1,320 requests returned observations. At nine, calibration cost 215 credits and returned 71,109 bytes. Cached repeats are free. Unavailable and failed requests consume their reserved credit.
+
+All 16 manifest file hashes verified. Evaluation SHA-256 was `8050c375786c9410350c3a8ea5854c382f9065b716b802d63b22224a92d5c504`. The following commands used existing locked environments. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli confidence | Out-Null
+python -m pytest -q tests/test_confidence.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint25-offline.xml
+python -m pytest -q checks/test_loss_public.py --tb=short --junitxml=artifacts/sprint25-prior.xml
+```
+
+Ruff and formatting passed. Mypy checked 107 files. All 15 focused tests passed in 3.83 s and **393 offline tests passed in 16.18 s**. The Sprint 24 public audit passed in 257.22 s. The package installation, dependency checks and demo comparison passed. The [public audit](../checks/test_confidence_public.py) rebuilds the experiment from the wheel, verifies disjoint groups and training profiles and checks scores, thresholds, charges, evidence hashes and per-case decisions. Manual CI with `transfer_data` includes this audit.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\confidence-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/confidence-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_confidence_public.py --tb=short --junitxml=artifacts/sprint25-wheel.xml
+```
+
+The installed wheel passed **394 tests in 153.02 s** including the Sprint 25 public audit. Across all runs **395 distinct tests passed**. Some runs overlapped. An independent grid calculation using the stored Sprint 24 validation logits reproduced all six temperatures.
+
 # FaultLens · Sprint 24 reproducibility report
 
 **Version 0.24.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_24.md) · [ADR 0025](adr/0025-loss.md) · [Settings](../configs/loss.json) · [Results](examples/loss.json) · [Data card](DATA_CARD.md)
