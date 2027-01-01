@@ -1,3 +1,98 @@
+# FaultLens · Sprint 26 reproducibility report
+
+**Version 0.26.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_26.md) · [ADR 0027](adr/0027-corroboration.md) · [Settings](../configs/corroboration.json) · [Results](examples/corroboration.json) · [Data card](DATA_CARD.md)
+
+## Paired localization results
+
+**The new policy recovered all four targeted misses at cap nine.** The [runner](../src/faultlens/corroboration_eval.py) verified 450 prior case/cap controls against the digests recorded in `a0403f4`. Training and validation use the Sprint 24 policy that Sprint 25 retained. Calibration uses Sprint 25's predictions. The first seven purchases or earlier stop matched in every pair. No case lost a correct top-1 answer and no pair changed its query count.
+
+| Cohort | Cap | Prior top-1 | Revised top-1 | Queries per policy | Changed purchases, cases | Returned bytes, prior → revised |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Calibration | 8 | 26/30 | 30/30 | 207 | 4 | 68,688 → 68,827 |
+| Calibration | 9 | 26/30 | 30/30 | 215 | 4 | 71,109 → 71,178 |
+| Calibration | 10 | 26/30 | 29/30 | 223 | 4 | 73,474 → 73,624 |
+| Validation | 8 | 27/30 | 27/30 | 213 | 3 | 70,329 → 70,471 |
+| Validation | 9 | 30/30 | 30/30 | 225 | 3 | 74,117 → 74,150 |
+| Validation | 10 | 30/30 | 30/30 | 237 | 3 | 77,727 → 77,900 |
+| Training | 8 | 85/90 | 85/90 | 637 | 0 | 210,239 → 210,239 |
+| Training | 9 | 90/90 | 90/90 | 669 | 0 | 219,709 → 219,709 |
+| Training | 10 | 90/90 | 90/90 | 700 | 0 | 229,532 → 229,532 |
+
+The 11 gains across caps represent four distinct incidents. All 30 calibration roots appeared in the revised top three at each cap, up from 27/30. Caps share incidents and the historical roles come from the same two deployments. These are comparisons on previously inspected data with known onset.
+
+## Evidence behind the changes
+
+The [policy](../src/faultlens/corroboration.py) uses opaque historical roles and purchased records. Before changing the schedule, the exploratory pilot compared the target groups with earlier delays. Commit `a0403f4` recorded the rules **after** that inspection and before the paired replay.
+
+- **Product Catalog delay** improved from 0/3 to 3/3 at every cap. If a relay's median latency grows at least 1.5 times and its peak reaches four times baseline, query the unique shared terminal callee. The previous packet-loss rule retains priority. For each Product Catalog delay its latency peak exceeded four times baseline, so the score uses the peak ratio instead of the smaller median ratio. Query nine measured an incoming median gap above 200 ms in each repeat. For the three Recommendation validation delays the child signal stayed weak and the policy checked the relay span instead. All three remained correct.
+- **Travel disk** improved from 2/3 to 3/3 at eight and nine and retained 3/3 at ten. On the missed repeat the hub CPU median rose from 1.29 to 2.23 and the peak reached 2.80. The first downstream gap lacked a burst. The policy moved the hub span to query eight and measured a median increase from 12.14 to 36.36 ms. No disk channel or label was supplied to the ranker.
+- **Train delay** still failed on one repeat at ten. The incoming median gap rose from 3.70 to 202.99 ms. Train led at eight and nine. Query ten observed Travel's median span grow from 13.63 to 618.60 ms and moved Travel ahead. Smoothing reduced the wrong prediction's confidence from 99.69% to 94.83%. The same ranking error existed in Sprint 25.
+
+## Which change helped confidence?
+
+Each policy fits one temperature on validation for each system and cap. The two policies share T = 0.25 at nine. The uniform mixture gives each of K candidates 0.05/K plus 95% of its scaled probability. Each probability comparison reuses its policy's complete paid ranking. The following figures pool 15 calibration incidents per system.
+
+| Policy at nine | Top-1 | Mean confidence | NLL | Brier | Accepted at 90% | Wrong among accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sprint 25 | 26/30 | 96.88% | 1.945510 | 0.211544 | 28 | 2 |
+| Sprint 25 with smoothing | 26/30 | 92.34% | 0.563415 | 0.205677 | 27 | 2 |
+| New probes and scoring | 30/30 | 99.33% | 0.006877 | 0.000394 | 30 | 0 |
+| New probes, scoring and smoothing | 30/30 | 94.67% | 0.054880 | 0.003338 | 29 | 0 |
+
+Smoothing bounds the loss of an extreme error but leaves the service order intact. It worsened NLL for the revised policy at all three caps. It also mechanically prevents any prediction from reaching 99% confidence. A zero error count at that threshold would hide zero acceptance. At nine the smoothed model is underconfident on these 30 cases. Keep both versions for comparison. There is no basis to promote one on these inspected outcomes.
+
+| System at nine | NLL, prior → combined | ECE, prior → combined | Paired NLL difference and 95% interval |
+| --- | ---: | ---: | ---: |
+| Online Boutique | 3.780 → 0.054 | 0.167 → 0.052 | −3.726 [−11.270, +0.046] |
+| Train Ticket | 0.111 → 0.056 | 0.042 → 0.054 | −0.055 [−0.265, +0.050] |
+
+Intervals use 2,000 bootstrap draws of five service/fault groups per system with predictions fixed. Both include zero. The old conformal thresholds are inapplicable to revised trajectories. Additional independent groups are needed for new calibration and evaluation. The release test stays sealed. A next experiment should examine the Train reversal on development data and distinguish downstream delay from propagated caller latency.
+
+## Reproduction
+
+The cached benchmark took 174.01 s including 173.35 s for replay. Both policies together bought 6,652 measurements, including 28 unavailable responses. Each policy spent 3,326 credits. Three passes rebuilt the historical training snapshots separately, with 6,885 CPU purchases shared by the two policies. Cached repeats are free, and missing or failed requests consume their reservation. The pilot is outside these totals.
+
+All 16 manifest hashes verified. The evaluation SHA-256 was `0d6a2b184158637bc13c1d3022244492001c4cdcbc91406a81b616305605cdef`. The following commands used existing locked environments. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli corroborate | Out-Null
+python -m pytest -q tests/test_corroboration.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint26-offline.xml
+python -m pytest -q checks/test_loss_public.py checks/test_confidence_public.py --tb=short --junitxml=artifacts/sprint26-prior.xml
+```
+
+Ruff and formatting passed. Mypy checked 111 files. All 18 focused tests passed in 3.50 s. **411 offline tests passed in 11.25 s.** The Sprint 24 and Sprint 25 public audits passed in 249.68 s. The [new public audit](../checks/test_corroboration_public.py) regenerates the paired replay, checks validation-only temperatures, recalculates probabilities and verifies individual charges, predictions and evidence prefixes. Manual CI with `transfer_data` includes this audit.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\corroboration-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/corroboration-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_corroboration_public.py --tb=short --junitxml=artifacts/sprint26-wheel.xml
+```
+
+The installed wheel passed **412 tests in 158.63 s** including the Sprint 26 public audit. Dependency checks and demo comparison passed. Across all runs **414 distinct tests passed**. Some runs overlapped.
+
 # FaultLens · Sprint 25 reproducibility report
 
 **Version 0.25.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_25.md) · [ADR 0026](adr/0026-confidence.md) · [Settings](../configs/confidence.json) · [Results](examples/confidence.json) · [Reliability plot](examples/confidence.svg) · [Data card](DATA_CARD.md)

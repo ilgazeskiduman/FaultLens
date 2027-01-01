@@ -1,0 +1,2454 @@
+{
+  "affected_groups": [
+    {
+      "after": 3,
+      "before": 3,
+      "budget": 8,
+      "fault": "delay",
+      "service": "recommendationservice",
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 3,
+      "budget": 9,
+      "fault": "delay",
+      "service": "recommendationservice",
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 3,
+      "budget": 10,
+      "fault": "delay",
+      "service": "recommendationservice",
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 0,
+      "budget": 8,
+      "fault": "delay",
+      "service": "productcatalogservice",
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 0,
+      "budget": 9,
+      "fault": "delay",
+      "service": "productcatalogservice",
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 0,
+      "budget": 10,
+      "fault": "delay",
+      "service": "productcatalogservice",
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "after": 3,
+      "before": 2,
+      "budget": 8,
+      "fault": "disk",
+      "service": "ts-travel-service",
+      "split": "calibration",
+      "system": "RE2-TT"
+    },
+    {
+      "after": 3,
+      "before": 2,
+      "budget": 9,
+      "fault": "disk",
+      "service": "ts-travel-service",
+      "split": "calibration",
+      "system": "RE2-TT"
+    },
+    {
+      "after": 3,
+      "before": 3,
+      "budget": 10,
+      "fault": "disk",
+      "service": "ts-travel-service",
+      "split": "calibration",
+      "system": "RE2-TT"
+    }
+  ],
+  "changes": [
+    {
+      "budget": 8,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 9,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 10,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 8,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 9,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 10,
+      "gains": 0,
+      "regressions": 0,
+      "split": "train",
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 8,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 9,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 10,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 8,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 9,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 10,
+      "gains": 0,
+      "regressions": 0,
+      "split": "validation",
+      "system": "RE2-TT"
+    },
+    {
+      "brier_delta": {
+        "high": -0.03467654238277156,
+        "low": -0.9393219273142973,
+        "mean": -0.33711443978556555
+      },
+      "budget": 8,
+      "gains": 3,
+      "nll_delta": {
+        "high": -0.06415235559632745,
+        "low": -3.29679715827647,
+        "mean": -1.1430765198673465
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "brier_delta": {
+        "high": 0.0037722956051451234,
+        "low": -1.0644607054406447,
+        "mean": -0.3526862351954415
+      },
+      "budget": 9,
+      "gains": 3,
+      "nll_delta": {
+        "high": 0.04602379276323898,
+        "low": -11.270380389702783,
+        "mean": -3.726128681462094
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "brier_delta": {
+        "high": 0.0037722956051451234,
+        "low": -1.0628808161279761,
+        "mean": -0.3521596054245519
+      },
+      "budget": 10,
+      "gains": 3,
+      "nll_delta": {
+        "high": 0.04602379276323898,
+        "low": -11.272738406954677,
+        "mean": -3.7269146872127252
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-OB"
+    },
+    {
+      "brier_delta": {
+        "high": 0.002935754006409496,
+        "low": -0.19665807287767684,
+        "mean": -0.06372551666973754
+      },
+      "budget": 8,
+      "gains": 1,
+      "nll_delta": {
+        "high": 0.050009509099149495,
+        "low": -0.2654073315397336,
+        "mean": -0.05513123364741333
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-TT"
+    },
+    {
+      "brier_delta": {
+        "high": 0.002935754006409496,
+        "low": -0.19665807287767684,
+        "mean": -0.06372546315143722
+      },
+      "budget": 9,
+      "gains": 1,
+      "nll_delta": {
+        "high": 0.050009506949679115,
+        "low": -0.2654073315397336,
+        "mean": -0.055131234369924384
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-TT"
+    },
+    {
+      "brier_delta": {
+        "high": 0.0034773538064470783,
+        "low": -0.015294294174195616,
+        "mean": -0.0030331343805660178
+      },
+      "budget": 10,
+      "gains": 0,
+      "nll_delta": {
+        "high": 0.0500064440822248,
+        "low": -0.01933401940091698,
+        "mean": 0.026889470066670078
+      },
+      "regressions": 0,
+      "split": "calibration",
+      "system": "RE2-TT"
+    }
+  ],
+  "config_sha256": "86f338bf758ae341fd9df13e5f9732e6413b5fb160b013be7c8a3e13902ce533",
+  "metrics": [
+    {
+      "budget": 8,
+      "cases": 45,
+      "changed": 0,
+      "credits": 333,
+      "policy": "loss",
+      "queries": 333,
+      "returned_bytes": 111756,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 42,
+      "top_k": 42
+    },
+    {
+      "budget": 8,
+      "cases": 45,
+      "changed": 0,
+      "credits": 333,
+      "policy": "corroborate",
+      "queries": 333,
+      "returned_bytes": 111756,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 42,
+      "top_k": 42
+    },
+    {
+      "budget": 9,
+      "cases": 45,
+      "changed": 0,
+      "credits": 351,
+      "policy": "loss",
+      "queries": 351,
+      "returned_bytes": 117202,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 9,
+      "cases": 45,
+      "changed": 0,
+      "credits": 351,
+      "policy": "corroborate",
+      "queries": 351,
+      "returned_bytes": 117202,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 10,
+      "cases": 45,
+      "changed": 0,
+      "credits": 368,
+      "policy": "loss",
+      "queries": 368,
+      "returned_bytes": 122770,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 10,
+      "cases": 45,
+      "changed": 0,
+      "credits": 368,
+      "policy": "corroborate",
+      "queries": 368,
+      "returned_bytes": 122770,
+      "split": "train",
+      "system": "RE2-OB",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 8,
+      "cases": 45,
+      "changed": 0,
+      "credits": 304,
+      "policy": "loss",
+      "queries": 304,
+      "returned_bytes": 98483,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45
+    },
+    {
+      "budget": 8,
+      "cases": 45,
+      "changed": 0,
+      "credits": 304,
+      "policy": "corroborate",
+      "queries": 304,
+      "returned_bytes": 98483,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 43,
+      "top_k": 45
+    },
+    {
+      "budget": 9,
+      "cases": 45,
+      "changed": 0,
+      "credits": 318,
+      "policy": "loss",
+      "queries": 318,
+      "returned_bytes": 102507,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 9,
+      "cases": 45,
+      "changed": 0,
+      "credits": 318,
+      "policy": "corroborate",
+      "queries": 318,
+      "returned_bytes": 102507,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 10,
+      "cases": 45,
+      "changed": 0,
+      "credits": 332,
+      "policy": "loss",
+      "queries": 332,
+      "returned_bytes": 106762,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 10,
+      "cases": 45,
+      "changed": 0,
+      "credits": 332,
+      "policy": "corroborate",
+      "queries": 332,
+      "returned_bytes": 106762,
+      "split": "train",
+      "system": "RE2-TT",
+      "top1": 45,
+      "top_k": 45
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 0,
+      "credits": 111,
+      "policy": "loss",
+      "queries": 111,
+      "returned_bytes": 37306,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 12,
+      "top_k": 12
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 3,
+      "credits": 111,
+      "policy": "corroborate",
+      "queries": 111,
+      "returned_bytes": 37448,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 12,
+      "top_k": 12
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 0,
+      "credits": 117,
+      "policy": "loss",
+      "queries": 117,
+      "returned_bytes": 39212,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 3,
+      "credits": 117,
+      "policy": "corroborate",
+      "queries": 117,
+      "returned_bytes": 39245,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 0,
+      "credits": 123,
+      "policy": "loss",
+      "queries": 123,
+      "returned_bytes": 41103,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 3,
+      "credits": 123,
+      "policy": "corroborate",
+      "queries": 123,
+      "returned_bytes": 41276,
+      "split": "validation",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 0,
+      "credits": 102,
+      "policy": "loss",
+      "queries": 102,
+      "returned_bytes": 33023,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 0,
+      "credits": 102,
+      "policy": "corroborate",
+      "queries": 102,
+      "returned_bytes": 33023,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 0,
+      "credits": 108,
+      "policy": "loss",
+      "queries": 108,
+      "returned_bytes": 34905,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 0,
+      "credits": 108,
+      "policy": "corroborate",
+      "queries": 108,
+      "returned_bytes": 34905,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 0,
+      "credits": 114,
+      "policy": "loss",
+      "queries": 114,
+      "returned_bytes": 36624,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 0,
+      "credits": 114,
+      "policy": "corroborate",
+      "queries": 114,
+      "returned_bytes": 36624,
+      "split": "validation",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 0,
+      "credits": 109,
+      "policy": "loss",
+      "queries": 109,
+      "returned_bytes": 36644,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 12,
+      "top_k": 12
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 3,
+      "credits": 109,
+      "policy": "corroborate",
+      "queries": 109,
+      "returned_bytes": 36799,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 0,
+      "credits": 113,
+      "policy": "loss",
+      "queries": 113,
+      "returned_bytes": 37921,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 12,
+      "top_k": 12
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 3,
+      "credits": 113,
+      "policy": "corroborate",
+      "queries": 113,
+      "returned_bytes": 38009,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 0,
+      "credits": 117,
+      "policy": "loss",
+      "queries": 117,
+      "returned_bytes": 39168,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 12,
+      "top_k": 12
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 3,
+      "credits": 117,
+      "policy": "corroborate",
+      "queries": 117,
+      "returned_bytes": 39318,
+      "split": "calibration",
+      "system": "RE2-OB",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 0,
+      "credits": 98,
+      "policy": "loss",
+      "queries": 98,
+      "returned_bytes": 32044,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 14,
+      "top_k": 15
+    },
+    {
+      "budget": 8,
+      "cases": 15,
+      "changed": 1,
+      "credits": 98,
+      "policy": "corroborate",
+      "queries": 98,
+      "returned_bytes": 32028,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 0,
+      "credits": 102,
+      "policy": "loss",
+      "queries": 102,
+      "returned_bytes": 33188,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 14,
+      "top_k": 15
+    },
+    {
+      "budget": 9,
+      "cases": 15,
+      "changed": 1,
+      "credits": 102,
+      "policy": "corroborate",
+      "queries": 102,
+      "returned_bytes": 33169,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 15,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 0,
+      "credits": 106,
+      "policy": "loss",
+      "queries": 106,
+      "returned_bytes": 34306,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 14,
+      "top_k": 15
+    },
+    {
+      "budget": 10,
+      "cases": 15,
+      "changed": 1,
+      "credits": 106,
+      "policy": "corroborate",
+      "queries": 106,
+      "returned_bytes": 34306,
+      "split": "calibration",
+      "system": "RE2-TT",
+      "top1": 14,
+      "top_k": 15
+    }
+  ],
+  "pairs": 450,
+  "primary_cap": 9,
+  "protocol": "re2-corroboration-v1",
+  "reliability": [
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 1,
+          "confidence": 0.1947798403952028,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 2,
+          "confidence": 0.29233271600640426,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 4,
+          "confidence": 0.48025587429965483,
+          "count": 4
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 5,
+          "confidence": 0.5591954799114781,
+          "count": 7
+        },
+        {
+          "accuracy": 0.0,
+          "bin": 9,
+          "confidence": 0.9942094425719953,
+          "count": 2
+        }
+      ],
+      "brier": 0.5468848008469746,
+      "budget": 8,
+      "confidence": 0.5540615532083043,
+      "ece": 0.5370316101969216,
+      "method": "scaled",
+      "nll": 1.696658253876869,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 9,
+          "coverage": 0.6,
+          "cut": 0.5,
+          "risk": 0.2222222222222222
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.7,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.8,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.9,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.95,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.99,
+          "risk": 1.0
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.9012504626108302
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 1,
+          "confidence": 0.19004084837544266,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 2,
+          "confidence": 0.282716080206084,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 4,
+          "confidence": 0.4689487318083909,
+          "count": 5
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 5,
+          "confidence": 0.5423131007846771,
+          "count": 6
+        },
+        {
+          "accuracy": 0.0,
+          "bin": 9,
+          "confidence": 0.9494989704433955,
+          "count": 2
+        }
+      ],
+      "brier": 0.5514339223664539,
+      "budget": 8,
+      "confidence": 0.531358475547889,
+      "ece": 0.5471800296870755,
+      "method": "smoothed",
+      "nll": 1.434551000558627,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 8,
+          "coverage": 0.5333333333333333,
+          "cut": 0.5,
+          "risk": 0.25
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.7,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.8,
+          "risk": 1.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.9,
+          "risk": 1.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.95,
+          "risk": null
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.9012504626108302
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 3,
+          "confidence": 0.32285772504951493,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 5,
+          "confidence": 0.5528742593064288,
+          "count": 6
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6375844363878749,
+          "count": 5
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 7,
+          "confidence": 0.7312530282463543,
+          "count": 2
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9048426086190661,
+          "count": 1
+        }
+      ],
+      "brier": 0.18920524159374785,
+      "budget": 8,
+      "confidence": 0.6130249418626158,
+      "ece": 0.38697505813738425,
+      "method": "scaled",
+      "nll": 0.5112468577198851,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 3,
+          "coverage": 0.2,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 1,
+          "coverage": 0.06666666666666667,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 1,
+          "coverage": 0.06666666666666667,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.95,
+          "risk": null
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.8122523963562356
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 3,
+          "confidence": 0.31171483879703915,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 5,
+          "confidence": 0.5384878921651449,
+          "count": 7
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6324722176917205,
+          "count": 5
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 7,
+          "confidence": 0.7025137709425062,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 8,
+          "confidence": 0.8646004781881127,
+          "count": 1
+        }
+      ],
+      "brier": 0.20977036106140895,
+      "budget": 8,
+      "confidence": 0.5873736947694849,
+      "ece": 0.41262630523051497,
+      "method": "smoothed",
+      "nll": 0.5535817340095225,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 2,
+          "coverage": 0.13333333333333333,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 1,
+          "coverage": 0.06666666666666667,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.9,
+          "risk": null
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.95,
+          "risk": null
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.8122523963562356
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 6,
+          "confidence": 0.6185118650956405,
+          "count": 1
+        },
+        {
+          "accuracy": 0.8571428571428571,
+          "bin": 9,
+          "confidence": 0.9917733549349288,
+          "count": 14
+        }
+      ],
+      "brier": 0.356069375638794,
+      "budget": 9,
+      "confidence": 0.9668892556123095,
+      "ece": 0.16688925561230963,
+      "method": "scaled",
+      "nll": 3.780018360694942,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.2
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.95,
+          "risk": 0.15384615384615385
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.15384615384615385
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5925862718408584,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 8,
+          "confidence": 0.8828853774886496,
+          "count": 1
+        },
+        {
+          "accuracy": 0.8461538461538461,
+          "bin": 9,
+          "confidence": 0.9521307879343002,
+          "count": 13
+        }
+      ],
+      "brier": 0.3431005337310766,
+      "budget": 9,
+      "confidence": 0.923544792831694,
+      "ece": 0.13916007583320741,
+      "method": "smoothed",
+      "nll": 0.966171339388929,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.2
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.9,
+          "risk": 0.15384615384615385
+        },
+        {
+          "accepted": 11,
+          "coverage": 0.7333333333333333,
+          "cut": 0.95,
+          "risk": 0.18181818181818182
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9923200399735632,
+          "count": 15
+        }
+      ],
+      "brier": 0.00044714043306482836,
+      "budget": 9,
+      "confidence": 0.9923200399735632,
+      "ece": 0.007679960026436783,
+      "method": "scaled",
+      "nll": 0.007888181313328309,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 8,
+          "confidence": 0.8828853774886496,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9523339422953303,
+          "count": 14
+        }
+      ],
+      "brier": 0.003383140443352509,
+      "budget": 9,
+      "confidence": 0.947704037974885,
+      "ece": 0.05229596202511508,
+      "method": "smoothed",
+      "nll": 0.053889679232848445,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 6,
+          "confidence": 0.6112623766239004,
+          "count": 1
+        },
+        {
+          "accuracy": 0.8571428571428571,
+          "bin": 9,
+          "confidence": 0.9917733549349288,
+          "count": 14
+        }
+      ],
+      "brier": 0.35554274587053236,
+      "budget": 10,
+      "confidence": 0.9664059563808602,
+      "ece": 0.16640595638086028,
+      "method": "scaled",
+      "nll": 3.780804366473083,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.2
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.95,
+          "risk": 0.15384615384615385
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.15384615384615385
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5856992577927054,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 8,
+          "confidence": 0.8828853774886496,
+          "count": 1
+        },
+        {
+          "accuracy": 0.8461538461538461,
+          "bin": 9,
+          "confidence": 0.9521307879343002,
+          "count": 13
+        }
+      ],
+      "brier": 0.342627963825162,
+      "budget": 10,
+      "confidence": 0.9230856585618171,
+      "ece": 0.13870094156333054,
+      "method": "smoothed",
+      "nll": 0.9668579056151917,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.2
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.2
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.14285714285714285
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.9,
+          "risk": 0.15384615384615385
+        },
+        {
+          "accepted": 11,
+          "coverage": 0.7333333333333333,
+          "cut": 0.95,
+          "risk": 0.18181818181818182
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9923200399459099,
+          "count": 15
+        }
+      ],
+      "brier": 0.0004471404330658305,
+      "budget": 10,
+      "confidence": 0.9923200399459099,
+      "ece": 0.007679960054090107,
+      "method": "scaled",
+      "nll": 0.007888181340982103,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 8,
+          "confidence": 0.8828853774886496,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9523339422671834,
+          "count": 14
+        }
+      ],
+      "brier": 0.003383140445980476,
+      "budget": 10,
+      "confidence": 0.9477040379486144,
+      "ece": 0.05229596205138554,
+      "method": "smoothed",
+      "nll": 0.05388967926035745,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-OB",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5976976895408681,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9972785843080373,
+          "count": 14
+        }
+      ],
+      "brier": 0.0670191780117721,
+      "budget": 8,
+      "confidence": 0.9706398579902261,
+      "ece": 0.042386500615223074,
+      "method": "scaled",
+      "nll": 0.11100010742767008,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5690323172589467,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9486341672877573,
+          "count": 14
+        }
+      ],
+      "brier": 0.06825324295425149,
+      "budget": 8,
+      "confidence": 0.9233273772858367,
+      "ece": 0.08587693168202297,
+      "method": "smoothed",
+      "nll": 0.16065887617361047,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9942401569891516,
+          "count": 15
+        }
+      ],
+      "brier": 0.00034066688726874073,
+      "budget": 8,
+      "confidence": 0.9942401569891516,
+      "ece": 0.00575984301084842,
+      "method": "scaled",
+      "nll": 0.00586611392817536,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9457476613348158,
+          "count": 15
+        }
+      ],
+      "brier": 0.0032936613420345494,
+      "budget": 8,
+      "confidence": 0.9457476613348158,
+      "ece": 0.0542523386651842,
+      "method": "smoothed",
+      "nll": 0.05586887378025675,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5976976895408681,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9972779806003232,
+          "count": 14
+        }
+      ],
+      "brier": 0.06701917811895503,
+      "budget": 9,
+      "confidence": 0.9706392945296929,
+      "ece": 0.04238706407575618,
+      "method": "scaled",
+      "nll": 0.11100067093728173,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 0.0,
+          "bin": 5,
+          "confidence": 0.5690323172589467,
+          "count": 1
+        },
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9486335937654289,
+          "count": 14
+        }
+      ],
+      "brier": 0.06825329657973472,
+      "budget": 9,
+      "confidence": 0.9233268419983302,
+      "ece": 0.08587746696952948,
+      "method": "smoothed",
+      "nll": 0.16065943896071108,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9942395935286183,
+          "count": 15
+        }
+      ],
+      "brier": 0.00034066699445166825,
+      "budget": 9,
+      "confidence": 0.9942395935286183,
+      "ece": 0.005760406471381652,
+      "method": "scaled",
+      "nll": 0.005866677437787013,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 13,
+          "coverage": 0.8666666666666667,
+          "cut": 0.99,
+          "risk": 0.0
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 9,
+          "confidence": 0.9457471260473093,
+          "count": 15
+        }
+      ],
+      "brier": 0.0032937149675177917,
+      "budget": 9,
+      "confidence": 0.9457471260473093,
+      "ece": 0.05425287395269074,
+      "method": "smoothed",
+      "nll": 0.05586943656735734,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.7,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.8,
+          "risk": 0.0
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.9,
+          "risk": 0.0
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6491314706429574,
+          "count": 1
+        },
+        {
+          "accuracy": 0.9285714285714286,
+          "bin": 9,
+          "confidence": 0.9936319332498649,
+          "count": 14
+        }
+      ],
+      "brier": 0.14926288912457425,
+      "budget": 10,
+      "confidence": 0.9706652357427377,
+      "ece": 0.08411437299034336,
+      "method": "scaled",
+      "nll": 0.41992372913548215,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.99,
+          "risk": 0.08333333333333333
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6178944093059314,
+          "count": 1
+        },
+        {
+          "accuracy": 0.9285714285714286,
+          "bin": 9,
+          "confidence": 0.9451698487824934,
+          "count": 14
+        }
+      ],
+      "brier": 0.14622975474400823,
+      "budget": 10,
+      "confidence": 0.9233514861507228,
+      "ece": 0.04096556490993175,
+      "method": "smoothed",
+      "nll": 0.4468131992021522,
+      "policy": "loss",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 10,
+          "coverage": 0.6666666666666666,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6491314706429574,
+          "count": 1
+        },
+        {
+          "accuracy": 0.9285714285714286,
+          "bin": 9,
+          "confidence": 0.9936319332498649,
+          "count": 14
+        }
+      ],
+      "brier": 0.14926288912457425,
+      "budget": 10,
+      "confidence": 0.9706652357427377,
+      "ece": 0.08411437299034336,
+      "method": "scaled",
+      "nll": 0.41992372913548215,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.95,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 12,
+          "coverage": 0.8,
+          "cut": 0.99,
+          "risk": 0.08333333333333333
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    },
+    {
+      "bins": [
+        {
+          "accuracy": 1.0,
+          "bin": 6,
+          "confidence": 0.6178944093059314,
+          "count": 1
+        },
+        {
+          "accuracy": 0.9285714285714286,
+          "bin": 9,
+          "confidence": 0.9451698487824934,
+          "count": 14
+        }
+      ],
+      "brier": 0.14622975474400823,
+      "budget": 10,
+      "confidence": 0.9233514861507228,
+      "ece": 0.04096556490993175,
+      "method": "smoothed",
+      "nll": 0.4468131992021522,
+      "policy": "corroborate",
+      "selective": [
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 15,
+          "coverage": 1.0,
+          "cut": 0.5,
+          "risk": 0.06666666666666667
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.7,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.8,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 14,
+          "coverage": 0.9333333333333333,
+          "cut": 0.9,
+          "risk": 0.07142857142857142
+        },
+        {
+          "accepted": 10,
+          "coverage": 0.6666666666666666,
+          "cut": 0.95,
+          "risk": 0.0
+        },
+        {
+          "accepted": 0,
+          "coverage": 0.0,
+          "cut": 0.99,
+          "risk": null
+        }
+      ],
+      "system": "RE2-TT",
+      "temperature": 0.25
+    }
+  ],
+  "uniform_mass": 0.05
+}

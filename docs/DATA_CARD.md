@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 26 · Reuse of inspected RE2 cases
+
+The [paired comparison](adr/0027-corroboration.md) reuses the 301 files pinned through Sprint 25. No new partition, vendor or license is involved. The known onset and 32-second windows are unchanged. The [protocol](../configs/corroboration.json) pins the prior results and control digests. Train uses historical roles from other root folds. Validation and calibration use the full training profile of the same system.
+
+The exploratory pilot compared recorded CPU, p90 latency, completed spans and incoming gaps on Product Catalog delays, Travel disk injections and earlier validation delays. Those exploratory reads are outside the benchmark. The measured replays start with fresh brokers. Each requested service and feature costs one credit and missing responses still consume their reservation. Roles and acquired summaries alone determine the probes. A disk injection is a label used by the evaluator. The model observes indirect symptoms and does not query disk I/O.
+
+Calibration cases informed the new rules. The resulting comparisons are retrospective, including the probability metrics. Each temperature fit uses only the 15 validation incidents for its own system, policy and cap. The smoothing weight is fixed. Sprint 25 conformal thresholds apply only to the original policy. No release test telemetry was opened.
+
 ## Sprint 25 · RE2 calibration access
 
 After protocol commit `9a8842c`, Sprint 25 opened the calibration partition on Online Boutique and Train Ticket. The release test stays sealed. Each earlier section records the data status **at that sprint**.

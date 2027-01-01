@@ -167,8 +167,21 @@ def main() -> None:
     confidence.add_argument(
         "--fetch", action="store_true", help="Fetch pinned train, validation and calibration data"
     )
+    corroborate = commands.add_parser(
+        "corroborate", help="Check shared delays, rising CPU and confidence against Sprint 25"
+    )
+    corroborate.add_argument("--out", type=Path, default=Path("artifacts/corroboration"))
+    corroborate.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "confidence":
+    if args.command == "corroborate":
+        from .corroboration_eval import run_corroboration
+
+        result = run_corroboration(args.out, args.fetch)
+    elif args.command == "confidence":
         from .confidence_eval import run_confidence
 
         result = run_confidence(args.out, args.fetch)
