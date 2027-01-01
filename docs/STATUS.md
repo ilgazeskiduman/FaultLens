@@ -1,3 +1,97 @@
+# FaultLens · Sprint 27 reproducibility report
+
+**Version 0.27.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_27.md) · [ADR 0028](adr/0028-stability.md) · [Settings](../configs/stability.json) · [Results](examples/stability.json) · [Data card](DATA_CARD.md)
+
+## What did each additional query change?
+
+The [paired evaluation](../src/faultlens/stability_eval.py) reproduced all 450 Sprint 26 case/cap outcomes and trace hashes. The [scoring rule](../src/faultlens/stability.py) changed two scores in one previously inspected group. At cap ten, Train delay top-1 improved from 2/3 to 3/3. None of the 449 other first choices changed between versions.
+
+| Cohort | Cap | Keep answer at eight | Sprint 26 | Sprint 27 | Queries | Returned bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Training | 8 | 85/90 | 85/90 | 85/90 | 637 | 210,239 |
+| Training | 9 | 85/90 | 90/90 | 90/90 | 669 | 219,709 |
+| Training | 10 | 85/90 | 90/90 | 90/90 | 700 | 229,532 |
+| Validation | 8 | 27/30 | 27/30 | 27/30 | 213 | 70,471 |
+| Validation | 9 | 27/30 | 30/30 | 30/30 | 225 | 74,150 |
+| Validation | 10 | 27/30 | 30/30 | 30/30 | 237 | 77,900 |
+| Calibration | 8 | 30/30 | 30/30 | 30/30 | 207 | 68,827 |
+| Calibration | 9 | 30/30 | 30/30 | 30/30 | 215 | 71,178 |
+| Calibration | 10 | 30/30 | 29/30 | 30/30 | 223 | 73,624 |
+
+Each trace supplies both rankings. Keeping the answer at eight is a retrospective comparison. The cost columns cover the actual Sprint 26 and 27 acquisitions at each cap. The 150 incidents span different cohorts and recur at every cap.
+
+| Cap change | Extra purchases | No new purchase | Useful changes retained | Correct answers lost, prior → revised |
+| --- | ---: | ---: | ---: | ---: |
+| 8 → 9 | 52 | 98 | 8/8 | 0 → 0 |
+| 9 → 10 | 51 | 99 | 0 of 0 | 1 → 0 |
+
+The eight recoveries include three Checkout delays, one Order delay and one Order loss on training, plus three Checkout losses on validation. Holding the first answer fixed at eight would miss all eight improvements. At nine the combined acquisition count was 1,109. Ten cost 1,160 and yielded the same revised answers. This replay gives no evidence of a benefit from the additional 51 requests.
+
+## Why Train stayed first
+
+In the reversal, the median incoming gap at Train rose from 3.70 to 202.99 ms. Train led at both eight and nine. Query ten measured a median span increase from 13.63 to 618.60 ms on Travel, an observed caller of Train. Travel's CPU median had fallen from 3.72 to 1.84. Its span can reflect time waiting on Train. The original score raised Travel from 1.058 to 4.874, overtaking Train at 3.430.
+
+The rule recorded in `a63395a` allowed the span to close at most half the earlier deficit. Travel reached 2.244. Train stayed first with 94.29% smoothed confidence, replacing a 94.83% wrong prediction for Travel. In the other affected repeat, Train already led and remained first. No extra measurement or service-specific identifier enters the rule. The local decision log ties each adjustment to both evidence IDs.
+
+The rule requires a persistent leader, a strong incoming gap, a pre-alert call edge, and no separate strong caller support. Missing edges, unavailable CPU, weak gap support and independent caller signals leave the original score unchanged. This is a heuristic. It may suppress a genuine caller slowdown in another system.
+
+## Probability comparison
+
+Both methods use validation-only temperatures fitted separately by system and cap with 5% uniform smoothing. At ten both temperatures were 0.25 on each system. The results below pool 30 inspected calibration cases.
+
+| Cap | NLL, prior → revised | Brier, prior → revised | Accepted at 90%, prior → revised | Wrong among accepted, prior → revised |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 0.304725 → 0.304725 | 0.106532 → 0.106532 | 15 → 15 | 0 → 0 |
+| 9 | 0.054880 → 0.054880 | 0.003338 → 0.003338 | 29 → 29 | 0 → 0 |
+| 10 | 0.250351 → 0.055286 | 0.074806 → 0.003382 | 28 → 29 | 1 → 0 |
+
+At ten, Train Ticket NLL changed by −0.390 (descriptive 95% interval −1.170 to 0.000). Its ten-bin ECE increased from 0.041 to 0.055. Online Boutique was unchanged. The interval resamples five groups 2,000 times with fixed predictions. All gains came from one group that motivated the rule. The release test remains sealed and the earlier conformal thresholds do not transfer. The next task is to test the rule under missing graph edges and independent caller slowdowns on fresh development cases.
+
+## Reproduction
+
+The cached benchmark took 127.63 s with 127.33 s for acquisition and histories. The two scorers shared 3,326 charged requests, including 14 unavailable results. Three passes rebuilt 6,885 historical CPU observations separately. Unavailable and failed requests cost their reservation. Cached repeats are free.
+
+All 16 manifest file hashes verified. The evaluation SHA-256 was `be7eda123a10497d86100727ee7640170e5b6a7ca014d9ff85a03fbf58f377b6`. The following commands used existing locked environments. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli stability | Out-Null
+python -m pytest -q tests/test_stability.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint27-offline.xml
+python -m pytest -q checks/test_corroboration_public.py --tb=short --junitxml=artifacts/sprint27-prior.xml
+```
+
+Ruff and formatting passed, and mypy checked 115 files. All 27 focused tests passed in 2.41 s. **438 offline tests passed in 8.38 s.** The Sprint 26 public audit passed in 180.41 s. The [new public audit](../checks/test_stability_public.py) checks the control traces, fit cohorts, evidence supporting each score reduction, costs and probability calculations. Manual CI with `transfer_data` includes this audit.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\stability-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/stability-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_stability_public.py --tb=short --junitxml=artifacts/sprint27-wheel.xml
+```
+
+The installed wheel passed **439 tests in 129.06 s** including the new audit. The dependency and demo checks passed. Across all runs **440 distinct tests passed**. Some runs overlapped.
+
 # FaultLens · Sprint 26 reproducibility report
 
 **Version 0.26.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_26.md) · [ADR 0027](adr/0027-corroboration.md) · [Settings](../configs/corroboration.json) · [Results](examples/corroboration.json) · [Data card](DATA_CARD.md)

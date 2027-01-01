@@ -14,7 +14,7 @@ import numpy as np
 
 from .benchmark import Row
 from .comparison import Schedule
-from .contracts import Cost, EvidenceRecord, IncidentSpec, digest, encoded
+from .contracts import Cost, DependencyEdge, EvidenceRecord, IncidentSpec, digest, encoded
 from .re1 import opaque, pinned_archive, verified_cases
 from .tabular import CHANNELS, FIELDS, Matrix, features
 from .training import INVENTORY
@@ -34,6 +34,7 @@ class Episode:
     matrix: Matrix
     cost: Cost
     failed: bool
+    graph: tuple[DependencyEdge, ...] = ()
 
 
 def configuration() -> Row:

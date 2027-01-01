@@ -176,8 +176,21 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    stability = commands.add_parser(
+        "stability", help="Audit ranking reversals on the Sprint 26 purchases"
+    )
+    stability.add_argument("--out", type=Path, default=Path("artifacts/stability"))
+    stability.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "corroborate":
+    if args.command == "stability":
+        from .stability_eval import run_stability
+
+        result = run_stability(args.out, args.fetch)
+    elif args.command == "corroborate":
         from .corroboration_eval import run_corroboration
 
         result = run_corroboration(args.out, args.fetch)

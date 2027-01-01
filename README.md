@@ -4,7 +4,25 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 26 results](docs/examples/corroboration.json) · [Sprint 25 results](docs/examples/confidence.json) · [Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 27 results](docs/examples/stability.json) · [Sprint 26 results](docs/examples/corroboration.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## When an extra query overturns a correct answer
+
+**Sprint 27 retained all three Train delay diagnoses at ten queries, up from two in Sprint 26.** The ninth query corrected eight mistakes across the 150 inspected incidents. The tenth query previously introduced one mistake. The new scoring rule preserved all eight corrections and eliminated that reversal.
+
+| Cap | Training top-1 | Validation top-1 | Calibration top-1 | Total queries |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 85/90 | 27/30 | 30/30 | 1,057 |
+| 9 | 90/90 | 30/30 | 30/30 | 1,109 |
+| 10 | 90/90 | 30/30 | **29/30 → 30/30** | 1,160 |
+
+The arrow shows the only change from Sprint 26. Each comparison uses identical paid evidence. **The nine-query cap achieved the same accuracy at lower cost on this replay.** Increasing the cap to ten bought 51 more measurements.
+
+Train led after queries eight and nine. Query ten found long spans at Travel, which calls Train. That duration can include time waiting on Train. When an observed dependency and a sustained downstream delay support this interpretation, the new rule limits how far the caller's span can close the score gap. Independent signals can still change the answer.
+
+At ten, mean negative log likelihood on the 30 calibration cases fell from 0.250 to 0.055. The rule affected only two repeats of the same Train delay group. These cases informed the design, so the results do not establish performance on new incidents. The release test remains sealed.
+
+[Protocol](SPRINT_27.md) · [Scoring rule](docs/adr/0028-stability.md) · [Transitions and confidence](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Checking a slow caller against its dependencies
 
@@ -577,6 +595,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Ranking stability
+
+```sh
+faultlens stability --fetch
+python -m pytest -q checks/test_stability_public.py
+```
+
+Omit `--fetch` with the 2.13 GB verified RE2 cache. The command rebuilds the Sprint 26 purchases and scores each trajectory twice. In `artifacts/stability/eval.json`, inspect `transitions` for useful and harmful changes, `metrics` for the fixed-at-eight comparison and `reliability` for probability errors. Each local prediction records any limited score increment and the supporting evidence IDs. Keep individual artifacts local. Manual CI with `transfer_data` includes the audit.
 
 ### RE2 · Corroborating probes and confidence
 

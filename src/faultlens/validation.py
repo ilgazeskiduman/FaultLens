@@ -119,10 +119,12 @@ def replay(
     training: Row,
     fetch: bool,
     *,
-    study: Literal["validation", "latency", "loss", "confidence", "corroborate"] = "validation",
+    study: Literal[
+        "validation", "latency", "loss", "confidence", "corroborate", "stability"
+    ] = "validation",
     split: Literal["validation", "calibration"] = "validation",
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
-    if split == "calibration" and study not in ("confidence", "corroborate"):
+    if split == "calibration" and study not in ("confidence", "corroborate", "stability"):
         raise ValueError("calibration requires frozen confidence replay")
     folder = out / system.name
     folder.mkdir(exist_ok=True)
@@ -134,7 +136,9 @@ def replay(
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
     arms: tuple[Literal["stop", "latency", "loss", "coverage", "corroborate"], ...]
-    if study == "corroborate":
+    if study == "stability":
+        arms = ("corroborate",)
+    elif study == "corroborate":
         arms = ("loss", "corroborate")
     elif study == "confidence":
         arms = ("loss",)
@@ -157,12 +161,12 @@ def replay(
             required = set(order[:5] + added)
             child = (
                 loss.shared_terminal(order, roles)
-                if study in ("loss", "confidence", "corroborate")
+                if study in ("loss", "confidence", "corroborate", "stability")
                 else None
             )
             conditions: dict[str, Mask] = (
                 {"as-recorded": frozenset()}
-                if study in ("confidence", "corroborate")
+                if study in ("confidence", "corroborate", "stability")
                 else masks(system.nodes, order[0], mask_rng, cfg["drop_probability"])
             )
             audit.append(

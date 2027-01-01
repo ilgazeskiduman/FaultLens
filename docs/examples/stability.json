@@ -1,0 +1,1097 @@
+{
+  "config_sha256": "fe7d7b55ff848d65f34d23478b58febf68359781a39649085cec98f2986cc392",
+  "metrics": [
+    {
+      "budget": 8,
+      "cases": 90,
+      "credits": 637,
+      "freeze_at_eight": 85,
+      "gains": 0,
+      "limited": 0,
+      "queries": 637,
+      "regressions": 0,
+      "returned_bytes": 210239,
+      "split": "train",
+      "stable_top1": 85,
+      "stable_top_k": 87,
+      "top1": 85,
+      "top_k": 87
+    },
+    {
+      "budget": 9,
+      "cases": 90,
+      "credits": 669,
+      "freeze_at_eight": 85,
+      "gains": 0,
+      "limited": 0,
+      "queries": 669,
+      "regressions": 0,
+      "returned_bytes": 219709,
+      "split": "train",
+      "stable_top1": 90,
+      "stable_top_k": 90,
+      "top1": 90,
+      "top_k": 90
+    },
+    {
+      "budget": 10,
+      "cases": 90,
+      "credits": 700,
+      "freeze_at_eight": 85,
+      "gains": 0,
+      "limited": 0,
+      "queries": 700,
+      "regressions": 0,
+      "returned_bytes": 229532,
+      "split": "train",
+      "stable_top1": 90,
+      "stable_top_k": 90,
+      "top1": 90,
+      "top_k": 90
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 213,
+      "freeze_at_eight": 27,
+      "gains": 0,
+      "limited": 0,
+      "queries": 213,
+      "regressions": 0,
+      "returned_bytes": 70471,
+      "split": "validation",
+      "stable_top1": 27,
+      "stable_top_k": 27,
+      "top1": 27,
+      "top_k": 27
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 225,
+      "freeze_at_eight": 27,
+      "gains": 0,
+      "limited": 0,
+      "queries": 225,
+      "regressions": 0,
+      "returned_bytes": 74150,
+      "split": "validation",
+      "stable_top1": 30,
+      "stable_top_k": 30,
+      "top1": 30,
+      "top_k": 30
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 237,
+      "freeze_at_eight": 27,
+      "gains": 0,
+      "limited": 0,
+      "queries": 237,
+      "regressions": 0,
+      "returned_bytes": 77900,
+      "split": "validation",
+      "stable_top1": 30,
+      "stable_top_k": 30,
+      "top1": 30,
+      "top_k": 30
+    },
+    {
+      "budget": 8,
+      "cases": 30,
+      "credits": 207,
+      "freeze_at_eight": 30,
+      "gains": 0,
+      "limited": 0,
+      "queries": 207,
+      "regressions": 0,
+      "returned_bytes": 68827,
+      "split": "calibration",
+      "stable_top1": 30,
+      "stable_top_k": 30,
+      "top1": 30,
+      "top_k": 30
+    },
+    {
+      "budget": 9,
+      "cases": 30,
+      "credits": 215,
+      "freeze_at_eight": 30,
+      "gains": 0,
+      "limited": 0,
+      "queries": 215,
+      "regressions": 0,
+      "returned_bytes": 71178,
+      "split": "calibration",
+      "stable_top1": 30,
+      "stable_top_k": 30,
+      "top1": 30,
+      "top_k": 30
+    },
+    {
+      "budget": 10,
+      "cases": 30,
+      "credits": 223,
+      "freeze_at_eight": 30,
+      "gains": 1,
+      "limited": 2,
+      "queries": 223,
+      "regressions": 0,
+      "returned_bytes": 73624,
+      "split": "calibration",
+      "stable_top1": 30,
+      "stable_top_k": 30,
+      "top1": 29,
+      "top_k": 30
+    }
+  ],
+  "pairs": 450,
+  "primary_cap": 10,
+  "protocol": "re2-stability-v1",
+  "reliability": [
+    {
+      "budget": 8,
+      "nll_delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 3,
+            "confidence": 0.31171483879703915,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 5,
+            "confidence": 0.5384878921651449,
+            "count": 7
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 6,
+            "confidence": 0.6324722176917205,
+            "count": 5
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 7,
+            "confidence": 0.7025137709425062,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8646004781881127,
+            "count": 1
+          }
+        ],
+        "brier": 0.20977036106140895,
+        "confidence": 0.5873736947694849,
+        "ece": 0.41262630523051497,
+        "nll": 0.5535817340095225,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 2,
+            "coverage": 0.13333333333333333,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 1,
+            "coverage": 0.06666666666666667,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.9,
+            "risk": null
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.95,
+            "risk": null
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.8122523963562356
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 3,
+            "confidence": 0.31171483879703915,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 5,
+            "confidence": 0.5384878921651449,
+            "count": 7
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 6,
+            "confidence": 0.6324722176917205,
+            "count": 5
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 7,
+            "confidence": 0.7025137709425062,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8646004781881127,
+            "count": 1
+          }
+        ],
+        "brier": 0.20977036106140895,
+        "confidence": 0.5873736947694849,
+        "ece": 0.41262630523051497,
+        "nll": 0.5535817340095225,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 2,
+            "coverage": 0.13333333333333333,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 1,
+            "coverage": 0.06666666666666667,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.9,
+            "risk": null
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.95,
+            "risk": null
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.8122523963562356
+      },
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 9,
+      "nll_delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8828853774886496,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9523339422953303,
+            "count": 14
+          }
+        ],
+        "brier": 0.003383140443352509,
+        "confidence": 0.947704037974885,
+        "ece": 0.05229596202511508,
+        "nll": 0.053889679232848445,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8828853774886496,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9523339422953303,
+            "count": 14
+          }
+        ],
+        "brier": 0.003383140443352509,
+        "confidence": 0.947704037974885,
+        "ece": 0.05229596202511508,
+        "nll": 0.053889679232848445,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 10,
+      "nll_delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8828853774886496,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9523339422671834,
+            "count": 14
+          }
+        ],
+        "brier": 0.003383140445980476,
+        "confidence": 0.9477040379486144,
+        "ece": 0.05229596205138554,
+        "nll": 0.05388967926035745,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 8,
+            "confidence": 0.8828853774886496,
+            "count": 1
+          },
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9523339422671834,
+            "count": 14
+          }
+        ],
+        "brier": 0.003383140445980476,
+        "confidence": 0.9477040379486144,
+        "ece": 0.05229596205138554,
+        "nll": 0.05388967926035745,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "system": "RE2-OB"
+    },
+    {
+      "budget": 8,
+      "nll_delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9457476613348158,
+            "count": 15
+          }
+        ],
+        "brier": 0.0032936613420345494,
+        "confidence": 0.9457476613348158,
+        "ece": 0.0542523386651842,
+        "nll": 0.05586887378025675,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9457476613348158,
+            "count": 15
+          }
+        ],
+        "brier": 0.0032936613420345494,
+        "confidence": 0.9457476613348158,
+        "ece": 0.0542523386651842,
+        "nll": 0.05586887378025675,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 9,
+      "nll_delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9457471260473093,
+            "count": 15
+          }
+        ],
+        "brier": 0.0032937149675177917,
+        "confidence": 0.9457471260473093,
+        "ece": 0.05425287395269074,
+        "nll": 0.05586943656735734,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9457471260473093,
+            "count": 15
+          }
+        ],
+        "brier": 0.0032937149675177917,
+        "confidence": 0.9457471260473093,
+        "ece": 0.05425287395269074,
+        "nll": 0.05586943656735734,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 12,
+            "coverage": 0.8,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "system": "RE2-TT"
+    },
+    {
+      "budget": 10,
+      "nll_delta": {
+        "high": 0.0,
+        "low": -1.170389931250283,
+        "mean": -0.39012997708342767
+      },
+      "original": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 6,
+            "confidence": 0.6178944093059314,
+            "count": 1
+          },
+          {
+            "accuracy": 0.9285714285714286,
+            "bin": 9,
+            "confidence": 0.9451698487824934,
+            "count": 14
+          }
+        ],
+        "brier": 0.14622975474400823,
+        "confidence": 0.9233514861507228,
+        "ece": 0.04096556490993175,
+        "nll": 0.4468131992021522,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.06666666666666667
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.06666666666666667
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.7,
+            "risk": 0.07142857142857142
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.8,
+            "risk": 0.07142857142857142
+          },
+          {
+            "accepted": 14,
+            "coverage": 0.9333333333333333,
+            "cut": 0.9,
+            "risk": 0.07142857142857142
+          },
+          {
+            "accepted": 10,
+            "coverage": 0.6666666666666666,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "stable": {
+        "bins": [
+          {
+            "accuracy": 1.0,
+            "bin": 9,
+            "confidence": 0.9449759388780706,
+            "count": 15
+          }
+        ],
+        "brier": 0.003381607126761115,
+        "confidence": 0.9449759388780706,
+        "ece": 0.05502406112192937,
+        "nll": 0.0566832221187245,
+        "selective": [
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.5,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.7,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.8,
+            "risk": 0.0
+          },
+          {
+            "accepted": 15,
+            "coverage": 1.0,
+            "cut": 0.9,
+            "risk": 0.0
+          },
+          {
+            "accepted": 10,
+            "coverage": 0.6666666666666666,
+            "cut": 0.95,
+            "risk": 0.0
+          },
+          {
+            "accepted": 0,
+            "coverage": 0.0,
+            "cut": 0.99,
+            "risk": null
+          }
+        ],
+        "temperature": 0.25
+      },
+      "system": "RE2-TT"
+    }
+  ],
+  "train_delay": {
+    "after": 3,
+    "before": 2,
+    "cases": 3
+  },
+  "transitions": [
+    {
+      "cap": 9,
+      "cases": 90,
+      "extra_queries": 32,
+      "original": {
+        "changes": 5,
+        "gains": 5,
+        "losses": 0
+      },
+      "split": "train",
+      "stable": {
+        "changes": 5,
+        "gains": 5,
+        "losses": 0
+      }
+    },
+    {
+      "cap": 10,
+      "cases": 90,
+      "extra_queries": 31,
+      "original": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      },
+      "split": "train",
+      "stable": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      }
+    },
+    {
+      "cap": 9,
+      "cases": 30,
+      "extra_queries": 12,
+      "original": {
+        "changes": 3,
+        "gains": 3,
+        "losses": 0
+      },
+      "split": "validation",
+      "stable": {
+        "changes": 3,
+        "gains": 3,
+        "losses": 0
+      }
+    },
+    {
+      "cap": 10,
+      "cases": 30,
+      "extra_queries": 12,
+      "original": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      },
+      "split": "validation",
+      "stable": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      }
+    },
+    {
+      "cap": 9,
+      "cases": 30,
+      "extra_queries": 8,
+      "original": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      },
+      "split": "calibration",
+      "stable": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      }
+    },
+    {
+      "cap": 10,
+      "cases": 30,
+      "extra_queries": 8,
+      "original": {
+        "changes": 1,
+        "gains": 0,
+        "losses": 1
+      },
+      "split": "calibration",
+      "stable": {
+        "changes": 0,
+        "gains": 0,
+        "losses": 0
+      }
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 27 · Ranking stability on recorded trajectories
+
+The [experiment](adr/0028-stability.md) reuses Sprint 26's 301 input files, known onset, historical roles, service inventory and stopping procedure. A single acquisition supplies both terminal rankings. The [controls](../configs/stability.json) bind each trajectory's evidence hash, group, root, rank, query count and byte cost. No new telemetry was acquired for the scoring rule.
+
+The replay passes the broker's existing observed graph into scoring. Its direct edges come from nested, completed pre-alert calls, using only the 32-second history window. An edge indicates observed traffic. The incoming gap and caller span can come from different requests. Their association does not establish a causal mechanism. The scoring rule sees only opaque IDs, the graph and paid records. Labels enter the evaluator after ranking.
+
+Inspection of Sprint 26 transitions across train, validation and calibration informed the rule. The 450 comparisons reuse 150 cases at three caps. Separate per-system, per-cap temperatures use validation only. The release test remains sealed and previous conformal thresholds are not reused.
+
 ## Sprint 26 · Reuse of inspected RE2 cases
 
 The [paired comparison](adr/0027-corroboration.md) reuses the 301 files pinned through Sprint 25. No new partition, vendor or license is involved. The known onset and 32-second windows are unchanged. The [protocol](../configs/corroboration.json) pins the prior results and control digests. Train uses historical roles from other root folds. Validation and calibration use the full training profile of the same system.
