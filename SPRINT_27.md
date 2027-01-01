@@ -1,0 +1,5 @@
+# Sprint 27 | Stability under additional queries
+
+Reproduce the [Sprint 26](SPRINT_26.md) acquisition schedule and baseline on the 150 already inspected incidents. Keep every paid trajectory, stop and cost. Compare the original ranking and [dependency-aware scoring](docs/adr/0028-stability.md) at caps eight, nine and ten. Verify all 450 [pinned](configs/stability.json) controls and report earlier correct diagnoses lost, earlier misses recovered, unchanged early exits and new purchases separately.
+
+The primary endpoint is the Train delay group at ten. Count regressions and recoveries from nine to ten over the entire cohort, and preserve the eight useful changes observed from eight to nine. Compare against simply keeping the first ranking at eight. Report probability changes on inspected calibration cases with separate validation fits and the existing 5% uniform mixture. Do not reuse conformal thresholds or open release test telemetry. The Train case motivated the rule. All results are retrospective.
