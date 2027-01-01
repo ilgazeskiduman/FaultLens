@@ -1,0 +1,12 @@
+{
+  "protocol": "re2-corroboration-v1",
+  "confidence_config_sha256": "b712331e056d1b8f7a29303a939ab33e2e35855ea856950535b4a4ab43a67383",
+  "reference_sha256": "8050c375786c9410350c3a8ea5854c382f9065b716b802d63b22224a92d5c504",
+  "controls": {
+    "train": "c94c5497cf6960297d8d6592381cbae82af7dbb19a21105700d910a541a229ed",
+    "validation": "305d074eb2859dc14c1ac924827cbfafc7c06d35eb37210ad6e94866345b9bd3",
+    "calibration": "f944089ff1c4d48eb5c52f53633f1e09ddaabbb348968860287ee3d513359461"
+  },
+  "uniform_mass": 0.05,
+  "primary_cap": 9
+}
