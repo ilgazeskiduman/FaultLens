@@ -1,3 +1,123 @@
+# FaultLens · Sprint 29 reproducibility report
+
+**Version 0.29.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_29.md) · [ADR 0030](adr/0030-recovery.md) · [Settings](../configs/recovery.json) · [Results](examples/recovery.json) · [Data card](DATA_CARD.md)
+
+## What changed after a paid miss?
+
+**At ten credits under 20% channel loss the [new policy](../src/faultlens/recovery.py) gained 33 correct first choices at unchanged query cost.** The [runner](../src/faultlens/recovery_eval.py) reproduced all 3,420 prior views pinned in commit `f4f79a5`. Both brokers acquired the same first six readings and matched through the first unavailable result. When measured CPU changes were weak the candidate could continue latency checks despite missing CPU, check the hub after a downstream burst or switch to metrics after repeated trace failures. Strong CPU paths, early stopping and forced ranking rules stayed fixed.
+
+Each cell gives Sprint 28 → Sprint 29 forced top-1 hits. No first-place ties occurred. The five random masks repeat the same 60 inspected incidents. Graph-only changes reuse purchases within each policy.
+
+| Condition | Cap 8 | Cap 9 | Cap 10 | Gains / losses at 10 | Queries per arm at 10 | Unavailable at 10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded (60) | 57 → 57 | 60 → 60 | 60 → 60 | 0 / 0 | 460 | 0 → 0 |
+| No graph (60) | 57 → 57 | 60 → 60 | 59 → 59 | 0 / 0 | 460 | 0 → 0 |
+| Half the edges removed in expectation (300) | 285 → 285 | 300 → 300 | 298 → 298 | 0 / 0 | 2,300 | 0 → 0 |
+| No traces or graph (60) | 50 → 52 | 50 → 52 | 50 → 52 | 2 / 0 | 490 | 90 → 72 |
+| Hub CPU missing (60) | 41 → 50 | 45 → 55 | 47 → 52 | 6 / 1 | 600 | 60 → 60 |
+| 20% channel loss (300) | 202 → 234 | 215 → 251 | 214 → 247 | 35 / 2 | 2,846 | 624 → 594 |
+| Random channel and edge loss (300) | 202 → 234 | 215 → 251 | 215 → 245 | 34 / 4 | 2,846 | 624 → 594 |
+
+## Why the primary result improved
+
+At cap ten under channel loss, the two policies took different paths in 117/300 runs. Online Boutique improved from 106 to 123 hits out of 150. Train Ticket improved from 108 to 124. Bytes returned rose from 861,172 to 867,818. Query cost includes missing responses.
+
+| Delay group under channel loss | Sprint 28 | Sprint 29 |
+| --- | ---: | ---: |
+| Travel | 1/15 | 14/15 |
+| Recommendation | 3/15 | 14/15 |
+| Product Catalog | 9/15 | 15/15 |
+| Train | 10/15 | 12/15 |
+
+Travel disk contributed three further gains. Both losses were one Order memory incident under masks 2801 and 2819. Order CPU was unavailable. The extra hub span displaced the relay latency check. Separately, under missing hub CPU, all three Travel delays and three Recommendation delays improved while one Train delay regressed.
+
+**Nine queries did better than ten under channel loss.** The ninth purchase fixed 17 cases and lost none. The tenth cost 255 additional credits across the cohort and fixed two Currency memory observations and one Travel delay. Seven answers turned wrong after the last downstream gap probe, covering Order memory (two), Checkout memory (two) and Recommendation disk (three). Sprint 28 had gained 12 and lost 13 at the tenth step. A follow-up should test protecting the relay latency check when its CPU is missing and stopping before an unsupported gap probe. The primary cap remains ten.
+
+## Uncertainty and selective decisions
+
+Validation improved from 100/150 to 122/150 (+14.7 percentage points, descriptive 95% interval −2.7 to +39.3). The inspected calibration cohort improved from 114/150 to 125/150 (+7.3 points, 0.0 to +16.0). Each interval resamples ten system-specific service/fault groups 2,000 times after averaging repeats and masks within group. Every paired draw improved, but both intervals include zero. These are development results informed by previous errors. There was no refit or access to the sealed test.
+
+The unchanged synthetic experiment charges six credits per fixture. With a visible edge the forced ranking missed nine local stalls. With the edge hidden it missed nine remote queues. The conflict check withheld both diagnoses in all 18 indistinguishable pairs, giving 54 correct, zero wrong and 36 unanswered (60% coverage). The 54 decisions cover local work and stalls with supporting CPU or latency. Forced ranking still gives 72 correct and 18 wrong. Withholding also suppressed 18 previously correct answers.
+
+At cap ten the optional check withheld two correct Train delays on the recorded cohort (58 correct, zero wrong). Under channel loss it withheld four correct Train delays (243 correct, 53 wrong). With no graph it suppressed one wrong and one correct Train diagnosis. Keep the selective results separate from acquisition gains. In the JSON, unprefixed selective fields apply the same conflict check to control evidence as a diagnostic. Sprint 28 itself used the forced ranking.
+
+## Reproduction
+
+The cached comparison took 239.59 s including 235.52 s for replay and histories. Some checks ran concurrently. Across 1,440 matched acquisition pairs, 398 paths changed. Each arm spent 12,122 credits, with 2,100 versus 1,984 unavailable results. Synthetic fixtures spent 540 separate credits. All 44 manifest file hashes verified. Evaluation SHA-256 was `24466ca53c23dd85693bc1cb4aa2670e48b5f9d740886652326f816a32a383ee`.
+
+Use the [setup instructions](../README.md#reproduce-the-rcaeval-comparisons) for the verified cache and locked environments. The local checks used PowerShell.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli recovery | Out-Null
+python -m pytest -q tests/test_recovery.py --tb=short -x
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint29-offline.xml
+python -m pytest -q checks/test_resilience_public.py --tb=short --junitxml=artifacts/sprint29-prior.xml
+```
+
+Ruff and formatting passed. Mypy checked 123 files. All 30 focused tests passed in 6.21 s. The 485 offline tests passed in 17.16 s and the previous public audit passed in 206.86 s. The [new public audit](../checks/test_recovery_public.py) checks both acquisition ledgers, paid prefixes, masking, coverage at early exit, scores, selective decisions and output hashes. It also runs under manual CI with `transfer_data`.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\recovery-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/recovery-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_recovery_public.py --tb=short --junitxml=artifacts/sprint29-wheel.xml
+```
+
+The installed wheel passed **486 tests in 253.44 s** including the full recovery audit. The two runs produced identical aggregate results. Demo and dependency checks passed. **487 distinct tests passed** across all runs.
+
+To inspect the misses by service and fault after scoring, run this Python snippet from the repository root. The second snippet checks every CPU mask with traces present or withheld in the seven-service fixture.
+
+```python
+import json
+from collections import Counter
+from pathlib import Path
+from faultlens.graph_data import opaque
+
+labels = {}
+for name in ("validation", "confidence"):
+    for path in json.loads(Path(f"configs/{name}.json").read_bytes())["files"]:
+        if path.endswith("/metrics.parquet"):
+            case = path.split("/")[0]
+            labels[str(opaque("case", case))] = tuple(case.split("_")[1:3])
+rows = json.loads(Path("artifacts/recovery/per_case.json").read_bytes())
+part = [r for r in rows if r["scenario"] == "channel-loss" and r["budget"] == 10]
+for key in ("stable_top1", "new_stable_top1"):
+    print(Counter(labels[r["incident_id"]] for r in part if not r[key]))
+```
+
+```python
+from itertools import product
+from tests.test_recovery import replay, study
+cfg = study.protocol()
+for leaves, mask in product(range(3), range(256)):
+    e = replay(10, leaves, mask, cfg)
+    assert e.cost.queries == 10
+print('768 synthetic prefix checks passed')
+```
+
+All 768 additional mask checks passed. They are separate from the pytest count.
+
 # FaultLens · Sprint 28 reproducibility report
 
 **Version 0.28.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_28.md) · [ADR 0029](adr/0029-resilience.md) · [Settings](../configs/resilience.json) · [Results](examples/resilience.json) · [Data card](DATA_CARD.md)

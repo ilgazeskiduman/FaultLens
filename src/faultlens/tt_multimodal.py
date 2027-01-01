@@ -114,7 +114,7 @@ def finish_acquisition(
         or b.remaining.queries != left
     ):
         raise ValueError("incomplete acquisition")
-    if schedule.policy in ("stop", "latency", "loss", "corroborate"):
+    if schedule.policy in ("stop", "latency", "loss", "corroborate", "recovery"):
         if (
             not checks
             or len(checks) != count

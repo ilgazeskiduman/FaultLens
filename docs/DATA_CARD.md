@@ -1,5 +1,11 @@
 # RCAEval · data card
 
+## Sprint 29 · Paired recovery after missing telemetry
+
+[The recovery study](adr/0030-recovery.md) replays the same 301 verified files, 60 inspected incidents, training histories, windows and outages described below. The two brokers share the channel mask, role order and cap. Each pays independently for every requested channel, including an unavailable result. The selector sees only historical roles and previously purchased summaries. It never receives the simulator mask. The evaluator records both predictions before joining the root. The [control digest](../configs/recovery.json) covers all 3,420 Sprint 28 views. Graph variants reuse a trajectory within each arm. The split called calibration is an inspected development cohort here. No new fit or release-test access is involved.
+
+[The unchanged synthetic fixtures](../src/faultlens/delay_stress.py) contain 18 pairs with identical paid observations but opposite causes. A decision can be withheld on a tie or conflicting delay evidence. Withholding a decision earns zero correct diagnoses. The public top-1 comparison always uses the forced rankings, with ties counted as misses. Local traces, masks and per-case predictions remain outside version control.
+
 ## Sprint 28 · Frozen resilience experiment
 
 The [protocol](adr/0029-resilience.md) reuses the 301 pinned files and the two previously inspected RE2 cohorts. Sprint 28 introduces no new public system, label split or calibration fit. The [settings](../configs/resilience.json) bind the scoring code, reference results and 180 recorded controls. The release test remains sealed. All public runs use the same 32 seconds before and after known onset and the same training-only role histories.

@@ -137,6 +137,7 @@ def replay(
         "validation", "latency", "loss", "confidence", "corroborate", "stability", "resilience"
     ] = "validation",
     split: Literal["validation", "calibration"] = "validation",
+    paired_recovery: bool = False,
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
     if split == "calibration" and study not in (
         "confidence",
@@ -154,9 +155,13 @@ def replay(
     validation = partition(training, cfg, system)
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
-    arms: tuple[Literal["stop", "latency", "loss", "coverage", "corroborate"], ...]
+    arms: tuple[Literal["stop", "latency", "loss", "coverage", "corroborate", "recovery"], ...]
+    if paired_recovery:
+        if study != "resilience":
+            raise ValueError("recovery requires resilience masks")
+        episodes.update({"recovery-" + s: [] for s in cfg["scenarios"]})
     if study in ("stability", "resilience"):
-        arms = ("corroborate",)
+        arms = ("corroborate", "recovery") if paired_recovery else ("corroborate",)
     elif study == "corroborate":
         arms = ("loss", "corroborate")
     elif study == "confidence":
@@ -216,12 +221,18 @@ def replay(
                     hide_graph=scenario == "no-traces",
                     calibration_stress=study == "resilience" and split == "calibration",
                 )
-                with (out / scenario / "traces.jsonl").open("ab") as stream:
-                    for arm in arms:
+                for arm in arms:
+                    name = "recovery-" + scenario if arm == "recovery" else scenario
+                    acquire = network_eval.acquire
+                    if arm == "recovery":
+                        from . import recovery
+
+                        acquire = recovery.acquire
+                    with (out / name / "traces.jsonl").open("ab") as stream:
                         previous: Episode | None = None
                         for cap in cfg["budgets"]:
                             schedule = Schedule(policy=arm, budget=cap, seed=cfg["seed"])
-                            e = network_eval.acquire(
+                            e = acquire(
                                 create(cap),
                                 c.group,
                                 c.fold,
@@ -245,7 +256,7 @@ def replay(
                             if len(e.evidence) < cap and not required <= observed:
                                 raise ValueError("early exit without required CPU")
                             previous = e
-                            episodes[scenario].append(e)
+                            episodes[name].append(e)
     fit["masks"] = audit
     return cases, episodes, fit
 

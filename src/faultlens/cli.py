@@ -195,8 +195,21 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    recovery = commands.add_parser(
+        "recovery", help="Compare adaptive outage recovery against Sprint 28"
+    )
+    recovery.add_argument("--out", type=Path, default=Path("artifacts/recovery"))
+    recovery.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "resilience":
+    if args.command == "recovery":
+        from .recovery_eval import run_recovery
+
+        result = run_recovery(args.out, args.fetch)
+    elif args.command == "resilience":
         from .resilience import run_resilience
 
         result = run_resilience(args.out, args.fetch)
