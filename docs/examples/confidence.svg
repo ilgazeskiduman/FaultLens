@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 465" role="img">
+<title>Reliability by system. Diagonal denotes perfect calibration.</title>
+<rect width="800" height="465" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" fill="#16314a" font-size="13">
+<text x="30" y="32" font-size="20" font-weight="bold">Terminal confidence at cap 9</text>
+<text x="30" y="55">Each mark represents an occupied bin. Area reflects the number of incidents.</text>
+<text x="30" y="80" fill="#075baf">● Sprint 24 raw</text><text x="170" y="80" fill="#ae410e">□ Temperature scaled</text>
+<text x="400" y="80">Dashed line = perfect calibration</text>
+<text x="78" y="113" font-weight="bold">RE2-OB / 15 incidents</text>
+<path d="M78 393h260 M78 133v260" stroke="#cbd5e1"/>
+<text x="78" y="414" text-anchor="middle">0</text>
+<text x="66" y="397" text-anchor="end">0</text>
+<path d="M78 328h260 M143 133v260" stroke="#cbd5e1"/>
+<text x="143" y="414" text-anchor="middle">0.25</text>
+<text x="66" y="332" text-anchor="end">0.25</text>
+<path d="M78 263h260 M208 133v260" stroke="#cbd5e1"/>
+<text x="208" y="414" text-anchor="middle">0.5</text>
+<text x="66" y="267" text-anchor="end">0.5</text>
+<path d="M78 198h260 M273 133v260" stroke="#cbd5e1"/>
+<text x="273" y="414" text-anchor="middle">0.75</text>
+<text x="66" y="202" text-anchor="end">0.75</text>
+<path d="M78 133h260 M338 133v260" stroke="#cbd5e1"/>
+<text x="338" y="414" text-anchor="middle">1</text>
+<text x="66" y="137" text-anchor="end">1</text>
+<path d="M78 393l260 -260" stroke="#64748b" stroke-dasharray="5 4"/>
+<text x="208" y="442" text-anchor="middle">Mean confidence</text>
+<text transform="translate(26,263) rotate(-90)" text-anchor="middle">Top-1 accuracy</text>
+<circle cx="125.621" cy="393.000" r="3.000" fill="#075baf" opacity=".8"><title>raw, n=1, confidence 0.183, accuracy 0.000</title></circle>
+<circle cx="147.241" cy="133.000" r="3.000" fill="#075baf" opacity=".8"><title>raw, n=1, confidence 0.266, accuracy 1.000</title></circle>
+<circle cx="194.782" cy="133.000" r="7.937" fill="#075baf" opacity=".8"><title>raw, n=7, confidence 0.449, accuracy 1.000</title></circle>
+<circle cx="212.838" cy="133.000" r="6.000" fill="#075baf" opacity=".8"><title>raw, n=4, confidence 0.519, accuracy 1.000</title></circle>
+<circle cx="334.866" cy="393.000" r="4.243" fill="#075baf" opacity=".8"><title>raw, n=2, confidence 0.988, accuracy 0.000</title></circle>
+<rect x="236.154" y="390.341" width="5.317" height="5.317" fill="none" stroke="#ae410e" stroke-width="2"><title>scaled, n=1, confidence 0.619, accuracy 0.000</title></rect>
+<rect x="325.913" y="160.195" width="19.896" height="19.896" fill="none" stroke="#ae410e" stroke-width="2"><title>scaled, n=14, confidence 0.992, accuracy 0.857</title></rect>
+<text x="468" y="113" font-weight="bold">RE2-TT / 15 incidents</text>
+<path d="M468 393h260 M468 133v260" stroke="#cbd5e1"/>
+<text x="468" y="414" text-anchor="middle">0</text>
+<text x="456" y="397" text-anchor="end">0</text>
+<path d="M468 328h260 M533 133v260" stroke="#cbd5e1"/>
+<text x="533" y="414" text-anchor="middle">0.25</text>
+<text x="456" y="332" text-anchor="end">0.25</text>
+<path d="M468 263h260 M598 133v260" stroke="#cbd5e1"/>
+<text x="598" y="414" text-anchor="middle">0.5</text>
+<text x="456" y="267" text-anchor="end">0.5</text>
+<path d="M468 198h260 M663 133v260" stroke="#cbd5e1"/>
+<text x="663" y="414" text-anchor="middle">0.75</text>
+<text x="456" y="202" text-anchor="end">0.75</text>
+<path d="M468 133h260 M728 133v260" stroke="#cbd5e1"/>
+<text x="728" y="414" text-anchor="middle">1</text>
+<text x="456" y="137" text-anchor="end">1</text>
+<path d="M468 393l260 -260" stroke="#64748b" stroke-dasharray="5 4"/>
+<text x="598" y="442" text-anchor="middle">Mean confidence</text>
+<text transform="translate(416,263) rotate(-90)" text-anchor="middle">Top-1 accuracy</text>
+<circle cx="487.013" cy="393.000" r="3.000" fill="#075baf" opacity=".8"><title>raw, n=1, confidence 0.073, accuracy 0.000</title></circle>
+<circle cx="536.029" cy="133.000" r="4.243" fill="#075baf" opacity=".8"><title>raw, n=2, confidence 0.262, accuracy 1.000</title></circle>
+<circle cx="557.396" cy="133.000" r="7.348" fill="#075baf" opacity=".8"><title>raw, n=6, confidence 0.344, accuracy 1.000</title></circle>
+<circle cx="576.466" cy="133.000" r="4.243" fill="#075baf" opacity=".8"><title>raw, n=2, confidence 0.417, accuracy 1.000</title></circle>
+<circle cx="610.660" cy="133.000" r="6.000" fill="#075baf" opacity=".8"><title>raw, n=4, confidence 0.549, accuracy 1.000</title></circle>
+<rect x="620.743" y="390.341" width="5.317" height="5.317" fill="none" stroke="#ae410e" stroke-width="2"><title>scaled, n=1, confidence 0.598, accuracy 0.000</title></rect>
+<rect x="717.344" y="123.052" width="19.896" height="19.896" fill="none" stroke="#ae410e" stroke-width="2"><title>scaled, n=14, confidence 0.997, accuracy 1.000</title></rect>
+</g></svg>

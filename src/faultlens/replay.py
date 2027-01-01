@@ -77,6 +77,7 @@ class ReplayProvider:
         samples: tuple[Sample, ...],
         *,
         catalogue: tuple[Feature, ...] | None = None,
+        calibration: bool = False,
     ):
         self._spec = spec
         self._version: Source = "synthetic-v1"
@@ -86,10 +87,11 @@ class ReplayProvider:
                 "RE2-OB": (RE2_CPU, RE2_FEATURES),
                 "RE2-TT": (RE2_CPU, TT_MULTI, RE2_FEATURES),
             }
-            validation = spec.split_id == "validation" and catalogue == RE2_FEATURES
-            if (spec.split_id != "train" and not validation) or catalogue not in allowed.get(
-                spec.system_id, ()
-            ):
+            held = "calibration" if calibration else "validation"
+            allowed_split = spec.split_id == held and catalogue == RE2_FEATURES
+            if not (
+                allowed_split or (not calibration and spec.split_id == "train")
+            ) or catalogue not in allowed.get(spec.system_id, ()):
                 raise ValueError("unsupported replay scope")
             self._version = SOURCES[spec.system_id]
         self._prices = TARIFF if catalogue is None else {f: 1 for f in catalogue}

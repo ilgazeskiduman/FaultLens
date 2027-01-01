@@ -4,7 +4,26 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 25 results](docs/examples/confidence.json) · [Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can we trust the top-ranked service?
+
+**Temperature scaling reduced probability error on Train Ticket and made two wrong Online Boutique predictions extremely confident.** On 30 previously unused calibration cases, both versions ranked the correct service first 26 times (86.7%) with 215 queries at a cap of nine. Sprint 24's 30/30 came from a different, previously inspected validation cohort.
+
+| System at cap 9 | Top-1 | Queries | NLL, raw → scaled | Brier, raw → scaled | ECE, raw → scaled |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Online Boutique | 12/15 | 113 | 1.687 → 3.780 | 0.593 → 0.356 | 0.578 → 0.167 |
+| Train Ticket | 14/15 | 102 | 1.077 → 0.111 | 0.416 → 0.067 | 0.564 → 0.042 |
+
+Lower is better for all three error measures. Negative log likelihood (NLL), the primary measure, penalizes assigning almost zero probability to the true service. **Mean NLL rose from 1.382 to 1.946** across both systems. Even a 99% confidence cutoff retained two wrong predictions among 26 accepted cases. Both ranked Recommendation first during Product Catalog delays.
+
+![Reliability plots for Online Boutique and Train Ticket showing binned top-1 accuracy against mean confidence at cap nine](docs/examples/confidence.svg)
+
+**Can conformal prediction narrow the search?** At a 90% target, five service/fault groups per system are too few. The grouped rule kept all 10 or 41 candidates. An exploratory incident-level rule covered 12/15 Online Boutique cases and 14/15 Train Ticket cases when each group was held out in turn. Repeated incidents share a configuration, so these rates carry no coverage guarantee.
+
+The experiment used recorded telemetry and known onset. Scaling happens after the final purchase and preserves ranking and cost. Keep confidence advisory. The calibration cohort is now inspected and the release test stays sealed.
+
+[Protocol](SPRINT_25.md) · [Method](docs/adr/0026-confidence.md) · [All caps and intervals](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Recovering two missed packet-loss diagnoses
 
@@ -22,7 +41,7 @@ FaultLens replays a distributed-system incident under a fixed query budget. It r
 - **Auth** ranked second despite a 1.21-second peak in completed spans. When the original ranking is weak, the new score gives a bounded bonus to a large peak supported by a rising median and observed CPU. This recovered the missed case without another request.
 - **Product Catalog** is a regular callee of both Checkout and Recommendation. A spike in relay latency or a large CPU decline can now move a shared callee's incoming gap to query eight. This recovered all three Product Catalog loss cases by eight and retained the earlier delay corrections.
 
-**These cases informed the design.** The 30/30 result is exploratory. With a cap of nine, random channel loss reduced accuracy to 23/30. Removing traces or the hub's CPU channel gave 24/30. Calibration and test remain sealed. The system ranks the faulty service. Timing evidence alone cannot establish packet loss as the cause.
+**These cases informed the design.** The 30/30 result is exploratory. With a cap of nine, random channel loss reduced accuracy to 23/30. Removing traces or the hub's CPU channel gave 24/30. Calibration and test were sealed during this experiment. The system ranks the faulty service. Timing evidence alone cannot establish packet loss as the cause.
 
 [Sprint 24](SPRINT_24.md) · [Policy and evidence](docs/adr/0025-loss.md) · [Separate effects and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
@@ -38,7 +57,7 @@ FaultLens replays a distributed-system incident under a fixed query budget. It r
 
 The policy keeps the first six measurements, ranking formula and stopping rule. When CPU changes are small, it can check the relay's latency and completed spans earlier. If a downstream call shows sustained excess duration, it checks the hub before attributing the delay to the downstream service. Neither branch uses service names.
 
-**The comparison is exploratory.** We inspected these validation cases to design the order. It preserved every previously correct first diagnosis on this validation cohort. On the training replay at ten, it lost one Product Catalog packet-loss diagnosis (90/90 → 89/90). At nine, removing current traces reduced the new result to 24/30 and random channel loss to 22/30. Calibration and test remain sealed.
+**The comparison is exploratory.** We inspected these validation cases to design the order. It preserved every previously correct first diagnosis on this validation cohort. On the training replay at ten, it lost one Product Catalog packet-loss diagnosis (90/90 → 89/90). At nine, removing current traces reduced the new result to 24/30 and random channel loss to 22/30. Calibration and test were sealed during this experiment.
 
 [Sprint 23](SPRINT_23.md) · [Probe order](docs/adr/0024-latency.md) · [Matched results](docs/examples/latency.json) · [Outages and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
@@ -65,7 +84,7 @@ The validation set holds out ten service and fault combinations, with three repe
 | Hub CPU missing | 24/30 | 24/30 | 270 | 0.00% | 0 |
 | 20% channel loss probability | 21/30 | 21/30 | 257 | 4.81% | 5 |
 
-Missing mandatory CPU evidence disabled early stopping. Removing traces lost three Checkout packet-loss diagnoses and recovered one Travel delay. Channel loss cost two correct diagnoses. These changes affected both policies. The experiment used one random mask per incident and the known fault onset. Calibration and test telemetry remain sealed.
+Missing mandatory CPU evidence disabled early stopping. Removing traces lost three Checkout packet-loss diagnoses and recovered one Travel delay. Channel loss cost two correct diagnoses. These changes affected both policies. The experiment used one random mask per incident and the known fault onset. Calibration and test telemetry were sealed during this experiment.
 
 [Sprint 22](SPRINT_22.md) · [Validation results](docs/examples/validation.json) · [Frozen protocol](docs/adr/0023-validation.md) · [All caps and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
@@ -538,6 +557,17 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Terminal confidence and conformal sets
+
+```sh
+faultlens confidence --fetch
+python -m pytest -q checks/test_confidence_public.py
+```
+
+The first command verifies the [pinned inputs](configs/confidence.json) and fetches missing files. Allow 2.13 GB for the complete cache or 403 MB beyond Sprint 24. Omit `--fetch` for offline replay. Manual CI with `transfer_data` includes this audit.
+
+In `artifacts/confidence/`, open `reliability.svg` and `eval.json` for the comparison, selective error rates and set sizes. The predictions use held-group thresholds. The separate `bundle.json` contains the final per-system and per-cap thresholds for future evaluation. Keep traces, fits, individual predictions, labels and bundles local.
 
 ### RE2 · Packet-loss follow-up
 
