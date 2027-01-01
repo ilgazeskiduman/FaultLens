@@ -1,0 +1,9 @@
+{
+  "protocol": "re2-loss-v1",
+  "latency_config_sha256": "d100457830d03421f9318d5db338f2a0218481a6cdc077a7d4942bae77b1bdf2",
+  "latency_controls_sha256": "4a7013b44afdc357ab3bd259ae069ac6bf45e71cd4623a7c9a592207e7ae605a",
+  "primary": "auth-validation-loss-at-nine-and-catalog-training-loss-at-ten",
+  "peak_multiple": 4,
+  "span_floor_ms": 1000,
+  "tail_cap_ratio": 2
+}

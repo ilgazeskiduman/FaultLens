@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 24 · Packet-loss follow-up
+
+The [study](adr/0025-loss.md) reuses Sprint 23's files, license, training profiles, validation cases, outage masks and windows around known onset. The [settings](../configs/loss.json) pin the previous configuration and a digest of 630 Sprint 23 control outcomes and trace hashes. Both the Auth validation miss and the Product Catalog training regression were inspected before choosing the rule. These are exploratory replays. Calibration and test remain sealed.
+
+A shared terminal candidate must be a regular callee of both historical roles, with zero median outgoing degree. The selector receives its opaque ID and paid evidence. No provider or label reaches the scorer. A supported span peak can change the terminal ranking after acquisition. It cannot request evidence or change the early stopping decision. The evaluator records two scores on each trace and counts its cost once.
+
+Earlier validation predictions inherited a training description in their output metadata. The shared writer now labels validation decisions after ranking. Replay split assignments, score calculations and the Sprint 23 control digest remain unchanged.
+
 ## Sprint 23 · Earlier latency and trace probes
 
 The [latency study](adr/0024-latency.md) reuses the exact Sprint 22 training and validation files, known onset, service inventories, licensing and outage masks. No new data were downloaded. The pilot acquired CPU for the five initial roles and any extra leaves, plus latency-90, span-p90 and call-gap on both hub and relay. Its separate budget was 13 requests per Online Boutique incident and 11 per Train Ticket incident. All pilot observations came through the broker.

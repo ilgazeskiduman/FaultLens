@@ -180,10 +180,21 @@ def record_predictions(
     nodes: tuple[UUID, ...] = INVENTORY,
     *,
     audit_ties: bool = False,
+    validation: bool = False,
 ) -> list[Row]:
     rows: list[Row] = []
     for i, e in enumerate(held):
         ds = predictions(e, {k: v[i] for k, v in scores.items()}, methods=methods, nodes=nodes)
+        if validation:
+            ds = [
+                d.model_copy(
+                    update={
+                        "policy_version": e.schedule.policy + "-validation-v1",
+                        "limitations": ("Uncalibrated oracle-onset validation comparison.",),
+                    }
+                )
+                for d in ds
+            ]
         stream.write(
             encoded(
                 {

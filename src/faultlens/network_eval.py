@@ -17,6 +17,7 @@ from . import (
     coverage,
     graph_data,
     latency,
+    loss,
     multimodal,
     network,
     stopping,
@@ -65,6 +66,17 @@ def stopping_rule(cfg: Row) -> stopping.Rule:
     )
 
 
+def tail_rule(cfg: Row) -> loss.Tail:
+    return loss.Tail(
+        cfg["peak_multiple"],
+        cfg["span_floor_ms"],
+        cfg["tail_cap_ratio"],
+        cfg["weak_cpu_ratio"],
+        cfg["ratio"],
+        cfg["min_trace_seconds"],
+    )
+
+
 def acquire(
     b: EvidenceBroker,
     group: UUID,
@@ -74,10 +86,11 @@ def acquire(
     stream: BinaryIO,
     cfg: Row,
     added: tuple[UUID, ...] = (),
+    child: UUID | None = None,
 ) -> Episode:
     if (
-        schedule.policy not in ("network", "relay", "coverage", "stop", "latency")
-        or (added and schedule.policy not in ("coverage", "stop", "latency"))
+        schedule.policy not in ("network", "relay", "coverage", "stop", "latency", "loss")
+        or (added and schedule.policy not in ("coverage", "stop", "latency", "loss"))
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(b.spec.allowed_service_ids)
@@ -86,12 +99,15 @@ def acquire(
         raise ValueError("invalid network scope")
     b.advance(b.spec.horizon_end)
     actions = {(q.service_id, q.feature): q for q in b.available_actions()}
-    rule = stopping_rule(cfg) if schedule.policy in ("stop", "latency") else None
+    rule = stopping_rule(cfg) if schedule.policy in ("stop", "latency", "loss") else None
+    tail = tail_rule(cfg) if schedule.policy == "loss" else None
     last = stopping.Check(0)
     checks = []
     for _ in range(schedule.budget):
         selected = None
-        if schedule.policy == "latency" and rule is not None:
+        if tail is not None and rule is not None:
+            selected = loss.priority(order, added, child, b.evidence, rule, tail)
+        if selected is None and schedule.policy in ("latency", "loss") and rule is not None:
             selected = latency.priority(
                 order, added, b.evidence, rule, cfg["weak_cpu_ratio"], cfg["ratio"]
             )
@@ -144,7 +160,7 @@ def replay(
     target: Row,
     fetch: bool,
     *,
-    study: Literal["network", "coverage", "stopping", "latency"] = "network",
+    study: Literal["network", "coverage", "stopping", "latency", "loss"] = "network",
 ) -> tuple[list[Case], list[Episode], list[Row]]:
     # Recreate the pinned CPU histories without requiring any learned models.
     history = out / system.name
@@ -156,8 +172,10 @@ def replay(
     raw = tt_fusion.pinned(history / "traces.jsonl", expected)
     profiles, fits = tt_adaptive.historical_roles(raw, cases, system.nodes)
     rng = Random(cfg["seed"])
-    arms: tuple[Literal["coverage", "stop", "relay", "network", "latency"], ...]
-    if study == "latency":
+    arms: tuple[Literal["coverage", "stop", "relay", "network", "latency", "loss"], ...]
+    if study == "loss":
+        arms = ("latency", "loss")
+    elif study == "latency":
         arms = ("stop", "latency")
     elif study == "stopping":
         arms = ("stop", "coverage")
@@ -173,17 +191,26 @@ def replay(
             order = adaptive.role_order(
                 profiles[case.fold], tuple(rng.sample(system.nodes, len(system.nodes)))
             )
+            child = loss.shared_terminal(order, profiles[case.fold]) if study == "loss" else None
             for arm in arms:
                 added = (
                     coverage.leaves(order, profiles[case.fold], cfg["extra_leaves"])
-                    if arm in ("coverage", "stop", "latency")
+                    if arm in ("coverage", "stop", "latency", "loss")
                     else ()
                 )
                 prefix: tuple[str, ...] = ()
                 for budget in cfg["budgets"]:
                     schedule = Schedule(policy=arm, budget=budget, seed=cfg["seed"])
                     e = acquire(
-                        create(budget), case.group, case.fold, schedule, order, stream, cfg, added
+                        create(budget),
+                        case.group,
+                        case.fold,
+                        schedule,
+                        order,
+                        stream,
+                        cfg,
+                        added,
+                        child,
                     )
                     ids = tuple(r.evidence_id for r in e.evidence)
                     if ids[: len(prefix)] != prefix:

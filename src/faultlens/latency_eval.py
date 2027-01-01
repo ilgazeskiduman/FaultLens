@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from time import perf_counter
+from typing import Literal
 
 from . import graph_data, network_eval, stopping_eval, transfer, tt_baselines, validation
 from .benchmark import Row
@@ -79,12 +80,54 @@ def compare(rows: list[Row], cfg: Row, split: str) -> Row:
     return dict(metrics=metrics, effects=effects, groups=groups)
 
 
-def check_prefix(episodes: list[Episode]) -> None:
-    base = {(e.incident, e.schedule.budget): e for e in episodes if e.schedule.policy == "stop"}
+def check_prefix(episodes: list[Episode], reference: str = "stop", length: int = 6) -> None:
+    base = {(e.incident, e.schedule.budget): e for e in episodes if e.schedule.policy == reference}
     for e in episodes:
         prior = base[e.incident, e.schedule.budget]
-        if len(e.evidence) < 6 or e.evidence[:6] != prior.evidence[:6]:
+        if e.evidence[:length] != prior.evidence[:length] or len(e.evidence) < min(6, length):
             raise ValueError("changed initial evidence")
+
+
+def replay_split(
+    out: Path, cfg: Row, split: str, fetch: bool, study: Literal["latency", "loss"]
+) -> tuple[list[Row], list[Row], list[str], float]:
+    target = transfer.settings()
+    tail = network_eval.tail_rule(cfg) if study == "loss" else None
+    files: list[str] = []
+    fits: list[Row] = []
+    replay_s = 0.0
+    directory = out / split
+    train = split == "train"
+    for folder in [directory] if train else [directory / s for s in cfg["scenarios"]]:
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in ("traces.jsonl", "predictions.jsonl"):
+            (folder / name).write_bytes(b"")
+            files.append((folder / name).relative_to(out).as_posix())
+    sample: list[Row] = []
+    for system, training in [
+        (graph_data.BOUTIQUE, graph_data.settings()),
+        (transfer.ticket(target), target),
+    ]:
+        then = perf_counter()
+        if train:
+            cases, episodes, profiles = network_eval.replay(
+                directory, cfg, system, training, fetch, study=study
+            )
+            by_scenario = {"as-recorded": episodes}
+        else:
+            cases, by_scenario, fit = validation.replay(
+                directory, cfg, system, training, fetch, study=study
+            )
+            profiles = [fit]
+        replay_s += perf_counter() - then
+        files.append(f"{split}/{system.name}/traces.jsonl")
+        fits.extend(dict(split=split, **p) for p in profiles)
+        for scenario, batch in by_scenario.items():
+            check_prefix(batch, "latency" if tail else "stop", 7 if tail else 6)
+            folder = directory if train else directory / scenario
+            scored = stopping_eval.score_paid(folder, cfg, system, cases, batch, tail=tail)
+            sample.extend(scored if train else [dict(scenario=scenario, **r) for r in scored])
+    return sample, fits, files, replay_s
 
 
 def run_latency(out: Path, fetch: bool = False) -> Row:
@@ -107,37 +150,10 @@ def run_latency(out: Path, fetch: bool = False) -> Row:
     combined: dict[str, list[Row]] = {"effects": [], "metrics": [], "groups": []}
     replay_s = 0.0
     for split in ("train", "validation"):
-        directory = out / split
-        train = split == "train"
-        for folder in [directory] if train else [directory / s for s in cfg["scenarios"]]:
-            folder.mkdir(parents=True, exist_ok=True)
-            for name in ("traces.jsonl", "predictions.jsonl"):
-                (folder / name).write_bytes(b"")
-                files.append((folder / name).relative_to(out).as_posix())
-        sample: list[Row] = []
-        for system, training in [
-            (graph_data.BOUTIQUE, graph_data.settings()),
-            (transfer.ticket(target), target),
-        ]:
-            then = perf_counter()
-            if train:
-                cases, episodes, profiles = network_eval.replay(
-                    directory, cfg, system, training, fetch, study="latency"
-                )
-                by_scenario = {"as-recorded": episodes}
-            else:
-                cases, by_scenario, fit = validation.replay(
-                    directory, cfg, system, training, fetch, latency_study=True
-                )
-                profiles = [fit]
-            replay_s += perf_counter() - then
-            files.append(f"{split}/{system.name}/traces.jsonl")
-            fits.extend(dict(split=split, **p) for p in profiles)
-            for scenario, batch in by_scenario.items():
-                check_prefix(batch)
-                folder = directory if train else directory / scenario
-                scored = stopping_eval.score_paid(folder, cfg, system, cases, batch)
-                sample.extend(scored if train else [dict(scenario=scenario, **r) for r in scored])
+        sample, profiles, paths, seconds = replay_split(out, cfg, split, fetch, "latency")
+        fits.extend(profiles)
+        files.extend(paths)
+        replay_s += seconds
         summary = compare(sample, cfg, split)
         for name in combined:
             combined[name].extend(summary[name])

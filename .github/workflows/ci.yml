@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       transfer_data:
-        description: Verify transfer, stopping and latency probes on RE2 train and validation (1.72 GB)
+        description: Verify transfer, stopping, latency and loss on RE2 train and validation (1.72 GB)
         type: boolean
         default: false
       in_domain_data:
@@ -116,6 +116,9 @@ jobs:
         run: |
           faultlens validation --fetch
           python -m pytest -q checks/test_validation_public.py checks/test_latency_public.py
+      - name: Verify packet-loss probes and span scoring
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: python -m pytest -q checks/test_loss_public.py
       - name: Verify paired Train Ticket training and transfer
         if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
         run: |
