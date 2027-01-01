@@ -4,9 +4,29 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 23 results](docs/examples/latency.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 24 results](docs/examples/loss.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
 
-## Can earlier latency checks recover missed delays?
+## Recovering two missed packet-loss diagnoses
+
+**Sprint 24 recovered the remaining Auth miss on validation and the Product Catalog regression on training.** The number of queries stayed the same in all 630 comparisons with Sprint 23. Both changes use measurements already purchased or replace an existing query.
+
+| Recorded telemetry | Cap | Sprint 23 top-1 | Sprint 24 top-1 | Queries per policy |
+| --- | ---: | ---: | ---: | ---: |
+| Validation | 8 | 26/30 | 27/30 | 213 |
+| Validation | 9 | 29/30 | **30/30** | 225 |
+| Validation | 10 | 29/30 | 30/30 | 237 |
+| Training | 8 | 82/90 | 85/90 | 637 |
+| Training | 9 | 87/90 | 90/90 | 669 |
+| Training | 10 | 89/90 | 90/90 | 700 |
+
+- **Auth** ranked second despite a 1.21-second peak in completed spans. When the original ranking is weak, the new score gives a bounded bonus to a large peak supported by a rising median and observed CPU. This recovered the missed case without another request.
+- **Product Catalog** is a regular callee of both Checkout and Recommendation. A spike in relay latency or a large CPU decline can now move a shared callee's incoming gap to query eight. This recovered all three Product Catalog loss cases by eight and retained the earlier delay corrections.
+
+**These cases informed the design.** The 30/30 result is exploratory. With a cap of nine, random channel loss reduced accuracy to 23/30. Removing traces or the hub's CPU channel gave 24/30. Calibration and test remain sealed. The system ranks the faulty service. Timing evidence alone cannot establish packet loss as the cause.
+
+[Sprint 24](SPRINT_24.md) · [Policy and evidence](docs/adr/0025-loss.md) · [Separate effects and costs](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
+
+## Sprint 23 · Can earlier latency checks recover missed delays?
 
 **At a nine-query cap, the new order identified the faulty service in 29 of 30 validation incidents, up from 23 with Sprint 22. Both policies bought 225 measurements.** The six gains were all three Recommendation delays and all three Travel delays. Auth ranked second in the remaining packet-loss case.
 
@@ -518,6 +538,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Packet-loss follow-up
+
+```sh
+faultlens loss --fetch
+python -m pytest -q checks/test_loss_public.py
+```
+
+Omit `--fetch` if the 1.72 GB Sprint 22 cache is already verified. Open `artifacts/loss/eval.json` for the Sprint 23 control, the two changes in isolation and the combined result. Each pair of rankings shares one acquisition bill. The manual CI option `transfer_data` includes this public audit. Keep per-case traces, predictions and histories local.
 
 ### RE2 · Earlier latency and trace probes
 

@@ -1,3 +1,88 @@
+# FaultLens · Sprint 24 reproducibility report
+
+**Version 0.24.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_24.md) · [ADR 0025](adr/0025-loss.md) · [Settings](../configs/loss.json) · [Results](examples/loss.json) · [Data card](DATA_CARD.md)
+
+## Both targeted diagnoses recovered
+
+- **Auth, validation at nine** improved from 2/3 to 3/3 on packet loss. The missed incident had a pre-alert median span duration of 191 ms, a post-alert median of 209 ms and a peak of 1,210 ms. With weak scores, the [bounded adjustment](../src/faultlens/loss.py) raised Auth from 0.772 to 0.963, ahead of Travel at 0.782. No new observation was required.
+- **Product Catalog, training at ten** improved from 2/3 to 3/3 on packet loss, restoring the Sprint 21 result. The new order also bought the incoming gap by query eight in all three cases. The previous strategy reached none of these diagnoses at eight or nine. In the regressed case, the relay's latency peak was more than four times its post-alert median. The shared callee's measured incoming gap peaked at 13.8 seconds.
+
+These service and fault groups were inspected before the experiment. The 30/30 result on recorded validation data is retrospective. Calibration and test telemetry remain sealed. The outcome is the rank of the injected service. The time measurements are indirect indicators and do not prove a network cause.
+
+## What changed the ranking?
+
+Commit `89c92ff` fixed both interventions before the comparison. The [runner](../src/faultlens/loss_eval.py) verified the digest of all 630 previous cases by condition and cap, including acquisition hashes. It scored both query orders twice per incident. The span adjustment uses only observed CPU and sufficiently populated span records. It applies below ln(3) and is bounded by ln(2). The new order uses a unique shared callee from the training profile and paid measurements. The first seven purchases, or the entire shorter prefix, match the control.
+
+| Cohort | Cap | Sprint 23 | Span adjustment only | Query order only | Both | Queries per policy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validation | 8 | 26/30 | 27/30 | 26/30 | 27/30 | 213 |
+| Validation | 9 | 29/30 | 30/30 | 29/30 | 30/30 | 225 |
+| Validation | 10 | 29/30 | 30/30 | 29/30 | 30/30 | 237 |
+| Training | 8 | 82/90 | 82/90 | 85/90 | 85/90 | 637 |
+| Training | 9 | 87/90 | 87/90 | 90/90 | 90/90 | 669 |
+| Training | 10 | 89/90 | 89/90 | 90/90 | 90/90 | 700 |
+
+At nine, Train Ticket validation gained 6.67 percentage points [0.00, 20.00] and Online Boutique validation was unchanged. Online Boutique training gained 6.67 points [0.00, 20.00] and Train Ticket training was unchanged. These descriptive 95% intervals resample just five groups per system. All prior correct first choices were preserved, including the six delay corrections from Sprint 23. No pair lost root query coverage or changed the number of purchases.
+
+At nine, the validation run used 225 of 270 possible credits, with 18 correct early exits and 74,117 returned bytes under both policies. This preserves the 16.67% saving relative to fixed nine. Training returned 219,709 bytes under the new policy versus 219,717 before.
+
+## Missing telemetry
+
+Each cell gives Sprint 23 → Sprint 24 correct first choices out of the same 30 validation incidents. Each mask is held constant across the two policies.
+
+| Condition | Cap 8 | Cap 9 | Cap 10 | Queries at nine |
+| --- | ---: | ---: | ---: | ---: |
+| No current traces | 24 → 24 | 24 → 24 | 24 → 24 | 237 |
+| Hub CPU missing | 21 → 21 | 24 → 24 | 24 → 24 | 270 |
+| Random channel loss | 20 → 21 | 22 → 23 | 22 → 23 | 257 |
+
+The random mask retained enough evidence to correct one more Auth loss. This is one realization per incident. Without traces the new span score has no observations. Removing hub CPU disables early stopping. No result under these outages establishes robustness to other patterns of missing data.
+
+## Reproduction
+
+The cached comparison took 149.38 s including 148.17 s for histories and acquisition. Two acquisition policies produced 1,260 trajectories and 2,520 terminal predictions. Evaluation cost 9,946 queries (4,973 per policy) plus 4,590 history purchases. Unavailable results consumed 822 credits. There were no provider failures or abstentions. Cached repeats are free and provider failures consume their reservation. These are offline retrieval costs at known onset.
+
+All 19 output hashes verified. Evaluation SHA-256 was `d37a5fee408ce58ba33346e22bae2b46beee2115d410fb7ed851fe77ee49f7f7`. The following commands used existing locked environments and the verified cache. See the [download instructions](../README.md#reproduce-the-rcaeval-comparisons) for a clean checkout.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli loss | Out-Null
+python -m pytest -q tests/test_loss.py --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint24-offline.xml
+python -m pytest -q checks/test_validation_public.py checks/test_latency_public.py --tb=short --junitxml=artifacts/sprint24-prior.xml
+```
+
+All 14 focused tests passed in 2.77 s. Ruff passed, 103 files were already formatted, mypy checked 103 files and **378 offline tests passed in 9.00 s**. The Sprint 22 and 23 public audits passed in 292.75 s. The installed wheel matched the source files and the demo reference. Its [public audit](../checks/test_loss_public.py) reproduced the aggregate, checked historical links, evidence prefixes, costs, stop decisions and both rankings. Including that audit, **379 tests passed in 164.59 s** on the wheel. There were **381 distinct passing tests** across runs. Some checks ran concurrently. The manual CI option `transfer_data` includes the new public audit.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\loss-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/loss-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_loss_public.py --tb=short --junitxml=artifacts/sprint24-wheel.xml
+```
+
+**Next step** — Freeze a candidate policy and define the uncertainty evaluation before accessing calibration. The two small, inspected failure groups cannot establish reliability on new incidents.
+
 # FaultLens · Sprint 23 reproducibility report
 
 **Version 0.23.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_23.md) · [ADR 0024](adr/0024-latency.md) · [Settings](../configs/latency.json) · [Results](examples/latency.json) · [Data card](DATA_CARD.md)
