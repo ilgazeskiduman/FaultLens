@@ -1,0 +1,46 @@
+{
+  "protocol": "re2-resilience-v1",
+  "stability_sha256": "fe7d7b55ff848d65f34d23478b58febf68359781a39649085cec98f2986cc392",
+  "stability_reference_sha256": "be7eda123a10497d86100727ee7640170e5b6a7ca014d9ff85a03fbf58f377b6",
+  "primary_cap": 10,
+  "mask_seeds": [
+    2207,
+    2801,
+    2803,
+    2819,
+    2833
+  ],
+  "edge_probability": 0.5,
+  "channel_probability": 0.2,
+  "delay_ms": [
+    150,
+    300,
+    600
+  ],
+  "span_baselines_ms": [
+    8,
+    12,
+    16
+  ],
+  "resilience_fields": [
+    "split",
+    "incident_id",
+    "budget",
+    "audit_hash",
+    "queries",
+    "credits",
+    "returned_bytes",
+    "root",
+    "group",
+    "position",
+    "stable_position",
+    "limited"
+  ],
+  "resilience_controls": "6516274bb38773c910f98a76b836af86fe07cd2f3ab9cd8a756758ce65327d7a",
+  "frozen_sha256": {
+    "stability": "2369eb721e7e81519c23da16449612b6b786d0afff8f716d7c822a1cbfd08be9",
+    "corroboration": "06e85b96fd6b5046049d33aeac645cff593d949a8530b1d9556f30e2c8ae8c2c",
+    "network_eval": "05bbc3d15c56250fcde6690514d1ca106ae9042b20ecfa5517a68f133b0c97fc",
+    "stability_eval": "a7ad8d5e5b2e251c2e5a826c4f9939662e5c3badccc0d2632a0f737e51b4c595"
+  }
+}
