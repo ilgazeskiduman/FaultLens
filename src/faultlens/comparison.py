@@ -32,6 +32,7 @@ class Schedule(Contract):
         "loss",
         "corroborate",
         "recovery",
+        "guard",
     ]
     budget: int
     seed: int | None = None

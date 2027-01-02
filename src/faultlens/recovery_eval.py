@@ -1,15 +1,17 @@
 """Matched recovery and control trajectories with optional selective diagnosis."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from statistics import fmean
 from time import perf_counter
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 from uuid import UUID
 
 from . import (
     delay_stress,
     graph_data,
+    guard,
     network_eval,
     recovery,
     resilience,
@@ -61,6 +63,29 @@ def predict(
         conflict=int(conflict),
         decision=None if tie or conflict else str(a.service_id),
     )
+
+
+def guarded(nodes: tuple[UUID, ...], e: Episode, full: Row, cfg: Row) -> Row:
+    """Keep optional conflict detection on all purchases, even when the ranking is retained."""
+    if len(e.evidence) != 10 or full["tie"]:
+        return full
+    earlier = predict(nodes, e.evidence[:-1], e.graph, cfg)
+    if earlier["tie"]:
+        return full
+    leader, second = map(UUID, earlier["ranking"][:2])
+    rule = network_eval.stopping_rule(cfg)
+    reason = guard.retain(
+        leader, UUID(full["ranking"][0]), e.evidence, rule, network_eval.tail_rule(cfg)
+    )
+    if reason is None:
+        return full
+    conflict = recovery.conflict((leader, second), e.evidence, rule)
+    return {
+        **earlier,
+        "retained": reason,
+        "conflict": int(conflict),
+        "decision": None if conflict else str(leader),
+    }
 
 
 def synthetic(out: Path, cfg: Row) -> list[Row]:
@@ -146,14 +171,21 @@ def paired(
             seed=seed,
         )
         prior = predict(system.nodes, a.evidence, a.graph, cfg)
-        candidate = predict(system.nodes, b.evidence, b.graph, cfg)
+        full = predict(system.nodes, b.evidence, b.graph, cfg)
+        guarded_arm = b.schedule.policy == "guard"
+        candidate = guarded(system.nodes, b, full, cfg) if guarded_arm else full
+        extra = (
+            {"guard": dict(audit_hash=b.audit, **candidate), "unguarded": full}
+            if guarded_arm
+            else {"recovery": dict(audit_hash=b.audit, **candidate)}
+        )
         stream.write(
             encoded(
                 dict(
                     **key,
                     visible_edges=[(str(e.caller), str(e.callee)) for e in a.graph],
                     control=dict(audit_hash=a.audit, **prior),
-                    recovery=dict(audit_hash=b.audit, **candidate),
+                    **extra,
                 )
             )
             + b"\n"
@@ -168,6 +200,13 @@ def paired(
             first_miss=miss,
             changed=int(a.evidence != b.evidence),
         )
+        if guarded_arm:
+            row.update(
+                service=system.services[system.nodes.index(c.root)],
+                fault=c.name.split("_")[-2],
+                retained=candidate.get("retained"),
+                acquisition_top1=int(full["ranking"][0] == root and not full["tie"]),
+            )
         for prefix, e, p in (("", a, prior), ("new_", b, candidate)):
             position = p["ranking"].index(root) + 1
             fields = dict(
@@ -267,20 +306,33 @@ def summarize(rows: list[Row], cfg: Row) -> Row:
 
 
 def run_recovery(out: Path, fetch: bool = False) -> Row:
-    cfg = protocol()
+    return run_paired(out, fetch, protocol(), CONFIG_HASH, "recovery", summarize)
+
+
+def run_paired(
+    out: Path,
+    fetch: bool,
+    cfg: Row,
+    config_hash: str,
+    comparison: Literal["recovery", "guard"],
+    aggregate: Callable[[list[Row], Row], Row],
+) -> Row:
     manifest = out / "manifest.json"
     if (
         out.exists()
         and any(out.iterdir())
         and (
-            not manifest.is_file() or json.loads(manifest.read_bytes()).get("config") != CONFIG_HASH
+            not manifest.is_file() or json.loads(manifest.read_bytes()).get("config") != config_hash
         )
     ):
-        raise ValueError("use a separate recovery output directory")
+        raise ValueError(f"use a separate {comparison} output directory")
     start = perf_counter()
-    write_json(manifest, dict(complete=False, config=CONFIG_HASH))
-    files = ["eval.json", "synthetic.jsonl", "predictions.jsonl", "fits.json"]
-    fixtures = synthetic(out, cfg)
+    write_json(manifest, dict(complete=False, config=config_hash))
+    files = ["eval.json", "predictions.jsonl", "fits.json"]
+    fixtures = {}
+    if comparison == "recovery":
+        files.append("synthetic.jsonl")
+        fixtures["synthetic"] = synthetic(out, cfg)
     rows = []
     fits = []
     replay_s = 0.0
@@ -289,7 +341,7 @@ def run_recovery(out: Path, fetch: bool = False) -> Row:
         for split in ("validation", "calibration"):
             directory = out / split
             for source in cfg["scenarios"]:
-                for prefix in ("", "recovery-"):
+                for prefix in ("", comparison + "-"):
                     trace = directory / (prefix + source) / "traces.jsonl"
                     trace.parent.mkdir(exist_ok=True, parents=True)
                     trace.write_bytes(b"")
@@ -308,7 +360,7 @@ def run_recovery(out: Path, fetch: bool = False) -> Row:
                     fetch,
                     study="resilience",
                     split="validation" if split == "validation" else "calibration",
-                    paired_recovery=True,
+                    comparison=comparison,
                 )
                 replay_s += perf_counter() - then
                 fits.append(dict(split=split, **fit))
@@ -316,19 +368,19 @@ def run_recovery(out: Path, fetch: bool = False) -> Row:
                 labels = {c.incident: c for c in cases}
                 for source in cfg["scenarios"]:
                     for old, new in zip(
-                        batches[source], batches["recovery-" + source], strict=True
+                        batches[source], batches[comparison + "-" + source], strict=True
                     ):
                         rows.extend(
                             paired(stream, cfg, system, labels[old.incident], source, old, new)
                         )
     result = dict(
         protocol=cfg["protocol"],
-        config_sha256=CONFIG_HASH,
+        config_sha256=config_hash,
         primary_cap=cfg["primary_cap"],
         primary_scenario=cfg["primary_scenario"],
-        synthetic=fixtures,
-        **summarize(rows, cfg),
+        **fixtures,
+        **aggregate(rows, cfg),
     )
     write_json(out / "eval.json", result)
-    tt_baselines.finish(out, files, fits, result["metrics"], rows, start, replay_s, CONFIG_HASH)
+    tt_baselines.finish(out, files, fits, result["metrics"], rows, start, replay_s, config_hash)
     return result

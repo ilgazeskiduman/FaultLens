@@ -4,7 +4,23 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 29 results](docs/examples/recovery.json) · [Sprint 28 results](docs/examples/resilience.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 30 results](docs/examples/guard.json) · [Sprint 29 results](docs/examples/recovery.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Does the tenth query still help?
+
+**Under 20% channel loss the tenth query corrected six diagnoses and overturned zero correct answers.** Sprint 29 had corrected three and spoiled seven. Both policies used 2,846 credits at a cap of ten.
+
+| Query cap | Sprint 29 | New purchases alone | Sprint 30 | Sprint 30 accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| 8 | 234/300 | 234/300 | 234/300 | 78.0% |
+| 9 | 251/300 | 251/300 | 251/300 | 83.7% |
+| 10 | 247/300 | 250/300 | **257/300** | **85.7%** |
+
+**Order memory incidents improved from 10/15 to 15/15 at ten.** When CPU was missing, checking the relay service's span and then latency or incoming call gap recovered three answers. The ranking check protected two more Order diagnoses from isolated gap spikes. It also preserved two Checkout memory and three Recommendation disk diagnoses.
+
+These are first-choice service rankings. The 300 observations repeat 60 previously inspected incidents under five masks. The Order result covers three incidents. The optional abstention rule withheld four correct answers under channel loss. The release test remains sealed.
+
+[Experiment](SPRINT_30.md) · [Decision rules](docs/adr/0031-guard.md) · [All conditions, costs and limitations](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Can a different query recover a missing measurement?
 
@@ -635,6 +651,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Late ranking changes and Order memory incidents
+
+```sh
+faultlens guard --fetch
+python -m pytest -q checks/test_guard_public.py
+```
+
+Omit `--fetch` with the verified 2.13 GB cache. Both policies replay from the same pinned inputs. In `artifacts/guard/eval.json`, compare `stable_top1` (Sprint 29), `acquisition_top1` (new purchases alone) and `new_stable_top1` (final ranking). Inspect `changes` for paired transitions, Order memory results and the reasons for retaining a ranking. Manual CI with `transfer_data` includes this public audit.
 
 ### RE2 · Adaptive recovery
 

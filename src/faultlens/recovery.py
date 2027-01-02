@@ -7,6 +7,7 @@ from uuid import UUID
 from . import (
     corroboration,
     coverage,
+    guard,
     latency,
     loss,
     multimodal,
@@ -144,7 +145,7 @@ def acquire(
 ) -> Episode:
     nodes = b.spec.allowed_service_ids
     if (
-        schedule.policy != "recovery"
+        schedule.policy not in ("recovery", "guard")
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(nodes)
@@ -164,6 +165,8 @@ def acquire(
     checks = []
     for _ in range(schedule.budget):
         key = next_query(order, added, child, b.evidence, rule, tail)
+        if schedule.policy == "guard":
+            key = guard.redirect(key, order, b.evidence, rule)
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid recovery purchase")

@@ -204,8 +204,21 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    guard = commands.add_parser(
+        "guard", help="Audit late ranking changes and reserve relay evidence under outages"
+    )
+    guard.add_argument("--out", type=Path, default=Path("artifacts/guard"))
+    guard.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "recovery":
+    if args.command == "guard":
+        from .guard_eval import run_guard
+
+        result = run_guard(args.out, args.fetch)
+    elif args.command == "recovery":
         from .recovery_eval import run_recovery
 
         result = run_recovery(args.out, args.fetch)
