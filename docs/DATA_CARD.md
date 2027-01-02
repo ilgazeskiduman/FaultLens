@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 31 · Backup measurements for packet-loss incidents
+
+The [paired comparison](adr/0032-packet.md) keeps Sprint 30's 301 verified files, windows, masks and historical role order. The 30 target observations under channel loss come from three Checkout and three Auth validation incidents, each replayed under five masks. Calibration includes different faults. The policy has no access to service names, target labels or future availability. The evaluator attaches service and fault names after writing predictions.
+
+The opt-in [adapter](../src/faultlens/graph_data.py) reads the original `_socket` and `_workload` metric columns in source units, with the same known-onset window and event-time availability as CPU. The expanded broker catalogue offers both to every service regardless of column presence. Missing data still cost one credit. The original four channels keep their exact mask draws. The primary run uses the two additional channels as recorded. Only one backup query can occur and it must be the tenth purchase. The sensitivity calculation removes its contribution while retaining the cost. This yields both the all-backups-missing case and the conditional expected hits with independent backup loss.
+
+Development pilots used the broker on previously inspected validation cases. We probed four alternative timing channels after the first six purchases on each target incident as recorded and under each of the five masks (360 credits). We also checked socket and workload summaries on three historical roles in all 30 validation incidents (180 credits). A separate error-metric check showed no positive peaks on the tested roles. Column presence is unsuitable evidence. The experiment excludes that channel. Pilots are outside the paired query counts. These observations informed the design and the release test remains sealed.
+
 ## Sprint 30 · Relay coverage and late ranking changes
 
 [The comparison](adr/0031-guard.md) reuses the Sprint 29 training histories, two inspected cohorts, five masks, graph views and 301 pinned files. The [control digest](../configs/guard.json) binds the previous candidate's 3,420 views including trace hashes, first choices, ranks, costs and abstentions. The same 60 incidents appear repeatedly. The 15 Order memory observations under channel loss come from three validation incidents under five masks each. Order memory is absent from calibration.

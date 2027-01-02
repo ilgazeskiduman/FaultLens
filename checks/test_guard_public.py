@@ -18,7 +18,7 @@ def test_guard_public(tmp_path: Path) -> None:
     assert manifest["complete"] and all(
         sha(tmp_path / k) == v for k, v in manifest["files"].items()
     )
-    traces = audit_traces(tmp_path, study.protocol(), guarded=True)
+    traces = audit_traces(tmp_path, study.protocol(), candidate="guard")
     assert len(traces) == 2 * result["pairs"] == 2880
     for policy, field in (("recovery", "queries"), ("guard", "new_queries")):
         assert (

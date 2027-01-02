@@ -213,8 +213,21 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    packet = commands.add_parser(
+        "packet", help="Audit paid backup probes for packet loss against Sprint 30"
+    )
+    packet.add_argument("--out", type=Path, default=Path("artifacts/packet"))
+    packet.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "guard":
+    if args.command == "packet":
+        from .packet_eval import run_packet
+
+        result = run_packet(args.out, args.fetch)
+    elif args.command == "guard":
         from .guard_eval import run_guard
 
         result = run_guard(args.out, args.fetch)

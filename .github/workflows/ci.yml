@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       transfer_data:
-        description: Verify RE2 transfer through late ranking checks on train, validation and calibration (2.13 GB)
+        description: Verify RE2 transfer through packet-loss recovery on train, validation and calibration (2.13 GB)
         type: boolean
         default: false
       in_domain_data:
@@ -139,6 +139,9 @@ jobs:
       - name: Check late reversals and relay recovery
         if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
         run: python -m pytest -q checks/test_guard_public.py
+      - name: Verify packet-loss recovery with paid backup channels
+        if: github.event_name == 'workflow_dispatch' && inputs.transfer_data
+        run: python -m pytest -q checks/test_packet_public.py
       - name: Verify paired Train Ticket training and transfer
         if: github.event_name == 'workflow_dispatch' && inputs.in_domain_data
         run: |

@@ -4,7 +4,23 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 30 results](docs/examples/guard.json) · [Sprint 29 results](docs/examples/recovery.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 31 results](docs/examples/packet.json) · [Sprint 30 results](docs/examples/guard.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can we still locate packet loss when telemetry goes missing?
+
+**Sprint 31 recovered all 12 missed Checkout and Auth diagnoses and kept the 18 correct ones.** At a cap of ten queries, the overall first-choice accuracy rose from **85.7% to 90.3%** for the same 2,846 credits. The other two gains came from Checkout memory incidents. No previous correct answer became wrong.
+
+| 20% loss on the original four channels | Sprint 30 | New queries scored by Sprint 30 | Sprint 31 with backups unavailable | Sprint 31 with backups as recorded |
+| --- | ---: | ---: | ---: | ---: |
+| Checkout packet loss | 9/15 | 13/15 | 14/15 | **15/15** |
+| Auth packet loss | 9/15 | 9/15 | 13/15 | **15/15** |
+| All faults | 257/300 | 263/300 | 268/300 | **271/300** |
+
+When CPU changes are weak and a paid query has failed, the policy can check call timing or span duration. If direct evidence is still missing, it can spend the last credit on workload or socket counts. Three of the twelve recoveries needed these extra signals. The policy uses service roles and observed changes. It ranks the affected service without identifying the fault type.
+
+The 30 target observations repeat **six previously inspected incidents under five masks**. The original four channels use the same masks in both runs. The new measurements use recorded availability in the final column. With all current traces and graph edges removed in a separate test, two of three Checkout packet-loss incidents still failed. The release test remains sealed.
+
+[Protocol](SPRINT_31.md) · [Decision rules](docs/adr/0032-packet.md) · [Budget comparisons and limitations](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Does the tenth query still help?
 
@@ -651,6 +667,15 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Packet-loss localization
+
+```sh
+faultlens packet --fetch
+python -m pytest -q checks/test_packet_public.py
+```
+
+Omit `--fetch` when the verified 2.13 GB cache is available. In `artifacts/packet/eval.json`, each entry under `changes` includes `outcomes`, `packet_loss` by service, paid backup counts and evidence adjustments. Compare `control`, `acquisition` and `packet` for the Sprint 30 baseline, changed purchases scored by Sprint 30, and the final result. The `without_backup` and `expected_hits` fields measure sensitivity to additional outages. Manual CI with `transfer_data` includes the public audit.
 
 ### RE2 · Late ranking changes and Order memory incidents
 

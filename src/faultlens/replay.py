@@ -12,6 +12,7 @@ from uuid import UUID
 from pydantic import ValidationError
 
 from .contracts import (
+    PACKET_FEATURES,
     RE2_FEATURES,
     TRACE_FEATURES,
     UNITS,
@@ -43,7 +44,7 @@ PERCENTILES: tuple[Feature, ...] = ("re1_cpu", "re1_mem", "latency-90", "workloa
 RE1_TARIFF: dict[Feature, int] = {f: 1 for f in (*LEGACY, *PERCENTILES)}
 RE2_CPU: tuple[Feature, ...] = ("re1_cpu",)
 TT_MULTI: tuple[Feature, ...] = ("re1_cpu", "latency-90", "span-p90")
-RE2_TARIFF: dict[Feature, int] = {f: 1 for f in RE2_FEATURES}
+RE2_TARIFF: dict[Feature, int] = {f: 1 for f in PACKET_FEATURES}
 SOURCES: dict[str, Source] = {"RE1-OB": "re1-ob-v1", "RE2-OB": "re2-ob-v1", "RE2-TT": "re2-tt-v1"}
 
 
@@ -84,11 +85,11 @@ class ReplayProvider:
         if catalogue is not None:
             allowed = {
                 "RE1-OB": (LEGACY, PERCENTILES),
-                "RE2-OB": (RE2_CPU, RE2_FEATURES),
-                "RE2-TT": (RE2_CPU, TT_MULTI, RE2_FEATURES),
+                "RE2-OB": (RE2_CPU, RE2_FEATURES, PACKET_FEATURES),
+                "RE2-TT": (RE2_CPU, TT_MULTI, RE2_FEATURES, PACKET_FEATURES),
             }
             held = "calibration" if calibration else "validation"
-            allowed_split = spec.split_id == held and catalogue == RE2_FEATURES
+            allowed_split = spec.split_id == held and catalogue in (RE2_FEATURES, PACKET_FEATURES)
             if not (
                 allowed_split or (not calibration and spec.split_id == "train")
             ) or catalogue not in allowed.get(spec.system_id, ()):

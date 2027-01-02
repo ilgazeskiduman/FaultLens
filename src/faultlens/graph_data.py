@@ -17,7 +17,16 @@ from uuid import UUID
 import duckdb
 
 from .benchmark import Row
-from .contracts import RE2_FEATURES, Budget, DependencyEdge, Feature, IncidentSpec, Sample
+from .contracts import (
+    BACKUPS,
+    PACKET_FEATURES,
+    RE2_FEATURES,
+    Budget,
+    DependencyEdge,
+    Feature,
+    IncidentSpec,
+    Sample,
+)
 from .re1 import opaque
 from .replay import RE2_CPU, TT_MULTI, EvidenceBroker, ReplayProvider
 from .training import HALF, INVENTORY, SERVICES
@@ -227,6 +236,42 @@ def broker(
     return broker_factory(db, case, system)(budget)
 
 
+def backup_samples(db: duckdb.DuckDBPyConnection, case: Case, system: System) -> tuple[Sample, ...]:
+    """Offer both extra channels even when the source has no usable measurements."""
+    path = str(ROOT / case.name / "metrics.parquet")
+    cols = {r[0] for r in db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [path]).fetchall()}
+    wanted = {
+        s + "_" + f: (n, f)
+        for s, n in zip(system.services, system.nodes, strict=True)
+        for f in BACKUPS
+        if s + "_" + f in cols
+    }
+    if not wanted:
+        return ()
+    names = ", ".join(f'"{name}"' for name in wanted)
+    rows = db.execute(
+        f"SELECT time,{names} FROM read_parquet(?) WHERE time>=? AND time<? ORDER BY time",
+        [path, case.onset - HALF, case.onset + HALF],
+    ).fetchall()
+    samples = []
+    for tick, *values in rows:
+        at = datetime.fromtimestamp(tick, UTC)
+        for (node, f), v in zip(wanted.values(), values, strict=True):
+            if v is not None:
+                samples.append(
+                    Sample(
+                        incident_id=case.incident,
+                        service_id=node,
+                        feature=f,
+                        unit="source",
+                        event_time=at,
+                        available_at=at,
+                        value=float(v),
+                    )
+                )
+    return tuple(samples)
+
+
 def broker_factory(
     db: duckdb.DuckDBPyConnection,
     case: Case,
@@ -234,12 +279,15 @@ def broker_factory(
     *,
     extra: tuple[Sample, ...] | None = None,
     network: bool = False,
+    packet: bool = False,
     missing: frozenset[tuple[UUID, Feature]] = frozenset(),
     hide_graph: bool = False,
     calibration_stress: bool = False,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
+    if packet and not network:
+        raise ValueError("packet probes require network scope")
     if calibration_stress and (case.split != "calibration" or not network):
         raise ValueError("invalid calibration stress scope")
     if (missing or hide_graph) and case.split != "validation" and not calibration_stress:
@@ -283,7 +331,7 @@ def broker_factory(
     if network and extra is None:
         raise ValueError("missing network channels")
     if extra is not None:
-        catalogue = RE2_FEATURES if network else TT_MULTI
+        catalogue = PACKET_FEATURES if packet else RE2_FEATURES if network else TT_MULTI
         if (not network and system.name != "RE2-TT") or any(
             s.feature not in catalogue[1:] for s in extra
         ):
