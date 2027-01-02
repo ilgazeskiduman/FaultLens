@@ -234,8 +234,21 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    resource = commands.add_parser(
+        "resource", help="Compare sparse memory and downstream CPU evidence with Sprint 32"
+    )
+    resource.add_argument("--out", type=Path, default=Path("artifacts/resource"))
+    resource.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "leaf":
+    if args.command == "resource":
+        from .resource_eval import run_resource
+
+        result = run_resource(args.out, args.fetch)
+    elif args.command == "leaf":
         from .leaf_eval import run_leaf
 
         out = args.out or Path("artifacts/leaf-relative" if args.relative else "artifacts/leaf")

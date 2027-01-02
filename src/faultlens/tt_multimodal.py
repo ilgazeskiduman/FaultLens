@@ -123,6 +123,7 @@ def finish_acquisition(
         "guard",
         "packet",
         "leaf",
+        "resource",
     ):
         if (
             not checks
@@ -144,7 +145,7 @@ def finish_acquisition(
             checks=checks, unspent=left, termination=checks[-1]["reason"] if left else "cap"
         )
     stream.write(encoded(trace) + b"\n")
-    paid = tuple(r for r in b.evidence if r.query.feature not in ("call-gap", *BACKUPS))
+    paid = tuple(r for r in b.evidence if r.query.feature not in ("call-gap", *BACKUPS, "memory"))
     x = multimodal.features(b.spec.allowed_service_ids, paid, minimum)
     return Episode(
         b.spec.incident_id,

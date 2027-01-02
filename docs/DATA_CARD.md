@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 33 · Sparse memory and downstream CPU
+
+The [comparison](adr/0035-resource.md) reuses the 301 pinned RE2 files and training histories. Auth memory and Route CPU each have three inspected Train Ticket calibration incidents. Each incident appears under five masks in the primary comparison. Ten additional mask draws reuse the same 30 Train Ticket validation and calibration incidents with seeds 33001 through 33010 and the existing calibration offset of 10000.
+
+The opt-in [adapter](../src/faultlens/graph_data.py) reads the original `_mem` metric in source units. It uses the same 32 seconds before and after the known onset as CPU and the same event-time availability assumption. The resource catalogue offers memory for every service even if its column or samples are missing. Only the candidate can request it and only at step ten. Every accepted request costs one credit. Missing replies carry no positive evidence. The original four channel masks also cover redirected spans. Memory, sockets and workload use recorded availability. The separate memory sensitivity check removes the final reading while retaining its charge.
+
+Two development pilots used the broker on inspected data. One checked call gap, latency, span, socket and workload on two historical roles for the six target incidents (60 credits). The other checked sparse memory and two downstream spans for all 30 Train Ticket incidents (90 credits). The pilot costs are separate from the matched comparison. Both pilots influenced the rules. Service and fault labels enter the evaluator after it writes predictions. Additional masks test new outages on known incidents. The release test remains sealed.
+
 ## Sprint 32 · Timing on low-traffic leaves
 
 The [paired study](adr/0033-leaf.md) reuses the same 301 pinned files, training histories, availability rules and five masks per incident as Sprint 31. The original channel masks also apply to redirected span requests. Query costs and the expanded catalogue are unchanged. The first additional leaf comes from historical call roles. Only the evaluator uses the service and fault labels to form subgroups after the predictions are written.

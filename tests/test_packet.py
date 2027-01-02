@@ -15,6 +15,7 @@ from faultlens.contracts import (
     BACKUPS,
     PACKET_FEATURES,
     RE2_FEATURES,
+    RESOURCE_FEATURES,
     UNITS,
     Budget,
     Feature,
@@ -33,7 +34,8 @@ def run(
     hub: bool,
     cap: int = 10,
     offset: int = 0,
-    policy: Literal["packet", "leaf"] = "packet",
+    policy: Literal["packet", "leaf", "resource"] = "packet",
+    peaks: dict[Channel, float] | None = None,
 ) -> Episode:
     cfg = packet_eval.protocol()
     template, _ = delay_stress.fixture("local-work", 150, 8, False)
@@ -41,9 +43,10 @@ def run(
     spec = template.spec.model_copy(
         update={"allowed_service_ids": nodes, "budget_vector": Budget(queries=cap, credits=cap)}
     )
+    catalogue = RESOURCE_FEATURES if policy == "resource" else PACKET_FEATURES
     samples = []
     for i, n in enumerate(nodes):
-        for f in PACKET_FEATURES:
+        for f in catalogue:
             value = values.get((i, f), 1.0)
             if value is None:
                 continue
@@ -55,12 +58,16 @@ def run(
                         service_id=n,
                         feature=f,
                         unit=UNITS[f],
-                        value=value if tick >= 0 else 1,
+                        value=(peaks or {}).get((i, f), value)
+                        if tick == 5
+                        else value
+                        if tick >= 0
+                        else 1,
                         event_time=at,
                         available_at=at,
                     )
                 )
-    b = EvidenceBroker(spec, ReplayProvider(spec, tuple(samples), catalogue=PACKET_FEATURES), ())
+    b = EvidenceBroker(spec, ReplayProvider(spec, tuple(samples), catalogue=catalogue), ())
     stream = BytesIO()
     e = recovery.acquire(
         b,
@@ -75,7 +82,7 @@ def run(
     )
     assert e.audit == digest(json.loads(stream.getvalue()))
     assert len(e.evidence) == len(b.ledger) == b.total.credits == b.total.queries <= cap
-    assert all(r.query.feature not in BACKUPS for r in e.evidence[:9])
+    assert all(r.query.feature not in (*BACKUPS, "memory") for r in e.evidence[:9])
     return e
 
 

@@ -15,6 +15,7 @@ from . import (
     network,
     network_eval,
     packet,
+    resource_policy,
     stability,
     stopping,
     tt_multimodal,
@@ -147,7 +148,7 @@ def acquire(
 ) -> Episode:
     nodes = b.spec.allowed_service_ids
     if (
-        schedule.policy not in ("recovery", "guard", "packet", "leaf")
+        schedule.policy not in ("recovery", "guard", "packet", "leaf", "resource")
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(nodes)
@@ -167,16 +168,18 @@ def acquire(
     checks = []
     for _ in range(schedule.budget):
         key = next_query(order, added, child, b.evidence, rule, tail)
-        if schedule.policy in ("guard", "packet", "leaf"):
+        if schedule.policy in ("guard", "packet", "leaf", "resource"):
             key = guard.redirect(key, order, b.evidence, rule)
-        if schedule.policy in ("packet", "leaf"):
+        if schedule.policy in ("packet", "leaf", "resource"):
             key = packet.redirect(key, order, added, b.evidence, rule, tail)
-        if schedule.policy == "leaf":
+        if schedule.policy in ("leaf", "resource"):
             key = leaf.redirect(key, b.evidence, rule, tail)
+        if schedule.policy == "resource":
+            key = resource_policy.redirect(key, b.evidence, rule, tail)
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid recovery purchase")
-        if key[1] in BACKUPS:
+        if key[1] in (*BACKUPS, "memory"):
             if len(b.evidence) != 10 or b.remaining.queries:
                 raise ValueError("backup outside terminal slot")
             last = stopping.Check(10, reason="cap")

@@ -34,6 +34,7 @@ Feature = Literal[
     "span-p90",
     "call-gap",
     "socket",
+    "memory",
 ]
 Unit = Literal["ms", "ratio", "MB", "source"]
 Source = Literal["synthetic-v1", "re1-ob-v1", "re2-ob-v1", "re2-tt-v1"]
@@ -50,6 +51,7 @@ UNITS: dict[Feature, Unit] = {
     "span-p90": "ms",
     "call-gap": "ms",
     "socket": "source",
+    "memory": "source",
 }
 
 
@@ -57,6 +59,7 @@ TRACE_FEATURES: tuple[Feature, ...] = ("span-p90", "call-gap")
 RE2_FEATURES: tuple[Feature, ...] = ("re1_cpu", "latency-90", *TRACE_FEATURES)
 BACKUPS: tuple[Feature, ...] = ("socket", "workload")
 PACKET_FEATURES: tuple[Feature, ...] = (*RE2_FEATURES, *BACKUPS)
+RESOURCE_FEATURES: tuple[Feature, ...] = (*PACKET_FEATURES, "memory")
 
 
 def encoded(data: object) -> bytes:
@@ -269,9 +272,9 @@ class EvidenceRecord(Contract):
             raise ValueError("wrong evidence modality")
         if q.feature in TRACE_FEATURES and self.source not in ("re2-tt-v1", "re2-ob-v1"):
             raise ValueError("unsupported span source")
-        if q.feature == "socket" and self.source not in ("re2-ob-v1", "re2-tt-v1"):
-            raise ValueError("unsupported socket source")
-        if self.source in ("re2-ob-v1", "re2-tt-v1") and q.feature not in PACKET_FEATURES:
+        if q.feature in ("socket", "memory") and self.source not in ("re2-ob-v1", "re2-tt-v1"):
+            raise ValueError("unsupported resource source")
+        if self.source in ("re2-ob-v1", "re2-tt-v1") and q.feature not in RESOURCE_FEATURES:
             raise ValueError("unsupported RE2 channel")
         if real != isinstance(s, DistributionSummary) or real != (
             q.feature not in ("latency", "cpu")
