@@ -222,8 +222,25 @@ def main() -> None:
         action="store_true",
         help="Fetch pinned RE2 train, validation and calibration files",
     )
+    leaf = commands.add_parser("leaf", help="Compare leaf timing with Sprint 31 under CPU loss")
+    leaf.add_argument("--out", type=Path)
+    leaf.add_argument(
+        "--relative",
+        action="store_true",
+        help="Run the separate relative CPU check on identical purchases",
+    )
+    leaf.add_argument(
+        "--fetch",
+        action="store_true",
+        help="Fetch pinned RE2 train, validation and calibration files",
+    )
     args = parser.parse_args()
-    if args.command == "packet":
+    if args.command == "leaf":
+        from .leaf_eval import run_leaf
+
+        out = args.out or Path("artifacts/leaf-relative" if args.relative else "artifacts/leaf")
+        result = run_leaf(out, args.fetch, relative=args.relative)
+    elif args.command == "packet":
         from .packet_eval import run_packet
 
         result = run_packet(args.out, args.fetch)

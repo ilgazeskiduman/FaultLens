@@ -1,0 +1,6 @@
+{
+  "protocol": "re2-leaf-relative-v1",
+  "leaf_sha256": "eac1581042cc7ee8b44078dedf1365c550a6fd65f45711865075784f21ea1ee5",
+  "leaf_reference_sha256": "8d1a696cdf6d01c903bd71939da0d0ce60b8052b1364aa2925457a7b1e860636",
+  "leaf_traces": "d85d8a3c446abd49d87f548f8e9846a722d36d6736ec4135d7475dd8a5e3811e"
+}

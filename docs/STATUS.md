@@ -1,3 +1,143 @@
+# FaultLens · Sprint 32 reproducibility report
+
+**Version 0.32.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_32.md) · [Locked protocol](../configs/leaf.json) · [Exploratory protocol](../configs/leaf-relative.json) · [Data card](DATA_CARD.md)
+
+## Why did Email disappear from the first choice?
+
+The first CPU probe for the low-traffic leaf was unavailable in all eight previous misses. The [locked rule](adr/0033-leaf.md) left the first nine purchases intact. It used a sustained rise in the median call gap to recover two socket cases. When the gap was inconclusive and relay latency quiet, it redirected the final query to measure the leaf's own span duration. That recovered five CPU cases. Service roles came from training histories. No service name, fault type or mask entered the [decision rules](../src/faultlens/leaf.py).
+
+The [first experiment](examples/leaf.json) was frozen at `6980e21`. It reached **29/30** on Email. In the remaining socket miss, a different service's CPU peak rose from a baseline of 30.76 to 33.47. The original absolute change check blocked a 22.4-fold rise in the leaf's median gap. The [follow-up](adr/0034-relative-leaf.md), recorded at `0d3bffd` after seeing that miss, checks CPU change relative to baseline for sustained gaps. The [second experiment](examples/leaf-relative.json) used exactly the same purchases. Its result is exploratory.
+
+| At ten queries with 20% channel loss | Sprint 31 | New purchases with old scores | Locked | Relative CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Email CPU | 10/15 | 10/15 | 15/15 | 15/15 |
+| Email socket | 12/15 | 12/15 | 14/15 | 15/15 |
+| Checkout and Auth packet loss | 30/30 | 30/30 | 30/30 | 30/30 |
+| All other faults outside Email, including packet loss | 249/270 | 249/270 | 249/270 | 249/270 |
+| All faults | 271/300 | 271/300 | 278/300 | 279/300 |
+
+## Paired service rankings
+
+Each cell shows forced first-choice hits for Sprint 31 → locked Sprint 32 → exploratory Sprint 32. The 60 inspected validation and calibration incidents are reused in each condition. Random losses use five masks per incident. Joint loss reuses channel-loss purchases.
+
+| Condition | Observations | Cap 8 | Cap 9 | Cap 10 |
+| --- | ---: | ---: | ---: | ---: |
+| Recorded | 60 | 57 → 57 → 57 | 60 → 60 → 60 | 60 → 60 → 60 |
+| No graph | 60 | 57 → 57 → 57 | 60 → 60 → 60 | 60 → 60 → 60 |
+| 50% edge loss probability | 300 | 285 → 285 → 285 | 300 → 300 → 300 | 300 → 300 → 300 |
+| No current traces or graph | 60 | 52 → 52 → 52 | 52 → 52 → 52 | 54 → 54 → 54 |
+| Hub CPU missing | 60 | 50 → 50 → 50 | 55 → 55 → 55 | 55 → 55 → 55 |
+| 20% channel loss probability | 300 | 238 → 240 → 241 | 259 → 261 → 262 | 271 → 278 → 279 |
+| Channel and edge loss | 300 | 238 → 240 → 241 | 259 → 261 → 262 | 271 → 278 → 279 |
+
+At caps eight, nine and ten with channel loss, each arm spent 2,335, 2,591 and 2,846 credits respectively. Six tenth purchases changed. All six span requests returned evidence. At ten unavailable replies fell from 594 to 593 and returned bytes rose from 867,422 to 867,479. Keeping the charge but reverting to the nine-query decision for all six redirections gives 273/300 for the locked arm and 274/300 for the follow-up.
+
+No correct first choice became wrong relative to Sprint 31 at any cap in the seven conditions. Under channel loss the follow-up gained 21 hits at nine and 17 more at ten without reversals. The optional conflict rule withheld four correct Train delay answers, leaving 275 correct, 21 wrong and four unanswered.
+
+At ten with channel loss, Online Boutique rose from 136 to 143 and then 144 hits out of 150. Train Ticket stayed at 135/150. Validation rose from 139 to 141 and then 142 out of 150. Calibration rose from 132 to 137 and stayed there. For validation the descriptive 95% paired bootstrap intervals for gains over Sprint 31 were 0 to 4 percentage points for the locked arm and 0 to 6 for the follow-up. Calibration gave 0 to 10 points for both. We averaged repeats and masks within the ten service and fault groups per split and resampled groups 2,000 times. All intervals include zero.
+
+## Additional outage draws
+
+A separate [check](../checks/leaf_masks.py) sampled ten more 20% channel-loss masks (seeds 32001 through 32010, plus the usual offset for calibration) at ten credits on the 30 inspected Online Boutique incidents. The [locked](examples/leaf-masks.json) and [relative](examples/leaf-relative-masks.json) arms used 2,868 credits each, equal to Sprint 31. Neither lost a previously correct first choice.
+
+| Additional draws | Sprint 31 | Locked | Relative CPU |
+| --- | ---: | ---: | ---: |
+| Email CPU | 27/30 | 28/30 | 28/30 |
+| Email socket | 24/30 | 26/30 | 27/30 |
+| Other services | 214/240 | 214/240 | 214/240 |
+| Online Boutique | 265/300 | 268/300 | 269/300 |
+
+These results describe repeated service localization on inspected incidents. The two Email groups each contain three incidents. The CPU incidents come from calibration and the socket incidents from validation. The 150-credit pilot used both cohorts. The additional masks change availability only. Five Email misses persist on these draws. Investigate those acquisition paths and check independent incidents before making generalization claims. No model was retrained. The release test remains sealed.
+
+## Reproduction and verification
+
+From the locked environment with 301 verified files (2,126,469,467 bytes), run the following commands. See the [README](../README.md#reproduce-the-rcaeval-comparisons) for the initial download.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli leaf | Out-Null
+python -W error::RuntimeWarning -m faultlens.cli leaf --relative | Out-Null
+python -m pytest -q tests/test_leaf.py --tb=short -x
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint32-final.xml
+python -W error::RuntimeWarning -m checks.leaf_masks
+python -W error::RuntimeWarning -m checks.leaf_masks --relative
+```
+
+The [focused tests](../tests/test_leaf.py) passed 41/41 in 6.93 s and the offline suite passed 583/583 in 21.65 s. Ruff lint, formatting and mypy passed on 137 files. The public audit is also available in the manual `transfer_data` workflow. The separate [mask check](../checks/leaf_masks.py) only requires Online Boutique after the initial download.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\leaf-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/leaf-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests "checks/test_leaf_public.py::test_leaf_public[locked]" --tb=short --junitxml=artifacts/sprint32-wheel.xml
+```
+
+The original wheel ran before the follow-up was added. It passed 580/580 tests in 293.00 s including the locked public audit (then named `test_leaf_public`). The command above selects the equivalent parameter in the final suite. The source replay took 259.37 s and the installed package took 267.52 s. All 43 manifest hashes matched. The evaluation SHA-256 was `8d1a696cdf6d01c903bd71939da0d0ce60b8052b1364aa2925457a7b1e860636`.
+
+```powershell
+$env:PYTHONPATH="$PWD\.venv-check\relative-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/relative-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests "checks/test_leaf_public.py::test_leaf_public[relative]" --tb=short --junitxml=artifacts/sprint32-relative-wheel.xml
+```
+
+The follow-up wheel passed 584/584 tests in 250.47 s including the exploratory public audit. The source replay took 248.76 s and the installed package took 227.47 s. All 43 hashes matched again. The evaluation SHA-256 was `e65b29bb2e262e42adff269892805e4ef0c670b1f42fc920839e392b882cba19`. Across both builds **585 distinct tests passed**. Both wheels passed the dependency and demo checks. Timings include concurrent local checks.
+
+Each comparison used 1,440 paired acquisitions and 12,122 credits per arm. Unavailable responses fell from 1,988 to 1,987. The control reproduced all 3,420 stored Sprint 31 predictions including rankings, scores and audit hashes. The [public checks](../checks/test_leaf_public.py) reconstruct costs and verify that every changed action was a terminal span request after a CPU miss. A separate seeded sweep checked 640 synthetic trajectories, including 26 redirections. All preserved the first nine purchases and respected the cap.
+
+```python
+from random import Random
+from tests.test_packet import run
+from faultlens.contracts import PACKET_FEATURES
+rng = Random(3207)
+redirects = 0
+for i in range(80):
+    values = {(j,f): rng.choice([None,1,1,1,1,2,5,20,120])
+              for j in range(7) for f in PACKET_FEATURES}
+    if i % 2:
+        for j in range(5):
+            values[j,"re1_cpu"] = 1
+        values[5,"re1_cpu"] = None
+        values[1,"latency-90"] = 1
+    for hub in (True,False):
+        before = run(values,hub=hub,offset=i*7)
+        previous = ()
+        for cap in (8,9,10):
+            e = run(values,hub=hub,cap=cap,offset=i*7,policy="leaf")
+            assert e.evidence[:len(previous)] == previous
+            assert e.evidence[:9] == before.evidence[:min(cap,9)]
+            assert len({(r.query.service_id,r.query.feature) for r in e.evidence}) == len(e.evidence)
+            previous = e.evidence
+        if e.evidence != before.evidence:
+            assert hub and len(e.evidence)==10 and e.evidence[-1].query.feature=="span-p90"
+            redirects+=1
+print("640 trajectories checked, redirects",redirects)
+```
+
 # FaultLens · Sprint 31 reproducibility report
 
 **Version 0.31.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_31.md) · [ADR 0032](adr/0032-packet.md) · [Settings](../configs/packet.json) · [Results](examples/packet.json) · [Data card](DATA_CARD.md)
