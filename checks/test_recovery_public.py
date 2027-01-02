@@ -11,7 +11,10 @@ from faultlens.contracts import digest
 from faultlens.report import sha
 
 
-def audit_traces(out: Path, cfg: Row) -> dict[tuple[str, str], Row]:
+def audit_traces(out: Path, cfg: Row, *, guarded: bool = False) -> dict[tuple[str, str], Row]:
+    control, candidate, common = (
+        ("recovery", "guard", 8) if guarded else ("corroborate", "recovery", 6)
+    )
     fits = json.loads((out / "fits.json").read_bytes())
     masks = {m["incident_id"]: m for f in fits for m in f["masks"]}
     assert len(masks) == 60
@@ -19,7 +22,7 @@ def audit_traces(out: Path, cfg: Row) -> dict[tuple[str, str], Row]:
     for split in ("validation", "calibration"):
         for source in cfg["scenarios"]:
             path = out / split / source / "traces.jsonl"
-            other = out / split / ("recovery-" + source) / "traces.jsonl"
+            other = out / split / (candidate + "-" + source) / "traces.jsonl"
             previous: dict[str, Row] = {}
             for a, b in zip(
                 map(json.loads, path.read_bytes().splitlines()),
@@ -27,10 +30,7 @@ def audit_traces(out: Path, cfg: Row) -> dict[tuple[str, str], Row]:
                 strict=True,
             ):
                 assert a["spec"] == b["spec"] and a["graph"] == b["graph"]
-                assert (
-                    a["schedule"]["policy"] == "corroborate"
-                    and b["schedule"]["policy"] == "recovery"
-                )
+                assert a["schedule"]["policy"] == control and b["schedule"]["policy"] == candidate
                 ident = b["spec"]["incident_id"]
                 assert b["spec"]["split_id"] == split
                 old, paid = a["evidence"], b["evidence"]
@@ -38,7 +38,7 @@ def audit_traces(out: Path, cfg: Row) -> dict[tuple[str, str], Row]:
                     (i for i, r in enumerate(old, 1) if r["availability"] == "unavailable"), None
                 )
                 assert old[:miss] == paid[:miss]
-                assert old[:6] == paid[:6]
+                assert old[:common] == paid[:common]
                 if ident in previous:
                     earlier = previous[ident]["evidence"]
                     assert paid[: len(earlier)] == earlier

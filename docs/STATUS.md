@@ -1,3 +1,114 @@
+# FaultLens · Sprint 30 reproducibility report
+
+**Version 0.30.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_30.md) · [ADR 0031](adr/0031-guard.md) · [Settings](../configs/guard.json) · [Results](examples/guard.json) · [Data card](DATA_CARD.md)
+
+## Did the tenth query spoil any correct first choices?
+
+**None of the 251 correct first choices at nine credits under channel loss became wrong at ten.** Six wrong answers became correct. Sprint 29 had gained three and lost seven. Its 247/300 at ten improved to 257/300 (82.3% to 85.7%, a gain of 3.33 percentage points before rounding). The [guard](../src/faultlens/guard.py) left all three previous corrections intact. All seven conditions had zero correct-to-wrong transitions from nine to ten in this replay.
+
+| Condition | Cases × masks | Sprint 30 at 8 | Sprint 30 at 9 | Sprint 29 at 10 | New purchases alone at 10 | Sprint 30 at 10 | Gains / losses from 9 to 10 in Sprint 29 → 30 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recorded | 60 × 1 | 57 | 60 | 60 | 60 | 60 | 0 / 0 → 0 / 0 |
+| No graph | 60 × 1 | 57 | 60 | 59 | 59 | 60 | 0 / 1 → 0 / 0 |
+| 50% edge loss probability | 60 × 5 | 285 | 300 | 298 | 298 | 300 | 0 / 2 → 0 / 0 |
+| No traces or graph | 60 × 1 | 52 | 52 | 52 | 52 | 52 | 0 / 0 → 0 / 0 |
+| Hub CPU missing | 60 × 1 | 50 | 55 | 52 | 52 | 55 | 0 / 3 → 0 / 0 |
+| 20% channel loss probability | 60 × 5 | 234 | 251 | 247 | 250 | 257 | 3 / 7 → 6 / 0 |
+| Channel and edge loss | 60 × 5 | 234 | 251 | 245 | 248 | 257 | 3 / 9 → 6 / 0 |
+
+Both policies had the same top-1 counts at eight and nine. The final candidate lost no correct first choices against Sprint 29 at any cap. Ties count as misses. The counts are forced rankings. The optional conflict check at ten under channel loss returned 253 correct, 43 wrong and four unanswered. With complete telemetry it returned 58 correct and two unanswered. The table counts each graph variant separately for scoring only.
+
+## What happened to Order memory incidents?
+
+The three validation incidents each appear under five channel masks. Order was the historical relay in these cases. At eight and nine credits both arms found 12/15. At ten Sprint 29 found 10/15, changing the purchases found 13/15 and adding the ranking check found **15/15**. All five previous misses had missing Order CPU.
+
+| Draws | Evidence available under the new policy | Result at ten |
+| --- | --- | --- |
+| 2801 and 2819, first incident | Order span median grew from 6.32 to 49.56 ms. The latency ratio was 1.78. | Moving the span to query nine allowed a latency check at ten. Both runs recovered. |
+| 2801 and 2819, second incident | The relay span rose nearly eightfold. The competing downstream gap peaked at 266 ms with a median of 3.05 ms. | Both runs retained the correct relay diagnosis. |
+| 2833, third incident | The span purchase returned no data. The incoming gap then peaked at 600 ms from a 3.52 ms baseline. | The alternative tenth query found Order. |
+
+In the primary condition the guard also prevented three Recommendation disk and two Checkout memory reversals. Each was driven by a competing gap peak. In the other scenarios a quiet caller reading helped distinguish a shared wait from a separate delay even without its edge. A weak competing span no longer displaced one Travel disk diagnosis under missing hub CPU. A real independent delay could still be suppressed. Service localization alone does not identify a memory failure mechanism.
+
+## Cost, uncertainty and remaining errors
+
+- The [runner](../src/faultlens/guard_eval.py) matched all 3,420 Sprint 29 control views pinned in commit `492ca81`. Each arm used 1,440 broker trajectories and 12,122 credits, including 1,984 versus 1,985 unavailable purchases. Twelve trajectories changed across the caps. The first eight purchases always matched. The two candidate rankings share every purchase.
+- Under channel loss, both arms used 2,335, 2,591 and 2,846 queries at the three caps. The last step spent 255 extra credits for six net corrections. At ten both arms had 594 unavailable responses. Returned bytes increased from 867,818 to 867,982. Retaining a prior ranking never refunds the last purchase.
+- Train Ticket improved from 124/150 to 129/150 and Online Boutique from 123/150 to 128/150. Validation improved from 122/150 to 127/150 and inspected calibration from 125/150 to 130/150. The paired 95% intervals for the gain were 0 to 10 and 0 to 8 percentage points respectively. Both include zero. Within each split we averaged repeated masks and repetitions within each of ten service/fault groups and resampled the groups 2,000 times.
+- The five masks reuse 60 incidents. The exploratory six-trajectory validation pilot cost 60 separate credits and influenced the design before the comparison was locked. The release test remains sealed. No model or confidence estimates were refitted.
+- Of 43 remaining misses at ten under channel loss, Checkout and Auth packet loss accounted for six each. A next experiment could compare alternative paid network evidence when direct timing channels are missing.
+
+## Reproduction
+
+Run from the repository root in the [locked environments](../README.md#reproduce-the-rcaeval-comparisons). The data cache contains 301 verified files totalling 2,126,469,467 bytes. The CI workflow runs the offline checks on pull requests. Its manual `transfer_data` option adds the public replays.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli guard | Out-Null
+python -m pytest -q tests/test_guard.py --tb=short -x
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint30-offline.xml
+python -m pytest -q checks/test_recovery_public.py --tb=short --junitxml=artifacts/sprint30-prior.xml
+```
+
+Ruff and formatting passed. Mypy checked 127 files. The 30 [focused tests](../tests/test_guard.py) passed in 4.67 s. All 515 offline tests passed in 16.31 s. The Sprint 29 public regression passed. A long interruption affected the source run and prior audit, which recorded 33,331.77 s and 33,345.36 s of elapsed time. Neither duration estimates active compute time.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\guard-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/guard-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_guard_public.py --tb=short --junitxml=artifacts/sprint30-wheel.xml
+```
+
+The first wheel run passed 515 offline tests before the public replay failed with incomplete temporal acquisition. Three history requests were rejected at the broker deadline. We repeated the tests using the same installed wheel and unchanged limits. The retry passed **516 tests in 174.52 s**. The uninterrupted cached benchmark itself took **156.60 s**, including 154.56 s for replay and histories. All 43 tracked output hashes matched between source and wheel. Both dependency checks and the demo passed. Across the runs **517 distinct tests passed**.
+
+All 43 source manifest file hashes verified. The evaluation SHA-256 was `eb16fdb232c924539bfe69bd4ac2a2d6bf0b69b71ff241ff33078106a980bc35`. The [public audit](../checks/test_guard_public.py) verifies paid prefixes, masked channels, costs and transitions. For every retained ranking it checks the order and scores against the independently replayed nine-query run.
+
+An additional deterministic sweep checked 600 synthetic trajectories across 200 sample combinations and three caps. All preserved their earlier purchases, charged exactly once per channel and stayed within budget. This sweep is separate from the pytest count.
+
+```python
+from io import BytesIO
+from random import Random
+from uuid import UUID
+from tests.test_guard import broker
+from faultlens import guard_eval, recovery
+from faultlens.comparison import Schedule
+from faultlens.contracts import RE2_FEATURES
+cfg = guard_eval.protocol()
+rng = Random(3007)
+for i in range(200):
+    sample = {(j, f): rng.choice([None, None, 1, 1, 2, 4, 7, 150]) for j in range(5) for f in RE2_FEATURES}
+    previous = ()
+    for cap in (8, 9, 10):
+        b = broker(cap, sample, i * 5)
+        schedule = Schedule(policy="guard", budget=cap, seed=7)
+        e = recovery.acquire(b, UUID(int=6), 0, schedule, b.spec.allowed_service_ids, BytesIO(), cfg)
+        assert e.evidence[:len(previous)] == previous
+        assert len(e.evidence) == e.cost.queries == e.cost.credits <= cap
+        assert len({(r.query.service_id, r.query.feature) for r in e.evidence}) == len(e.evidence)
+        previous = e.evidence
+print("600 synthetic trajectories verified")
+```
+
 # FaultLens · Sprint 29 reproducibility report
 
 **Version 0.29.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_29.md) · [ADR 0030](adr/0030-recovery.md) · [Settings](../configs/recovery.json) · [Results](examples/recovery.json) · [Data card](DATA_CARD.md)

@@ -137,7 +137,7 @@ def replay(
         "validation", "latency", "loss", "confidence", "corroborate", "stability", "resilience"
     ] = "validation",
     split: Literal["validation", "calibration"] = "validation",
-    paired_recovery: bool = False,
+    comparison: Literal["recovery", "guard"] | None = None,
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
     if split == "calibration" and study not in (
         "confidence",
@@ -155,13 +155,16 @@ def replay(
     validation = partition(training, cfg, system)
     tie_rng, mask_rng = Random(cfg["seed"]), Random(cfg["mask_seed"])
     episodes: dict[str, list[Episode]] = {s: [] for s in cfg["scenarios"]}
-    arms: tuple[Literal["stop", "latency", "loss", "coverage", "corroborate", "recovery"], ...]
-    if paired_recovery:
+    arms: tuple[
+        Literal["stop", "latency", "loss", "coverage", "corroborate", "recovery", "guard"], ...
+    ]
+    if comparison:
         if study != "resilience":
             raise ValueError("recovery requires resilience masks")
-        episodes.update({"recovery-" + s: [] for s in cfg["scenarios"]})
-    if study in ("stability", "resilience"):
-        arms = ("corroborate", "recovery") if paired_recovery else ("corroborate",)
+        episodes.update({comparison + "-" + s: [] for s in cfg["scenarios"]})
+        arms = ("recovery", "guard") if comparison == "guard" else ("corroborate", "recovery")
+    elif study in ("stability", "resilience"):
+        arms = ("corroborate",)
     elif study == "corroborate":
         arms = ("loss", "corroborate")
     elif study == "confidence":
@@ -222,9 +225,9 @@ def replay(
                     calibration_stress=study == "resilience" and split == "calibration",
                 )
                 for arm in arms:
-                    name = "recovery-" + scenario if arm == "recovery" else scenario
+                    name = arm + "-" + scenario if arm == comparison else scenario
                     acquire = network_eval.acquire
-                    if arm == "recovery":
+                    if arm in ("recovery", "guard"):
                         from . import recovery
 
                         acquire = recovery.acquire

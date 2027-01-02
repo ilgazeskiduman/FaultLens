@@ -1,5 +1,13 @@
 # RCAEval · data card
 
+## Sprint 30 · Relay coverage and late ranking changes
+
+[The comparison](adr/0031-guard.md) reuses the Sprint 29 training histories, two inspected cohorts, five masks, graph views and 301 pinned files. The [control digest](../configs/guard.json) binds the previous candidate's 3,420 views including trace hashes, first choices, ranks, costs and abstentions. The same 60 incidents appear repeatedly. The 15 Order memory observations under channel loss come from three validation incidents under five masks each. Order memory is absent from calibration.
+
+A six-trajectory exploratory replay on validation informed the follow-up queries. Each trajectory spent ten credits including the first eight original purchases. This pilot and the previously inspected errors make the exercise developmental. The release test remains sealed. The system localizes the affected service using paid CPU and timing evidence. The memory fault type enters only the evaluation. No memory channel or additional sensor was added.
+
+The candidate buys evidence independently from its control. The acquisition-only and guarded rankings use the same candidate trace. When the guard retains the ranking from nine purchases, the tenth still counts toward cost and can affect the optional conflict check. The evaluator writes predictions before attaching service and fault labels. Only the aggregate comparison is tracked.
+
 ## Sprint 29 · Paired recovery after missing telemetry
 
 [The recovery study](adr/0030-recovery.md) replays the same 301 verified files, 60 inspected incidents, training histories, windows and outages described below. The two brokers share the channel mask, role order and cap. Each pays independently for every requested channel, including an unavailable result. The selector sees only historical roles and previously purchased summaries. It never receives the simulator mask. The evaluator records both predictions before joining the root. The [control digest](../configs/recovery.json) covers all 3,420 Sprint 28 views. Graph variants reuse a trajectory within each arm. The split called calibration is an inspected development cohort here. No new fit or release-test access is involved.
