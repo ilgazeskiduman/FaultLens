@@ -1,0 +1,18 @@
+{
+  "protocol": "re2-resource-v1",
+  "relative_sha256": "df21ee149888a3faf47ac10a883c55a4b83f948952c3a70c663fe3d8d214184b",
+  "relative_reference_sha256": "e65b29bb2e262e42adff269892805e4ef0c670b1f42fc920839e392b882cba19",
+  "controls": "b733a906bcfd7df452b89a4ccf4a1fb5fdc521aeb3543264cb3ecf4819f687d1",
+  "extra_mask_seeds": [
+    33001,
+    33002,
+    33003,
+    33004,
+    33005,
+    33006,
+    33007,
+    33008,
+    33009,
+    33010
+  ]
+}
