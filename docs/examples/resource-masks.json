@@ -1,0 +1,225 @@
+{
+  "by_seed": [
+    {
+      "acquisition": 29,
+      "available": 2,
+      "control": 27,
+      "gains": 2,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 2
+      },
+      "resource": 29,
+      "without_memory": 29
+    },
+    {
+      "acquisition": 24,
+      "available": 1,
+      "control": 24,
+      "gains": 1,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 1
+      },
+      "resource": 25,
+      "without_memory": 25
+    },
+    {
+      "acquisition": 26,
+      "available": 1,
+      "control": 26,
+      "gains": 1,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 1
+      },
+      "resource": 27,
+      "without_memory": 27
+    },
+    {
+      "acquisition": 24,
+      "available": 2,
+      "control": 24,
+      "gains": 2,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 2
+      },
+      "resource": 26,
+      "without_memory": 26
+    },
+    {
+      "acquisition": 26,
+      "available": 1,
+      "control": 25,
+      "gains": 2,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 1
+      },
+      "resource": 27,
+      "without_memory": 27
+    },
+    {
+      "acquisition": 27,
+      "available": 1,
+      "control": 27,
+      "gains": 1,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "memory": 1,
+        "span-p90": 1
+      },
+      "resource": 28,
+      "without_memory": 27
+    },
+    {
+      "acquisition": 30,
+      "available": 0,
+      "control": 30,
+      "gains": 0,
+      "losses": 0,
+      "observations": 30,
+      "probes": {},
+      "resource": 30,
+      "without_memory": 30
+    },
+    {
+      "acquisition": 27,
+      "available": 1,
+      "control": 27,
+      "gains": 1,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 1
+      },
+      "resource": 28,
+      "without_memory": 28
+    },
+    {
+      "acquisition": 25,
+      "available": 2,
+      "control": 23,
+      "gains": 3,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 2
+      },
+      "resource": 26,
+      "without_memory": 26
+    },
+    {
+      "acquisition": 21,
+      "available": 0,
+      "control": 21,
+      "gains": 1,
+      "losses": 0,
+      "observations": 30,
+      "probes": {},
+      "resource": 22,
+      "without_memory": 22
+    }
+  ],
+  "cap": 10,
+  "config": "09457bbe477b6ff67df72c0637c0b749d0e16168a5a0a490df257ac325ae4b87",
+  "credits": 2761,
+  "mask_seeds": [
+    33001,
+    33002,
+    33003,
+    33004,
+    33005,
+    33006,
+    33007,
+    33008,
+    33009,
+    33010
+  ],
+  "new_credits": 2761,
+  "other": {
+    "acquisition": 210,
+    "available": 8,
+    "control": 207,
+    "gains": 3,
+    "losses": 0,
+    "observations": 240,
+    "probes": {
+      "span-p90": 9
+    },
+    "resource": 210,
+    "without_memory": 210
+  },
+  "outcomes": {
+    "acquisition": 259,
+    "available": 11,
+    "control": 254,
+    "gains": 14,
+    "losses": 0,
+    "observations": 300,
+    "probes": {
+      "memory": 1,
+      "span-p90": 11
+    },
+    "resource": 268,
+    "without_memory": 267
+  },
+  "support": {
+    "cpu-gap": 9,
+    "memory": 1,
+    "socket": 4,
+    "sparse-duration": 4,
+    "sparse-span": 4
+  },
+  "systems": {
+    "RE2-TT": {
+      "acquisition": 259,
+      "available": 11,
+      "control": 254,
+      "gains": 14,
+      "losses": 0,
+      "observations": 300,
+      "probes": {
+        "memory": 1,
+        "span-p90": 11
+      },
+      "resource": 268,
+      "without_memory": 267
+    }
+  },
+  "targets": {
+    "auth_memory": {
+      "acquisition": 25,
+      "available": 1,
+      "control": 25,
+      "gains": 5,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "memory": 1
+      },
+      "resource": 30,
+      "without_memory": 29
+    },
+    "route_cpu": {
+      "acquisition": 24,
+      "available": 2,
+      "control": 22,
+      "gains": 6,
+      "losses": 0,
+      "observations": 30,
+      "probes": {
+        "span-p90": 2
+      },
+      "resource": 28,
+      "without_memory": 28
+    }
+  }
+}

@@ -21,6 +21,7 @@ from .contracts import (
     BACKUPS,
     PACKET_FEATURES,
     RE2_FEATURES,
+    RESOURCE_FEATURES,
     Budget,
     DependencyEdge,
     Feature,
@@ -236,15 +237,20 @@ def broker(
     return broker_factory(db, case, system)(budget)
 
 
-def backup_samples(db: duckdb.DuckDBPyConnection, case: Case, system: System) -> tuple[Sample, ...]:
-    """Offer both extra channels even when the source has no usable measurements."""
+def backup_samples(
+    db: duckdb.DuckDBPyConnection, case: Case, system: System, *, memory: bool = False
+) -> tuple[Sample, ...]:
+    """Offer the same catalogue even when a source metric has no usable values."""
+    fields: dict[Feature, str] = {f: f for f in BACKUPS}
+    if memory:
+        fields["memory"] = "mem"
     path = str(ROOT / case.name / "metrics.parquet")
     cols = {r[0] for r in db.execute("DESCRIBE SELECT * FROM read_parquet(?)", [path]).fetchall()}
     wanted = {
-        s + "_" + f: (n, f)
+        s + "_" + column: (n, f)
         for s, n in zip(system.services, system.nodes, strict=True)
-        for f in BACKUPS
-        if s + "_" + f in cols
+        for f, column in fields.items()
+        if s + "_" + column in cols
     }
     if not wanted:
         return ()
@@ -280,12 +286,15 @@ def broker_factory(
     extra: tuple[Sample, ...] | None = None,
     network: bool = False,
     packet: bool = False,
+    memory: bool = False,
     missing: frozenset[tuple[UUID, Feature]] = frozenset(),
     hide_graph: bool = False,
     calibration_stress: bool = False,
 ) -> Callable[[int], EvidenceBroker]:
     """Load one incident once. Each replay gets a private clock, cache and ledger."""
     folder = ROOT / case.name
+    if memory and not packet:
+        raise ValueError("memory requires packet scope")
     if packet and not network:
         raise ValueError("packet probes require network scope")
     if calibration_stress and (case.split != "calibration" or not network):
@@ -331,7 +340,15 @@ def broker_factory(
     if network and extra is None:
         raise ValueError("missing network channels")
     if extra is not None:
-        catalogue = PACKET_FEATURES if packet else RE2_FEATURES if network else TT_MULTI
+        catalogue = (
+            RESOURCE_FEATURES
+            if memory
+            else PACKET_FEATURES
+            if packet
+            else RE2_FEATURES
+            if network
+            else TT_MULTI
+        )
         if (not network and system.name != "RE2-TT") or any(
             s.feature not in catalogue[1:] for s in extra
         ):

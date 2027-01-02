@@ -18,6 +18,7 @@ from . import (
     packet,
     recovery,
     resilience,
+    resource_policy,
     stability,
     transfer,
     tt_baselines,
@@ -131,6 +132,16 @@ def packet_ranking(nodes: tuple[UUID, ...], e: Episode, cfg: Row) -> Row:
     return packet_prediction(base, paid, cfg)
 
 
+def leaf_ranking(nodes: tuple[UUID, ...], e: Episode, cfg: Row) -> Row:
+    """Sprint 32 relative arm cannot consume the new terminal memory measurement."""
+    if e.evidence[-1].query.feature == "memory":
+        e = replace(e, evidence=e.evidence[:-1])
+    base = packet_ranking(nodes, e, cfg)
+    rule, tail = network_eval.stopping_rule(cfg), network_eval.tail_rule(cfg)
+    floor = leaf.support(e.evidence, rule, tail) or leaf.relative_support(e.evidence, rule, tail)
+    return apply_floor(base, e.evidence, cfg, floor)
+
+
 def synthetic(out: Path, cfg: Row) -> list[Row]:
     report = []
     with (out / "synthetic.jsonl").open("wb") as stream:
@@ -215,15 +226,33 @@ def paired(
         )
         arm = b.schedule.policy
         prior = (
-            packet_ranking(system.nodes, a, cfg)
+            leaf_ranking(system.nodes, a, cfg)
+            if arm == "resource"
+            else packet_ranking(system.nodes, a, cfg)
             if arm == "leaf"
             else predict(system.nodes, a.evidence, a.graph, cfg)
         )
         backup = b.evidence[-1].query.feature in BACKUPS
         evidence = b.evidence[:-1] if backup else b.evidence
-        full = predict(system.nodes, evidence, b.graph, cfg)
+        full = (
+            leaf_ranking(system.nodes, b, cfg)
+            if arm == "resource"
+            else predict(system.nodes, evidence, b.graph, cfg)
+        )
         extra: Row = {}
-        if arm == "leaf":
+        if arm == "resource":
+            if a.evidence != b.evidence and (
+                len(b.evidence) != 10
+                or a.evidence[:9] != b.evidence[:9]
+                or b.evidence[-1].query.feature not in ("memory", "span-p90")
+            ):
+                raise ValueError("invalid resource redirect")
+            floor = resource_policy.support(
+                b.evidence, network_eval.stopping_rule(cfg), network_eval.tail_rule(cfg)
+            )
+            candidate = apply_floor(full, b.evidence, cfg, floor)
+            extra["acquisition"] = full
+        elif arm == "leaf":
             full = guarded(system.nodes, replace(b, evidence=evidence), full, cfg)
             full = packet_prediction(full, b.evidence, cfg)
             floor = leaf.support(
@@ -274,12 +303,20 @@ def paired(
             first_miss=miss,
             changed=int(a.evidence != b.evidence),
         )
-        if arm in ("guard", "packet", "leaf"):
+        if arm in ("guard", "packet", "leaf", "resource"):
             row.update(
                 service=system.services[system.nodes.index(c.root)],
                 fault=c.name.split("_")[-2],
                 retained=candidate.get("retained"),
                 acquisition_top1=int(full["ranking"][0] == root and not full["tie"]),
+            )
+        if arm == "resource":
+            row.update(
+                supported=candidate.get("support"),
+                probe=b.evidence[-1].query.feature if row["changed"] else None,
+                redirect_available=int(
+                    row["changed"] and b.evidence[-1].availability == "observed"
+                ),
             )
         if arm == "leaf":
             row.update(
@@ -403,7 +440,7 @@ def run_paired(
     fetch: bool,
     cfg: Row,
     config_hash: str,
-    comparison: Literal["recovery", "guard", "packet", "leaf"],
+    comparison: Literal["recovery", "guard", "packet", "leaf", "resource"],
     aggregate: Callable[[list[Row], Row], Row],
 ) -> Row:
     manifest = out / "manifest.json"

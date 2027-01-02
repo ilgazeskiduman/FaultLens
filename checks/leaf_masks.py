@@ -5,27 +5,34 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
-from faultlens import graph_data, leaf_eval, recovery_eval, validation
+from faultlens import graph_data, leaf_eval, recovery_eval, transfer, validation
 from faultlens.benchmark import Row
 from faultlens.report import write_json
 
 
-def repeat(folder: Path, split: Literal["validation", "calibration"], cfg: Row) -> list[Row]:
+def repeat(
+    folder: Path,
+    split: Literal["validation", "calibration"],
+    cfg: Row,
+    *,
+    comparison: Literal["leaf", "resource"] = "leaf",
+) -> list[Row]:
     folder.mkdir()
-    system = graph_data.BOUTIQUE
+    training = transfer.settings() if comparison == "resource" else graph_data.settings()
+    system = transfer.ticket(training) if comparison == "resource" else graph_data.BOUTIQUE
     selection = cfg if split == "validation" else {**cfg, "files": cfg["calibration_files"]}
     for source in cfg["scenarios"]:
-        for prefix in ("", "leaf-"):
+        for prefix in ("", comparison + "-"):
             (folder / (prefix + source)).mkdir()
     cases, batches, _ = validation.replay(
         folder,
         selection,
         system,
-        graph_data.settings(),
+        training,
         False,
         study="resilience",
         split=split,
-        comparison="leaf",
+        comparison=comparison,
     )
     labels = {c.incident: c for c in cases}
     rows: list[Row] = []
@@ -33,7 +40,7 @@ def repeat(folder: Path, split: Literal["validation", "calibration"], cfg: Row) 
         for source in cfg["scenarios"]:
             if not source.startswith("channels-"):
                 continue
-            for a, b in zip(batches[source], batches["leaf-" + source], strict=True):
+            for a, b in zip(batches[source], batches[comparison + "-" + source], strict=True):
                 views = recovery_eval.paired(stream, cfg, system, labels[a.incident], source, a, b)
                 rows.extend(r for r in views if r["scenario"] == "channel-loss")
     return rows

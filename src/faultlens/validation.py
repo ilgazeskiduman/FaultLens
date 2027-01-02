@@ -137,7 +137,7 @@ def replay(
         "validation", "latency", "loss", "confidence", "corroborate", "stability", "resilience"
     ] = "validation",
     split: Literal["validation", "calibration"] = "validation",
-    comparison: Literal["recovery", "guard", "packet", "leaf"] | None = None,
+    comparison: Literal["recovery", "guard", "packet", "leaf", "resource"] | None = None,
 ) -> tuple[list[Case], dict[str, list[Episode]], Row]:
     if split == "calibration" and study not in (
         "confidence",
@@ -166,6 +166,7 @@ def replay(
             "guard",
             "packet",
             "leaf",
+            "resource",
         ],
         ...,
     ]
@@ -173,7 +174,9 @@ def replay(
         if study != "resilience":
             raise ValueError("recovery requires resilience masks")
         episodes.update({comparison + "-" + s: [] for s in cfg["scenarios"]})
-        if comparison == "leaf":
+        if comparison == "resource":
+            arms = ("leaf", "resource")
+        elif comparison == "leaf":
             arms = ("packet", "leaf")
         elif comparison == "packet":
             arms = ("guard", "packet")
@@ -229,8 +232,8 @@ def replay(
                 )
             )
             extra = multimodal.samples(db, c, system) + network.samples(db, c, system)
-            if comparison in ("packet", "leaf"):
-                extra += graph_data.backup_samples(db, c, system)
+            if comparison in ("packet", "leaf", "resource"):
+                extra += graph_data.backup_samples(db, c, system, memory=comparison == "resource")
             for scenario, mask in conditions.items():
                 create = graph_data.broker_factory(
                     db,
@@ -238,7 +241,8 @@ def replay(
                     system,
                     extra=extra,
                     network=True,
-                    packet=comparison in ("packet", "leaf"),
+                    packet=comparison in ("packet", "leaf", "resource"),
+                    memory=comparison == "resource",
                     missing=mask,
                     hide_graph=scenario == "no-traces",
                     calibration_stress=study == "resilience" and split == "calibration",
@@ -246,7 +250,7 @@ def replay(
                 for arm in arms:
                     name = arm + "-" + scenario if arm == comparison else scenario
                     acquire = network_eval.acquire
-                    if arm in ("recovery", "guard", "packet", "leaf"):
+                    if arm in ("recovery", "guard", "packet", "leaf", "resource"):
                         from . import recovery
 
                         acquire = recovery.acquire

@@ -4,7 +4,24 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 32 results](docs/examples/leaf.json) · [Sprint 31 results](docs/examples/packet.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 33 results](docs/examples/resource.json) · [Sprint 32 comparison](docs/examples/leaf-relative.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## Can the last query distinguish a slow caller from a failing service?
+
+**Sprint 33 recovered the four missed Auth memory diagnoses and four missed Route CPU diagnoses.** With 20% channel loss at a cap of ten, first-choice accuracy rose from **93.0% to 95.7%** at the same cost of 2,846 credits. No previously correct first choice regressed.
+
+| First-choice hits | Sprint 32 relative CPU | New queries with Sprint 32 scoring | Sprint 33 |
+| --- | ---: | ---: | ---: |
+| Auth memory | 11/15 | 11/15 | **15/15** |
+| Route CPU | 11/15 | 14/15 | **15/15** |
+| Other cases | 257/270 | 257/270 | 257/270 |
+| All faults | 279/300 | 282/300 | **287/300** |
+
+The first nine purchases stayed the same. Two Auth corrections used a sustained rise in span duration. Two more required a paid memory measurement when both CPU and span readings were missing. Three Route corrections came from measuring the downstream service's own span. The fourth paired a CPU spike with longer gaps between calls. These rules rank the affected service using its historical role and purchased evidence.
+
+**Limits.** The 30 target observations repeat six inspected incidents under five masks. Memory was available as recorded. With both memory replies withheld, the result fell to 285/300. Under ten additional masks on the same Train Ticket incidents, Auth improved from 25/30 to 30/30 and Route from 22/30 to 28/30. The release test remains sealed.
+
+[Protocol](SPRINT_33.md) · [Decision rules](docs/adr/0035-resource.md) · [Additional masks](docs/examples/resource-masks.json) · [All budgets and checks](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## What happens when Email's CPU reading is missing?
 
@@ -684,6 +701,16 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Sparse memory and downstream CPU
+
+```sh
+faultlens resource --fetch
+python -m pytest -q checks/test_resource_public.py
+python -m checks.resource_masks
+```
+
+Omit `--fetch` if the verified 2.13 GB cache is present. The first command runs both policies with matched masks at eight, nine and ten credits. In `artifacts/resource/eval.json`, compare `control`, `acquisition` and `resource` under `changes`. The `without_memory` field retains the cost of failed memory requests. The final command writes the ten extra Train Ticket draws to `artifacts/resource-masks/eval.json`. Manual CI with `transfer_data` includes the public audit.
 
 ### RE2 · Leaf timing after missing CPU measurements
 

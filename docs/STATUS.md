@@ -1,3 +1,138 @@
+# FaultLens · Sprint 33 reproducibility report
+
+**Version 0.33.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_33.md) · [Decision rules](adr/0035-resource.md) · [Settings](../configs/resource.json) · [Paired results](examples/resource.json) · [Data card](DATA_CARD.md)
+
+## Where did the eight gains come from?
+
+The comparison uses the [Sprint 32 relative CPU arm](examples/leaf-relative.json) as the control. Commit `cf72ced` pinned its protocol, results, 3,420 control views and the additional mask seeds before comparison. With 20% channel loss and ten credits, first-choice service accuracy rose from 279/300 to 287/300 (93.0% to 95.7%). All 279 previously correct answers were preserved. The affected service is the prediction target. The evaluator uses the fault category to group outcomes.
+
+| Group | Sprint 32 | New purchases with old scoring | Memory withheld | Sprint 33 |
+| --- | ---: | ---: | ---: | ---: |
+| Auth memory | 11/15 | 11/15 | 13/15 | 15/15 |
+| Route CPU | 11/15 | 14/15 | 15/15 | 15/15 |
+| Other observations | 257/270 | 257/270 | 257/270 | 257/270 |
+| All faults | 279/300 | 282/300 | 285/300 | 287/300 |
+
+- **Auth.** All four misses lacked direct CPU evidence. Two had a sustained rise in the sparse service's span duration despite brief spikes in downstream call gaps. In two more, both CPU and span were missing. The final query measured memory and found that its median had more than doubled. The [policy](../src/faultlens/resource_policy.py) requires actual readings to raise a score.
+- **Route.** Three misses lacked CPU evidence. Redirecting the final purchase to the downstream service's own span recovered those three with the previous scorer. The fourth had a CPU spike and a sustained gap increase on the same service. Combining them raised that service above the relay.
+- **Cost.** The first nine purchases were unchanged. Eight downstream span requests and two sparse memory requests replaced other tenth purchases. Nine of these ten requests returned data. Both policies spent 2,846 credits. Unavailable replies fell from 593 to 592 and returned bytes from 867,479 to 867,439. The optional abstention check withheld four correct Train delay answers, leaving 283 correct and 13 wrong.
+
+## Budget and stress comparisons
+
+Entries show Sprint 32 → Sprint 33 forced first-choice hits. The two random channel conditions share acquisitions. Edge removal only changes the graph visible to the scorer.
+
+| Condition | Observations | Cap 8 | Cap 9 | Cap 10 |
+| --- | ---: | ---: | ---: | ---: |
+| Recorded | 60 | 57 → 57 | 60 → 60 | 60 → 60 |
+| No graph | 60 | 57 → 57 | 60 → 60 | 60 → 60 |
+| 50% edge loss probability | 300 | 285 → 285 | 300 → 300 | 300 → 300 |
+| No current traces or graph | 60 | 52 → 52 | 52 → 52 | 54 → 54 |
+| Hub CPU missing | 60 | 50 → 50 | 55 → 56 | 55 → 56 |
+| 20% channel loss probability | 300 | 241 → 243 | 262 → 265 | 279 → 287 |
+| Channel and edge loss | 300 | 241 → 243 | 262 → 265 | 279 → 287 |
+
+With channel loss, both policies spent 2,335, 2,591 and 2,846 credits at the three caps. The ninth query added 22 hits and the tenth added another 22. Neither transition spoiled a correct first choice. Auth memory reached 13, 13 and 15 hits out of 15 across the caps. Route CPU reached 11, 12 and 15.
+
+At ten with channel loss, Train Ticket improved from 135/150 to 143/150 and Online Boutique stayed at 144/150. All eight gains were in the inspected calibration cohort, which rose from 137/150 to 145/150. Validation stayed at 142/150. The descriptive 95% paired group bootstrap interval for the calibration gain was 0 to 13.33 percentage points. The validation interval was 0 to 0. The evaluator averages masks and repeats within each service and fault group and resamples ten groups per split 2,000 times. Both intervals include zero.
+
+## Additional Train Ticket masks and limits
+
+The [supplementary experiment](examples/resource-masks.json) applied ten additional masks at ten credits to the same 30 Train Ticket incidents. No previously correct answer regressed. Each policy spent 2,761 credits. Nine draws improved and one stayed unchanged.
+
+| Group | Sprint 32 | Sprint 33 | Gains | Losses |
+| --- | ---: | ---: | ---: | ---: |
+| Auth memory | 25/30 | 30/30 | 5 | 0 |
+| Route CPU | 22/30 | 28/30 | 6 | 0 |
+| Other faults | 207/240 | 210/240 | 3 | 0 |
+| Train Ticket | 254/300 | 268/300 | 14 | 0 |
+
+The main target groups repeat three inspected incidents each under five masks. Development pilots used both inspected cohorts. The ten additional draws test sensitivity to different outages on those same incidents. Two Route CPU misses remain there. The release test remains sealed. No training or calibration changed.
+
+The four original channels retained their exact mask draws. Memory used recorded availability. A separate broker replay withheld both terminal memory replies, checked all nine preceding receipts and confirmed both predicted outcomes at the same 20-credit total. With memory unavailable, two primary Auth gains disappear. The [additional masks](../checks/resource_masks.py) also include one memory-dependent gain. Investigate the remaining Route misses under new outages and the three Product Catalog CPU and three Train delay misses in the main comparison.
+
+## Reproduction and checks
+
+Use the locked environment and 301 pinned files (2,126,469,467 bytes). See the [README](../README.md#reproduce-the-rcaeval-comparisons) for the download.
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli resource | Out-Null
+python -W error::RuntimeWarning -m checks.resource_masks
+python -m pytest -q tests/test_resource.py -x --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint33-offline.xml
+```
+
+Ruff lint, formatting and mypy passed across 142 files. The [focused suite](../tests/test_resource.py) passed 39/39 in 5.49 s and the offline suite 622/622 in 26.31 s. The first run recorded 28,118.71 s of elapsed time across a long interruption. Use the separate wheel run below for timing.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\resource-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/resource-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_resource_public.py --tb=short --junitxml=artifacts/sprint33-wheel.xml
+```
+
+The installed wheel passed 623/623 tests in 283.66 s, including the public replay. The benchmark took 254.76 s including 251.09 s of replay. The dependency and demo checks passed. All 43 output hashes matched the source run. The evaluation SHA-256 was `3146c6559f3d133c0b1c63d235524bb9c1de523a1925f530e73e01c652c4f101`.
+
+Each arm spent 12,122 credits across 1,440 paired acquisitions. Unavailable replies fell from 1,987 to 1,986. Every control trace and all 3,420 control predictions matched Sprint 32, including rankings and logits. Manual CI with `transfer_data` includes the [public audit](../checks/test_resource_public.py).
+
+A separate seeded sweep checked 640 synthetic trajectories. The 27 memory and 27 span redirections preserved the first nine purchases. No trajectory exceeded its cap or repeated a channel.
+
+```python
+from random import Random
+from tests.test_packet import run
+from faultlens.contracts import RESOURCE_FEATURES
+from collections import Counter
+rng = Random(3307)
+redirects = Counter()
+for i in range(80):
+    values = {(j,f):rng.choice([None,1,1,1,1,2,5,20,120])
+              for j in range(7) for f in RESOURCE_FEATURES}
+    peaks = {}
+    if i % 3:
+        for j in range(5):
+            values[j,"re1_cpu"] = 1
+        values[3,"call-gap"] = values[4,"call-gap"] = 1
+        if i % 3 == 1:
+            values[2,"re1_cpu"] = values[2,"span-p90"] = None
+            peaks[3,"call-gap"] = 150
+        else:
+            values[3,"re1_cpu"] = None
+            values[0,"span-p90"] = 3
+    for hub in (True,False):
+        old = run(values,hub=hub,offset=i*7,policy="leaf",peaks=peaks)
+        previous = ()
+        for cap in (8,9,10):
+            e = run(values,hub=hub,cap=cap,offset=i*7,policy="resource",peaks=peaks)
+            assert e.evidence[:len(previous)] == previous
+            assert e.evidence[:9] == old.evidence[:min(cap,9)]
+            assert len({(r.query.service_id,r.query.feature) for r in e.evidence}) == len(e.evidence)
+            previous = e.evidence
+        if e.evidence != old.evidence:
+            assert not hub and len(e.evidence)==10
+            redirects[e.evidence[-1].query.feature] += 1
+print("640 trajectories checked",redirects)
+```
+
 # FaultLens · Sprint 32 reproducibility report
 
 **Version 0.32.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_32.md) · [Locked protocol](../configs/leaf.json) · [Exploratory protocol](../configs/leaf-relative.json) · [Data card](DATA_CARD.md)
