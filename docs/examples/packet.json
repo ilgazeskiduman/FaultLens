@@ -1,0 +1,4538 @@
+{
+  "backup_loss_probability": 0.2,
+  "changes": [
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "validation",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 3,
+          "losses": 0
+        },
+        "control": {
+          "gains": 3,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 3,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "validation",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 3,
+          "losses": 0
+        },
+        "control": {
+          "gains": 3,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 3,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "validation",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 3,
+          "losses": 0
+        },
+        "control": {
+          "gains": 3,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 3,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        },
+        "ts-auth-service": {
+          "acquisition": 3,
+          "control": 3,
+          "expected_hits": 3.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 3
+        }
+      },
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 13,
+          "control": 13,
+          "expected_hits": 13.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 25,
+        "control": 25,
+        "expected_hits": 25.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 25,
+        "without_backup": 25
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 2,
+          "control": 2,
+          "expected_hits": 2.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 2,
+          "without_backup": 2
+        }
+      },
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          25,
+          25
+        ]
+      ],
+      "split": "validation",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 13,
+          "control": 13,
+          "expected_hits": 13.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 25,
+        "control": 25,
+        "expected_hits": 25.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 25,
+        "without_backup": 25
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 2,
+          "control": 2,
+          "expected_hits": 2.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 3,
+          "packet": 2,
+          "without_backup": 2
+        }
+      },
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          25,
+          25
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 4,
+        "workload": 3
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.8,
+          "gains": 1,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 13,
+          "control": 13,
+          "expected_hits": 13.8,
+          "gains": 1,
+          "losses": 0,
+          "observations": 15,
+          "packet": 14,
+          "without_backup": 13
+        }
+      },
+      "delta": {
+        "high": 0.16666666666666669,
+        "low": 0.0,
+        "mean": 0.06666666666666667
+      },
+      "outcomes": {
+        "acquisition": 25,
+        "control": 25,
+        "expected_hits": 26.6,
+        "gains": 2,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 25
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.8,
+          "gains": 1,
+          "losses": 0,
+          "observations": 3,
+          "packet": 1,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 2,
+          "control": 2,
+          "expected_hits": 2.8,
+          "gains": 1,
+          "losses": 0,
+          "observations": 3,
+          "packet": 3,
+          "without_backup": 2
+        }
+      },
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          25,
+          27
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "socket": 1,
+        "workload": 1
+      },
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 2,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 60,
+          "control": 60,
+          "expected_hits": 60.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 60,
+          "without_backup": 60
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 135,
+        "control": 135,
+        "expected_hits": 135.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 135,
+        "without_backup": 135
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          27,
+          27
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "validation",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 150,
+        "control": 150,
+        "expected_hits": 150.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 150,
+        "without_backup": 150
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "ts-auth-service": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 15,
+          "losses": 0
+        },
+        "control": {
+          "gains": 15,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 15,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 150,
+        "control": 150,
+        "expected_hits": 150.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 150,
+        "without_backup": 150
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "ts-auth-service": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "validation",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 51,
+          "control": 51,
+          "expected_hits": 51.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 51,
+          "without_backup": 51
+        },
+        "RE2-TT": {
+          "acquisition": 58,
+          "control": 58,
+          "expected_hits": 62.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 75,
+          "packet": 62,
+          "without_backup": 62
+        }
+      },
+      "delta": {
+        "high": 0.08,
+        "low": 0.0,
+        "mean": 0.026666666666666665
+      },
+      "outcomes": {
+        "acquisition": 109,
+        "control": 109,
+        "expected_hits": 113.0,
+        "gains": 4,
+        "losses": 0,
+        "observations": 150,
+        "packet": 113,
+        "without_backup": 113
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 13.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          24,
+          25
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          20,
+          20
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "sparse-span": 5
+      }
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 63,
+          "control": 60,
+          "expected_hits": 63.0,
+          "gains": 3,
+          "losses": 0,
+          "observations": 75,
+          "packet": 63,
+          "without_backup": 63
+        },
+        "RE2-TT": {
+          "acquisition": 61,
+          "control": 61,
+          "expected_hits": 65.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 75,
+          "packet": 65,
+          "without_backup": 65
+        }
+      },
+      "delta": {
+        "high": 0.10683333333333334,
+        "low": 0.0,
+        "mean": 0.04666666666666667
+      },
+      "outcomes": {
+        "acquisition": 124,
+        "control": 121,
+        "expected_hits": 128.0,
+        "gains": 7,
+        "losses": 0,
+        "observations": 150,
+        "packet": 128,
+        "without_backup": 128
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 12,
+          "control": 9,
+          "expected_hits": 12.0,
+          "gains": 3,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 13.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          27,
+          29
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          21,
+          22
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "sparse-span": 4
+      },
+      "transitions": {
+        "acquisition": {
+          "gains": 15,
+          "losses": 0
+        },
+        "control": {
+          "gains": 12,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 15,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 4,
+        "workload": 1
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 66,
+          "control": 62,
+          "expected_hits": 67.8,
+          "gains": 6,
+          "losses": 0,
+          "observations": 75,
+          "packet": 68,
+          "without_backup": 67
+        },
+        "RE2-TT": {
+          "acquisition": 65,
+          "control": 65,
+          "expected_hits": 70.6,
+          "gains": 6,
+          "losses": 0,
+          "observations": 75,
+          "packet": 71,
+          "without_backup": 69
+        }
+      },
+      "delta": {
+        "high": 0.2,
+        "low": 0.0,
+        "mean": 0.08
+      },
+      "outcomes": {
+        "acquisition": 131,
+        "control": 127,
+        "expected_hits": 138.4,
+        "gains": 12,
+        "losses": 0,
+        "observations": 150,
+        "packet": 139,
+        "without_backup": 136
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 13,
+          "control": 9,
+          "expected_hits": 14.8,
+          "gains": 6,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 14
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 14.6,
+          "gains": 6,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 13
+        }
+      },
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          28,
+          30
+        ],
+        [
+          25,
+          28
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          26,
+          29
+        ],
+        [
+          22,
+          25
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "hub-span": 1,
+        "socket": 2,
+        "sparse-span": 4,
+        "workload": 1
+      },
+      "transitions": {
+        "acquisition": {
+          "gains": 7,
+          "losses": 0
+        },
+        "control": {
+          "gains": 6,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 11,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 51,
+          "control": 51,
+          "expected_hits": 51.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 51,
+          "without_backup": 51
+        },
+        "RE2-TT": {
+          "acquisition": 58,
+          "control": 58,
+          "expected_hits": 62.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 75,
+          "packet": 62,
+          "without_backup": 62
+        }
+      },
+      "delta": {
+        "high": 0.08,
+        "low": 0.0,
+        "mean": 0.026666666666666665
+      },
+      "outcomes": {
+        "acquisition": 109,
+        "control": 109,
+        "expected_hits": 113.0,
+        "gains": 4,
+        "losses": 0,
+        "observations": 150,
+        "packet": 113,
+        "without_backup": 113
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 0,
+          "control": 0,
+          "expected_hits": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 0,
+          "without_backup": 0
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 13.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          24,
+          25
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          20,
+          20
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "sparse-span": 5
+      }
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 63,
+          "control": 60,
+          "expected_hits": 63.0,
+          "gains": 3,
+          "losses": 0,
+          "observations": 75,
+          "packet": 63,
+          "without_backup": 63
+        },
+        "RE2-TT": {
+          "acquisition": 61,
+          "control": 61,
+          "expected_hits": 65.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 75,
+          "packet": 65,
+          "without_backup": 65
+        }
+      },
+      "delta": {
+        "high": 0.10683333333333334,
+        "low": 0.0,
+        "mean": 0.04666666666666667
+      },
+      "outcomes": {
+        "acquisition": 124,
+        "control": 121,
+        "expected_hits": 128.0,
+        "gains": 7,
+        "losses": 0,
+        "observations": 150,
+        "packet": 128,
+        "without_backup": 128
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 12,
+          "control": 9,
+          "expected_hits": 12.0,
+          "gains": 3,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 13.0,
+          "gains": 4,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        }
+      },
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          27,
+          29
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          25,
+          26
+        ],
+        [
+          21,
+          22
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "sparse-span": 4
+      },
+      "transitions": {
+        "acquisition": {
+          "gains": 15,
+          "losses": 0
+        },
+        "control": {
+          "gains": 12,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 15,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 4,
+        "workload": 1
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 66,
+          "control": 62,
+          "expected_hits": 67.8,
+          "gains": 6,
+          "losses": 0,
+          "observations": 75,
+          "packet": 68,
+          "without_backup": 67
+        },
+        "RE2-TT": {
+          "acquisition": 65,
+          "control": 65,
+          "expected_hits": 70.6,
+          "gains": 6,
+          "losses": 0,
+          "observations": 75,
+          "packet": 71,
+          "without_backup": 69
+        }
+      },
+      "delta": {
+        "high": 0.2,
+        "low": 0.0,
+        "mean": 0.08
+      },
+      "outcomes": {
+        "acquisition": 131,
+        "control": 127,
+        "expected_hits": 138.4,
+        "gains": 12,
+        "losses": 0,
+        "observations": 150,
+        "packet": 139,
+        "without_backup": 136
+      },
+      "packet_loss": {
+        "checkoutservice": {
+          "acquisition": 13,
+          "control": 9,
+          "expected_hits": 14.8,
+          "gains": 6,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 14
+        },
+        "ts-auth-service": {
+          "acquisition": 9,
+          "control": 9,
+          "expected_hits": 14.6,
+          "gains": 6,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 13
+        }
+      },
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          28,
+          30
+        ],
+        [
+          25,
+          28
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          26,
+          29
+        ],
+        [
+          22,
+          25
+        ]
+      ],
+      "split": "validation",
+      "support": {
+        "hub-span": 1,
+        "socket": 2,
+        "sparse-span": 4,
+        "workload": 1
+      },
+      "transitions": {
+        "acquisition": {
+          "gains": 7,
+          "losses": 0
+        },
+        "control": {
+          "gains": 6,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 11,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "as-recorded",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 30,
+        "control": 30,
+        "expected_hits": 30.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 30,
+        "without_backup": 30
+      },
+      "packet_loss": {},
+      "scenario": "no-graph",
+      "seed_hits": [
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        },
+        "RE2-TT": {
+          "acquisition": 11,
+          "control": 11,
+          "expected_hits": 11.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 11,
+          "without_backup": 11
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 23,
+        "control": 23,
+        "expected_hits": 23.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 23,
+        "without_backup": 23
+      },
+      "packet_loss": {},
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          23,
+          23
+        ]
+      ],
+      "split": "calibration",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 13,
+          "control": 13,
+          "expected_hits": 13.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        },
+        "RE2-TT": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 25,
+        "control": 25,
+        "expected_hits": 25.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 25,
+        "without_backup": 25
+      },
+      "packet_loss": {},
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          25,
+          25
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 2,
+          "losses": 0
+        },
+        "control": {
+          "gains": 2,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 2,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 13,
+          "control": 13,
+          "expected_hits": 13.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 13,
+          "without_backup": 13
+        },
+        "RE2-TT": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 25,
+        "control": 25,
+        "expected_hits": 25.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 25,
+        "without_backup": 25
+      },
+      "packet_loss": {},
+      "scenario": "hub-cpu-missing",
+      "seed_hits": [
+        [
+          25,
+          25
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {},
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "calibration",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {},
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 2
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 15,
+          "control": 15,
+          "expected_hits": 15.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 15,
+          "without_backup": 15
+        },
+        "RE2-TT": {
+          "acquisition": 12,
+          "control": 12,
+          "expected_hits": 12.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 15,
+          "packet": 12,
+          "without_backup": 12
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 27,
+        "control": 27,
+        "expected_hits": 27.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 30,
+        "packet": 27,
+        "without_backup": 27
+      },
+      "packet_loss": {},
+      "scenario": "no-traces",
+      "seed_hits": [
+        [
+          27,
+          27
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 150,
+        "control": 150,
+        "expected_hits": 150.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 150,
+        "without_backup": 150
+      },
+      "packet_loss": {},
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {}
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 150,
+        "control": 150,
+        "expected_hits": 150.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 150,
+        "without_backup": 150
+      },
+      "packet_loss": {},
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        },
+        "RE2-TT": {
+          "acquisition": 75,
+          "control": 75,
+          "expected_hits": 75.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 75,
+          "without_backup": 75
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 150,
+        "control": 150,
+        "expected_hits": 150.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 150,
+        "without_backup": 150
+      },
+      "packet_loss": {},
+      "scenario": "edge-loss",
+      "seed_hits": [
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 0,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        },
+        "RE2-TT": {
+          "acquisition": 61,
+          "control": 61,
+          "expected_hits": 61.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 61,
+          "without_backup": 61
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 125,
+        "control": 125,
+        "expected_hits": 125.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 125,
+        "without_backup": 125
+      },
+      "packet_loss": {},
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          21,
+          21
+        ]
+      ],
+      "split": "calibration",
+      "support": {
+        "sparse-span": 1
+      }
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 67,
+          "control": 66,
+          "expected_hits": 67.0,
+          "gains": 1,
+          "losses": 0,
+          "observations": 75,
+          "packet": 67,
+          "without_backup": 67
+        },
+        "RE2-TT": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        }
+      },
+      "delta": {
+        "high": 0.02,
+        "low": 0.0,
+        "mean": 0.006666666666666666
+      },
+      "outcomes": {
+        "acquisition": 131,
+        "control": 130,
+        "expected_hits": 131.0,
+        "gains": 1,
+        "losses": 0,
+        "observations": 150,
+        "packet": 131,
+        "without_backup": 131
+      },
+      "packet_loss": {},
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          25,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          23,
+          23
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 6,
+          "losses": 0
+        },
+        "control": {
+          "gains": 5,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 6,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 2,
+        "workload": 2
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 68,
+          "control": 66,
+          "expected_hits": 68.0,
+          "gains": 2,
+          "losses": 0,
+          "observations": 75,
+          "packet": 68,
+          "without_backup": 68
+        },
+        "RE2-TT": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        }
+      },
+      "delta": {
+        "high": 0.04,
+        "low": 0.0,
+        "mean": 0.013333333333333332
+      },
+      "outcomes": {
+        "acquisition": 132,
+        "control": 130,
+        "expected_hits": 132.0,
+        "gains": 2,
+        "losses": 0,
+        "observations": 150,
+        "packet": 132,
+        "without_backup": 132
+      },
+      "packet_loss": {},
+      "scenario": "channel-loss",
+      "seed_hits": [
+        [
+          25,
+          27
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          23,
+          23
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 1,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {},
+      "budget": 8,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        },
+        "RE2-TT": {
+          "acquisition": 61,
+          "control": 61,
+          "expected_hits": 61.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 61,
+          "without_backup": 61
+        }
+      },
+      "delta": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "outcomes": {
+        "acquisition": 125,
+        "control": 125,
+        "expected_hits": 125.0,
+        "gains": 0,
+        "losses": 0,
+        "observations": 150,
+        "packet": 125,
+        "without_backup": 125
+      },
+      "packet_loss": {},
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          21,
+          21
+        ]
+      ],
+      "split": "calibration",
+      "support": {
+        "sparse-span": 1
+      }
+    },
+    {
+      "backups": {},
+      "budget": 9,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 67,
+          "control": 66,
+          "expected_hits": 67.0,
+          "gains": 1,
+          "losses": 0,
+          "observations": 75,
+          "packet": 67,
+          "without_backup": 67
+        },
+        "RE2-TT": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        }
+      },
+      "delta": {
+        "high": 0.02,
+        "low": 0.0,
+        "mean": 0.006666666666666666
+      },
+      "outcomes": {
+        "acquisition": 131,
+        "control": 130,
+        "expected_hits": 131.0,
+        "gains": 1,
+        "losses": 0,
+        "observations": 150,
+        "packet": 131,
+        "without_backup": 131
+      },
+      "packet_loss": {},
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          25,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          23,
+          23
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 6,
+          "losses": 0
+        },
+        "control": {
+          "gains": 5,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 6,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "backups": {
+        "socket": 2,
+        "workload": 2
+      },
+      "budget": 10,
+      "by_system": {
+        "RE2-OB": {
+          "acquisition": 68,
+          "control": 66,
+          "expected_hits": 68.0,
+          "gains": 2,
+          "losses": 0,
+          "observations": 75,
+          "packet": 68,
+          "without_backup": 68
+        },
+        "RE2-TT": {
+          "acquisition": 64,
+          "control": 64,
+          "expected_hits": 64.0,
+          "gains": 0,
+          "losses": 0,
+          "observations": 75,
+          "packet": 64,
+          "without_backup": 64
+        }
+      },
+      "delta": {
+        "high": 0.04,
+        "low": 0.0,
+        "mean": 0.013333333333333332
+      },
+      "outcomes": {
+        "acquisition": 132,
+        "control": 130,
+        "expected_hits": 132.0,
+        "gains": 2,
+        "losses": 0,
+        "observations": 150,
+        "packet": 132,
+        "without_backup": 132
+      },
+      "packet_loss": {},
+      "scenario": "joint-loss",
+      "seed_hits": [
+        [
+          25,
+          27
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          23,
+          23
+        ]
+      ],
+      "split": "calibration",
+      "support": {},
+      "transitions": {
+        "acquisition": {
+          "gains": 1,
+          "losses": 0
+        },
+        "control": {
+          "gains": 0,
+          "losses": 0
+        },
+        "packet": {
+          "gains": 1,
+          "losses": 0
+        }
+      }
+    }
+  ],
+  "config_sha256": "6ec80a8dd351c978d5aa24fd5206dd85da1846325b6f798712418a53151c147b",
+  "matched_views": 3420,
+  "metrics": [
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 213,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 213,
+      "new_queries": 213,
+      "new_returned_bytes": 70471,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 0,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 213,
+      "returned_bytes": 70471,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 0,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 225,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 225,
+      "new_queries": 225,
+      "new_returned_bytes": 74150,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 74150,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 237,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 237,
+      "new_queries": 237,
+      "new_returned_bytes": 77900,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 77900,
+      "scenario": "as-recorded",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 213,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 213,
+      "new_queries": 213,
+      "new_returned_bytes": 70471,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 0,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 213,
+      "returned_bytes": 70471,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 0,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 225,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 225,
+      "new_queries": 225,
+      "new_returned_bytes": 74150,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 74150,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 237,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 237,
+      "new_queries": 237,
+      "new_returned_bytes": 77900,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 77900,
+      "scenario": "no-graph",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 240,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 240,
+      "new_queries": 240,
+      "new_returned_bytes": 75389,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 30,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 240,
+      "returned_bytes": 75389,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 30,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 270,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 270,
+      "new_queries": 270,
+      "new_returned_bytes": 84369,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 30,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 270,
+      "returned_bytes": 84369,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 30,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 300,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 300,
+      "new_queries": 300,
+      "new_returned_bytes": 93328,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 30,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 300,
+      "returned_bytes": 93328,
+      "scenario": "hub-cpu-missing",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 30,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 25,
+      "credits": 225,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 25,
+      "new_credits": 225,
+      "new_queries": 225,
+      "new_returned_bytes": 72640,
+      "new_stable_tie": 0,
+      "new_stable_top1": 25,
+      "new_unavailable": 30,
+      "new_wrong": 5,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 72640,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 25,
+      "unavailable": 30,
+      "wrong": 5
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 3,
+      "conflict": 0,
+      "correct": 25,
+      "credits": 237,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 25,
+      "new_credits": 237,
+      "new_queries": 237,
+      "new_returned_bytes": 75991,
+      "new_stable_tie": 0,
+      "new_stable_top1": 25,
+      "new_unavailable": 37,
+      "new_wrong": 5,
+      "observations": 30,
+      "queries": 237,
+      "returned_bytes": 76320,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 25,
+      "unavailable": 34,
+      "wrong": 5
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 7,
+      "conflict": 0,
+      "correct": 25,
+      "credits": 249,
+      "gains": 2,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 249,
+      "new_queries": 249,
+      "new_returned_bytes": 79491,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 38,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 249,
+      "returned_bytes": 79991,
+      "scenario": "no-traces",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 25,
+      "unavailable": 38,
+      "wrong": 5
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 135,
+      "credits": 1065,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 135,
+      "new_credits": 1065,
+      "new_queries": 1065,
+      "new_returned_bytes": 352355,
+      "new_stable_tie": 0,
+      "new_stable_top1": 135,
+      "new_unavailable": 0,
+      "new_wrong": 15,
+      "observations": 150,
+      "queries": 1065,
+      "returned_bytes": 352355,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 135,
+      "unavailable": 0,
+      "wrong": 15
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 150,
+      "credits": 1125,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 150,
+      "new_credits": 1125,
+      "new_queries": 1125,
+      "new_returned_bytes": 370750,
+      "new_stable_tie": 0,
+      "new_stable_top1": 150,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 150,
+      "queries": 1125,
+      "returned_bytes": 370750,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 150,
+      "credits": 1185,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 150,
+      "new_credits": 1185,
+      "new_queries": 1185,
+      "new_returned_bytes": 389500,
+      "new_stable_tie": 0,
+      "new_stable_top1": 150,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 150,
+      "queries": 1185,
+      "returned_bytes": 389500,
+      "scenario": "edge-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 109,
+      "credits": 1164,
+      "gains": 4,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 113,
+      "new_credits": 1164,
+      "new_queries": 1164,
+      "new_returned_bytes": 359092,
+      "new_stable_tie": 0,
+      "new_stable_top1": 113,
+      "new_unavailable": 243,
+      "new_wrong": 37,
+      "observations": 150,
+      "queries": 1164,
+      "returned_bytes": 359092,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 109,
+      "unavailable": 243,
+      "wrong": 41
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 5,
+      "conflict": 0,
+      "correct": 121,
+      "credits": 1290,
+      "gains": 7,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 128,
+      "new_credits": 1290,
+      "new_queries": 1290,
+      "new_returned_bytes": 395312,
+      "new_stable_tie": 0,
+      "new_stable_top1": 128,
+      "new_unavailable": 266,
+      "new_wrong": 22,
+      "observations": 150,
+      "queries": 1290,
+      "returned_bytes": 395278,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 121,
+      "unavailable": 268,
+      "wrong": 29
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 12,
+      "conflict": 0,
+      "correct": 127,
+      "credits": 1415,
+      "gains": 12,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 139,
+      "new_credits": 1415,
+      "new_queries": 1415,
+      "new_returned_bytes": 431178,
+      "new_stable_tie": 0,
+      "new_stable_top1": 139,
+      "new_unavailable": 294,
+      "new_wrong": 11,
+      "observations": 150,
+      "queries": 1415,
+      "returned_bytes": 431432,
+      "scenario": "channel-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 127,
+      "unavailable": 295,
+      "wrong": 23
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 109,
+      "credits": 1164,
+      "gains": 4,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 113,
+      "new_credits": 1164,
+      "new_queries": 1164,
+      "new_returned_bytes": 359092,
+      "new_stable_tie": 0,
+      "new_stable_top1": 113,
+      "new_unavailable": 243,
+      "new_wrong": 37,
+      "observations": 150,
+      "queries": 1164,
+      "returned_bytes": 359092,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 109,
+      "unavailable": 243,
+      "wrong": 41
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 5,
+      "conflict": 0,
+      "correct": 121,
+      "credits": 1290,
+      "gains": 7,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 128,
+      "new_credits": 1290,
+      "new_queries": 1290,
+      "new_returned_bytes": 395312,
+      "new_stable_tie": 0,
+      "new_stable_top1": 128,
+      "new_unavailable": 266,
+      "new_wrong": 22,
+      "observations": 150,
+      "queries": 1290,
+      "returned_bytes": 395278,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 121,
+      "unavailable": 268,
+      "wrong": 29
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 12,
+      "conflict": 0,
+      "correct": 127,
+      "credits": 1415,
+      "gains": 12,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 139,
+      "new_credits": 1415,
+      "new_queries": 1415,
+      "new_returned_bytes": 431178,
+      "new_stable_tie": 0,
+      "new_stable_top1": 139,
+      "new_unavailable": 294,
+      "new_wrong": 11,
+      "observations": 150,
+      "queries": 1415,
+      "returned_bytes": 431432,
+      "scenario": "joint-loss",
+      "split": "validation",
+      "stable_tie": 0,
+      "stable_top1": 127,
+      "unavailable": 295,
+      "wrong": 23
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 207,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 207,
+      "new_queries": 207,
+      "new_returned_bytes": 68827,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 207,
+      "returned_bytes": 68827,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 215,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 215,
+      "new_queries": 215,
+      "new_returned_bytes": 71178,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 215,
+      "returned_bytes": 71178,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 2,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 2,
+      "correct": 28,
+      "credits": 223,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 2,
+      "new_conflict": 2,
+      "new_correct": 28,
+      "new_credits": 223,
+      "new_queries": 223,
+      "new_returned_bytes": 73624,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 223,
+      "returned_bytes": 73624,
+      "scenario": "as-recorded",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 207,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 207,
+      "new_queries": 207,
+      "new_returned_bytes": 68827,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 207,
+      "returned_bytes": 68827,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 30,
+      "credits": 215,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 30,
+      "new_credits": 215,
+      "new_queries": 215,
+      "new_returned_bytes": 71178,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 215,
+      "returned_bytes": 71178,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 2,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 2,
+      "correct": 28,
+      "credits": 223,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 2,
+      "new_conflict": 2,
+      "new_correct": 28,
+      "new_credits": 223,
+      "new_queries": 223,
+      "new_returned_bytes": 73624,
+      "new_stable_tie": 0,
+      "new_stable_top1": 30,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 30,
+      "queries": 223,
+      "returned_bytes": 73624,
+      "scenario": "no-graph",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 30,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 23,
+      "credits": 240,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 23,
+      "new_credits": 240,
+      "new_queries": 240,
+      "new_returned_bytes": 75741,
+      "new_stable_tie": 0,
+      "new_stable_top1": 23,
+      "new_unavailable": 30,
+      "new_wrong": 7,
+      "observations": 30,
+      "queries": 240,
+      "returned_bytes": 75741,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 23,
+      "unavailable": 30,
+      "wrong": 7
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 25,
+      "credits": 270,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 25,
+      "new_credits": 270,
+      "new_queries": 270,
+      "new_returned_bytes": 84687,
+      "new_stable_tie": 0,
+      "new_stable_top1": 25,
+      "new_unavailable": 30,
+      "new_wrong": 5,
+      "observations": 30,
+      "queries": 270,
+      "returned_bytes": 84687,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 25,
+      "unavailable": 30,
+      "wrong": 5
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 25,
+      "credits": 300,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 25,
+      "new_credits": 300,
+      "new_queries": 300,
+      "new_returned_bytes": 93665,
+      "new_stable_tie": 0,
+      "new_stable_top1": 25,
+      "new_unavailable": 30,
+      "new_wrong": 5,
+      "observations": 30,
+      "queries": 300,
+      "returned_bytes": 93665,
+      "scenario": "hub-cpu-missing",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 25,
+      "unavailable": 30,
+      "wrong": 5
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 225,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 225,
+      "new_queries": 225,
+      "new_returned_bytes": 72835,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 29,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 225,
+      "returned_bytes": 72835,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 29,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 233,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 233,
+      "new_queries": 233,
+      "new_returned_bytes": 75147,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 33,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 233,
+      "returned_bytes": 75147,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 33,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 10,
+      "changed": 2,
+      "conflict": 0,
+      "correct": 27,
+      "credits": 241,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 27,
+      "new_credits": 241,
+      "new_queries": 241,
+      "new_returned_bytes": 77609,
+      "new_stable_tie": 0,
+      "new_stable_top1": 27,
+      "new_unavailable": 34,
+      "new_wrong": 3,
+      "observations": 30,
+      "queries": 241,
+      "returned_bytes": 77760,
+      "scenario": "no-traces",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 27,
+      "unavailable": 34,
+      "wrong": 3
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 150,
+      "credits": 1035,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 150,
+      "new_credits": 1035,
+      "new_queries": 1035,
+      "new_returned_bytes": 344135,
+      "new_stable_tie": 0,
+      "new_stable_top1": 150,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 150,
+      "queries": 1035,
+      "returned_bytes": 344135,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 150,
+      "credits": 1075,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 150,
+      "new_credits": 1075,
+      "new_queries": 1075,
+      "new_returned_bytes": 355890,
+      "new_stable_tie": 0,
+      "new_stable_top1": 150,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 150,
+      "queries": 1075,
+      "returned_bytes": 355890,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 10,
+      "budget": 10,
+      "changed": 0,
+      "conflict": 10,
+      "correct": 140,
+      "credits": 1115,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 10,
+      "new_conflict": 10,
+      "new_correct": 140,
+      "new_credits": 1115,
+      "new_queries": 1115,
+      "new_returned_bytes": 368120,
+      "new_stable_tie": 0,
+      "new_stable_top1": 150,
+      "new_unavailable": 0,
+      "new_wrong": 0,
+      "observations": 150,
+      "queries": 1115,
+      "returned_bytes": 368120,
+      "scenario": "edge-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 150,
+      "unavailable": 0,
+      "wrong": 0
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 125,
+      "credits": 1171,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 125,
+      "new_credits": 1171,
+      "new_queries": 1171,
+      "new_returned_bytes": 362720,
+      "new_stable_tie": 0,
+      "new_stable_top1": 125,
+      "new_unavailable": 239,
+      "new_wrong": 25,
+      "observations": 150,
+      "queries": 1171,
+      "returned_bytes": 362720,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 125,
+      "unavailable": 239,
+      "wrong": 25
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 3,
+      "conflict": 0,
+      "correct": 130,
+      "credits": 1301,
+      "gains": 1,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 131,
+      "new_credits": 1301,
+      "new_queries": 1301,
+      "new_returned_bytes": 399608,
+      "new_stable_tie": 0,
+      "new_stable_top1": 131,
+      "new_unavailable": 265,
+      "new_wrong": 19,
+      "observations": 150,
+      "queries": 1301,
+      "returned_bytes": 399869,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 130,
+      "unavailable": 263,
+      "wrong": 20
+    },
+    {
+      "abstained": 4,
+      "budget": 10,
+      "changed": 6,
+      "conflict": 4,
+      "correct": 126,
+      "credits": 1431,
+      "gains": 2,
+      "losses": 0,
+      "new_abstained": 4,
+      "new_conflict": 4,
+      "new_correct": 128,
+      "new_credits": 1431,
+      "new_queries": 1431,
+      "new_returned_bytes": 436244,
+      "new_stable_tie": 0,
+      "new_stable_top1": 132,
+      "new_unavailable": 300,
+      "new_wrong": 18,
+      "observations": 150,
+      "queries": 1431,
+      "returned_bytes": 436550,
+      "scenario": "channel-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 130,
+      "unavailable": 299,
+      "wrong": 20
+    },
+    {
+      "abstained": 0,
+      "budget": 8,
+      "changed": 0,
+      "conflict": 0,
+      "correct": 125,
+      "credits": 1171,
+      "gains": 0,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 125,
+      "new_credits": 1171,
+      "new_queries": 1171,
+      "new_returned_bytes": 362720,
+      "new_stable_tie": 0,
+      "new_stable_top1": 125,
+      "new_unavailable": 239,
+      "new_wrong": 25,
+      "observations": 150,
+      "queries": 1171,
+      "returned_bytes": 362720,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 125,
+      "unavailable": 239,
+      "wrong": 25
+    },
+    {
+      "abstained": 0,
+      "budget": 9,
+      "changed": 3,
+      "conflict": 0,
+      "correct": 130,
+      "credits": 1301,
+      "gains": 1,
+      "losses": 0,
+      "new_abstained": 0,
+      "new_conflict": 0,
+      "new_correct": 131,
+      "new_credits": 1301,
+      "new_queries": 1301,
+      "new_returned_bytes": 399608,
+      "new_stable_tie": 0,
+      "new_stable_top1": 131,
+      "new_unavailable": 265,
+      "new_wrong": 19,
+      "observations": 150,
+      "queries": 1301,
+      "returned_bytes": 399869,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 130,
+      "unavailable": 263,
+      "wrong": 20
+    },
+    {
+      "abstained": 2,
+      "budget": 10,
+      "changed": 6,
+      "conflict": 2,
+      "correct": 128,
+      "credits": 1431,
+      "gains": 2,
+      "losses": 0,
+      "new_abstained": 2,
+      "new_conflict": 2,
+      "new_correct": 130,
+      "new_credits": 1431,
+      "new_queries": 1431,
+      "new_returned_bytes": 436244,
+      "new_stable_tie": 0,
+      "new_stable_top1": 132,
+      "new_unavailable": 300,
+      "new_wrong": 18,
+      "observations": 150,
+      "queries": 1431,
+      "returned_bytes": 436550,
+      "scenario": "joint-loss",
+      "split": "calibration",
+      "stable_tie": 0,
+      "stable_top1": 130,
+      "unavailable": 299,
+      "wrong": 20
+    }
+  ],
+  "new_queries": 12122,
+  "pairs": 1440,
+  "primary_cap": 10,
+  "primary_scenario": "channel-loss",
+  "protocol": "re2-packet-v1",
+  "queries": 12122
+}

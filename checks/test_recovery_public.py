@@ -11,10 +11,12 @@ from faultlens.contracts import digest
 from faultlens.report import sha
 
 
-def audit_traces(out: Path, cfg: Row, *, guarded: bool = False) -> dict[tuple[str, str], Row]:
-    control, candidate, common = (
-        ("recovery", "guard", 8) if guarded else ("corroborate", "recovery", 6)
-    )
+def audit_traces(out: Path, cfg: Row, *, candidate: str = "recovery") -> dict[tuple[str, str], Row]:
+    control, common = {
+        "recovery": ("corroborate", 6),
+        "guard": ("recovery", 8),
+        "packet": ("guard", 8),
+    }[candidate]
     fits = json.loads((out / "fits.json").read_bytes())
     masks = {m["incident_id"]: m for f in fits for m in f["masks"]}
     assert len(masks) == 60

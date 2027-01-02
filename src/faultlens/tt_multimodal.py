@@ -26,7 +26,7 @@ from . import (
 )
 from .benchmark import Row, paired_interval
 from .comparison import Schedule
-from .contracts import digest, encoded
+from .contracts import BACKUPS, digest, encoded
 from .folds import Episode
 from .plot import interval_chart
 from .replay import EvidenceBroker
@@ -114,7 +114,7 @@ def finish_acquisition(
         or b.remaining.queries != left
     ):
         raise ValueError("incomplete acquisition")
-    if schedule.policy in ("stop", "latency", "loss", "corroborate", "recovery", "guard"):
+    if schedule.policy in ("stop", "latency", "loss", "corroborate", "recovery", "guard", "packet"):
         if (
             not checks
             or len(checks) != count
@@ -135,7 +135,7 @@ def finish_acquisition(
             checks=checks, unspent=left, termination=checks[-1]["reason"] if left else "cap"
         )
     stream.write(encoded(trace) + b"\n")
-    paid = tuple(r for r in b.evidence if r.query.feature != "call-gap")
+    paid = tuple(r for r in b.evidence if r.query.feature not in ("call-gap", *BACKUPS))
     x = multimodal.features(b.spec.allowed_service_ids, paid, minimum)
     return Episode(
         b.spec.incident_id,

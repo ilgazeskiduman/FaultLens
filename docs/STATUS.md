@@ -1,3 +1,107 @@
+# FaultLens · Sprint 31 reproducibility report
+
+**Version 0.31.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_31.md) · [ADR 0032](adr/0032-packet.md) · [Settings](../configs/packet.json) · [Results](examples/packet.json) · [Data card](DATA_CARD.md)
+
+## Which packet-loss diagnoses changed?
+
+At ten credits with 20% loss on the original four channels, Sprint 31 corrected the twelve previously missed Checkout and Auth first choices and preserved the eighteen correct ones. The endpoint is localization of the affected service. A rise in socket count or workload cannot establish the cause.
+
+| Group | Sprint 30 | Changed queries with old scoring | New scoring with backups withheld | Sprint 31 as recorded |
+| --- | ---: | ---: | ---: | ---: |
+| Checkout packet loss | 9/15 | 13/15 | 14/15 | 15/15 |
+| Auth packet loss | 9/15 | 9/15 | 13/15 | 15/15 |
+| All packet loss | 18/30 | 22/30 | 27/30 | 30/30 |
+| All faults | 257/300 | 263/300 | 268/300 | 271/300 |
+
+The [policy](../src/faultlens/packet.py) keeps the first eight purchases and the Sprint 30 guard. With weak CPU changes and a paid miss, it can redirect query nine or ten. It can also use a span already bought by query eight. Four Checkout corrections came from checking the hub call gap, one from checking the hub span after a leaf burst and one from workload after both gap requests failed. Four Auth corrections used sparse-service spans when CPU was missing. The other two used socket increases after missing spans. Two Checkout memory diagnoses also improved. No correct first choice regressed at any tested cap or condition.
+
+The [adapter](../src/faultlens/graph_data.py) offers two paid metrics to all services in the expanded catalogue. Availability follows the recordings for these two metrics in the primary run. The four existing channels keep their exact masks. Six socket and three workload requests replaced other tenth purchases in the primary comparison. Missing replies still cost one credit. With all backup responses withheld, 27/30 targets and 268/300 overall remain correct. With 20% independent additional backup loss, the **conditional expectation** is 29.4/30 and 270.4/300. Each path has at most one such purchase at its end, so a weighted average of the two observed outcomes suffices.
+
+## Paired results by query cap
+
+Each cell reports correct first choices for Sprint 30 → Sprint 31. The same 30 validation and 30 inspected calibration incidents appear in every condition. Random losses repeat each incident under five masks.
+
+| Condition | Observations | Cap 8 | Cap 9 | Cap 10 |
+| --- | ---: | ---: | ---: | ---: |
+| Recorded | 60 | 57 → 57 | 60 → 60 | 60 → 60 |
+| No graph | 60 | 57 → 57 | 60 → 60 | 60 → 60 |
+| 50% edge loss probability | 300 | 285 → 285 | 300 → 300 | 300 → 300 |
+| No current traces or graph | 60 | 52 → 52 | 52 → 52 | 52 → 54 |
+| Hub CPU missing | 60 | 50 → 50 | 55 → 55 | 55 → 55 |
+| 20% channel loss probability | 300 | 234 → 238 | 251 → 259 | 257 → 271 |
+| Channel and edge loss | 300 | 234 → 238 | 251 → 259 | 257 → 271 |
+
+With channel loss, the two arms spent 2,335, 2,591 and 2,846 credits each at the three caps. The ninth purchase added 21 hits and the tenth added 12, with zero reversals from correct to wrong. At ten, unavailable replies stayed at 594 and returned bytes fell from 867,982 to 867,422. The optional conflict check withheld four correct Train diagnoses, leaving 267 correct, 29 wrong and four unanswered.
+
+At ten under channel loss, Online Boutique rose from 128/150 to 136/150 and Train Ticket from 129/150 to 135/150. The validation cohort rose from 127/150 to 139/150 and calibration from 130/150 to 132/150. The paired 95% bootstrap intervals for the gains were 0 to 20 and 0 to 4 percentage points respectively. The [evaluator](../src/faultlens/packet_eval.py) averages repeats and masks within each of ten service and fault groups per split and resamples groups 2,000 times. Both descriptive intervals include zero.
+
+**Limits.** The target observations repeat six validation incidents under five masks. Development pilots informed these rules before the protocol was committed at `3b560ae`. Calibration contains different faults. The release test remains sealed. Under complete loss of current traces and graph, the two target groups improved from 2/6 to 4/6, still missing two Checkout incidents. Of 29 remaining errors under random channel loss, eight involve Email (five CPU and three socket). Investigate those misses and evaluate on independent groups before claiming generalization.
+
+## Reproduction and verification
+
+From the existing locked environment and 301 pinned files (2,126,469,467 bytes), run the following commands. For the first download see the [README](../README.md#reproduce-the-rcaeval-comparisons).
+
+```powershell
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv"
+$env:TMP=$env:TEMP
+python -m pip install --no-index --no-deps --no-build-isolation -e .
+python -m pip check
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python -W error::RuntimeWarning -m faultlens.cli packet | Out-Null
+python -m pytest -q tests/test_packet.py -x --tb=short
+ruff check src tests checks
+ruff format --check src tests checks
+mypy
+python -m pytest -q --tb=short --junitxml=artifacts/sprint31-offline.xml
+python -m pytest -q checks/test_guard_public.py --tb=short --junitxml=artifacts/sprint31-prior.xml
+```
+
+The source benchmark took 181.91 s including 179.33 s of replay. It reproduced 3,420 Sprint 30 control views. Across 1,440 paired acquisitions per policy, 38 paths changed. Each arm spent 12,122 credits. Unavailable replies rose from 1,985 to 1,988. The expanded policy made 12 socket and six workload purchases. Replaying all 18 affected paths with both backups masked at the broker retained the first nine receipts and matched all 18 withheld outcomes at a cost of 180 credits in this separate check.
+
+Ruff lint and formatting passed. mypy checked 131 files. The [focused tests](../tests/test_packet.py) passed 27/27 in 3.76 s, the offline suite 542/542 in 13.23 s and the Sprint 30 public regression 1/1 in 171.81 s.
+
+```powershell
+$env:Path="$PWD\.venv-check\Scripts;$env:Path"
+$env:TEMP="$PWD\.venv-check"
+$env:TMP=$env:TEMP
+$env:OMP_NUM_THREADS="1"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:PYTHONPATH="$PWD\.venv-check\packet-wheel"
+python -m pip install --no-index --no-deps --no-build-isolation --target .venv-check/packet-wheel .
+if ($LASTEXITCODE){throw 'build failed'}
+python -m pip check
+python -c "import faultlens;print(faultlens.__file__)"
+python -m faultlens.cli demo | Out-Null
+if ((Get-FileHash artifacts/demo/eval.json).Hash -ne (Get-FileHash docs/examples/eval.json).Hash) {throw 'demo mismatch'}
+python -m pytest -q tests checks/test_packet_public.py --tb=short --junitxml=artifacts/sprint31-wheel.xml
+```
+
+The isolated wheel passed the dependency and demo checks and 543/543 tests in 192.59 s, including the [public packet audit](../checks/test_packet_public.py). There were **544 distinct passing tests** across the runs. The wheel benchmark took 172.85 s. All 43 manifest file hashes matched between source and wheel. The evaluation SHA-256 was `81891e77cab7793c2e3cda7e2178ba05ac9a2ef67fc151a586500992f404b5e4`. Manual CI with `transfer_data` includes the public audit.
+
+A separate seeded sweep verified matching prefixes and no duplicate purchases in 600 synthetic replays.
+
+```python
+from random import Random
+from tests.test_packet import run
+from faultlens.contracts import PACKET_FEATURES
+rng = Random(3107)
+for i in range(100):
+    values = {(j,f): rng.choice([None,None,1,1,1,2,3,8,120])
+              for j in range(7) for f in PACKET_FEATURES}
+    for hub in (True, False):
+        previous = ()
+        for cap in (8,9,10):
+            e = run(values, hub=hub, cap=cap, offset=i*7)
+            assert e.evidence[:len(previous)] == previous
+            assert len({(r.query.service_id,r.query.feature) for r in e.evidence}) == len(e.evidence)
+            previous = e.evidence
+print("600 replay checks passed")
+```
+
 # FaultLens · Sprint 30 reproducibility report
 
 **Version 0.30.0** · Windows x64, CPython 3.13.1, CPU only. [Scope](../SPRINT_30.md) · [ADR 0031](adr/0031-guard.md) · [Settings](../configs/guard.json) · [Results](examples/guard.json) · [Data card](DATA_CARD.md)

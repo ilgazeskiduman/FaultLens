@@ -13,13 +13,14 @@ from . import (
     multimodal,
     network,
     network_eval,
+    packet,
     stability,
     stopping,
     tt_multimodal,
 )
 from .benchmark import Row
 from .comparison import Schedule
-from .contracts import TRACE_FEATURES, EvidenceRecord, Feature
+from .contracts import BACKUPS, TRACE_FEATURES, EvidenceRecord, Feature
 from .folds import Episode
 from .replay import EvidenceBroker
 
@@ -145,7 +146,7 @@ def acquire(
 ) -> Episode:
     nodes = b.spec.allowed_service_ids
     if (
-        schedule.policy not in ("recovery", "guard")
+        schedule.policy not in ("recovery", "guard", "packet")
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(nodes)
@@ -165,12 +166,19 @@ def acquire(
     checks = []
     for _ in range(schedule.budget):
         key = next_query(order, added, child, b.evidence, rule, tail)
-        if schedule.policy == "guard":
+        if schedule.policy in ("guard", "packet"):
             key = guard.redirect(key, order, b.evidence, rule)
+        if schedule.policy == "packet":
+            key = packet.redirect(key, order, added, b.evidence, rule, tail)
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid recovery purchase")
-        last = stopping.check(nodes, order[:5] + added, b.evidence, last, rule)
+        if key[1] in BACKUPS:
+            if len(b.evidence) != 10 or b.remaining.queries:
+                raise ValueError("backup outside terminal slot")
+            last = stopping.Check(10, reason="cap")
+        else:
+            last = stopping.check(nodes, order[:5] + added, b.evidence, last, rule)
         checks.append(last.wire())
         if last.stop:
             break

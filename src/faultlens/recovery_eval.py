@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from statistics import fmean
 from time import perf_counter
@@ -13,6 +14,7 @@ from . import (
     graph_data,
     guard,
     network_eval,
+    packet,
     recovery,
     resilience,
     stability,
@@ -21,7 +23,7 @@ from . import (
     validation,
 )
 from .benchmark import Row, paired_interval
-from .contracts import DependencyEdge, digest, encoded
+from .contracts import BACKUPS, DependencyEdge, digest, encoded
 from .folds import Episode
 from .graph_data import Case, System
 from .report import write_json
@@ -85,6 +87,31 @@ def guarded(nodes: tuple[UUID, ...], e: Episode, full: Row, cfg: Row) -> Row:
         "retained": reason,
         "conflict": int(conflict),
         "decision": None if conflict else str(leader),
+    }
+
+
+def packet_prediction(base: Row, paid: recovery.Paid, cfg: Row) -> Row:
+    rule = network_eval.stopping_rule(cfg)
+    floor = packet.support(paid, rule, network_eval.tail_rule(cfg), base["logits"][0])
+    if floor is None:
+        return base
+    node, score, reason = floor
+    logits = dict(zip(base["ranking"], base["logits"], strict=True))
+    if score <= logits[str(node)]:
+        return base
+    logits[str(node)] = score
+    ranking = sorted(logits, key=logits.__getitem__, reverse=True)
+    a, b = ranking[:2]
+    tie = logits[a] == logits[b]
+    conflict = recovery.conflict((UUID(a), UUID(b)), paid, rule)
+    return {
+        **base,
+        "ranking": ranking,
+        "logits": [logits[k] for k in ranking],
+        "support": reason,
+        "tie": int(tie),
+        "conflict": int(conflict),
+        "decision": None if tie or conflict else a,
     }
 
 
@@ -171,14 +198,22 @@ def paired(
             seed=seed,
         )
         prior = predict(system.nodes, a.evidence, a.graph, cfg)
-        full = predict(system.nodes, b.evidence, b.graph, cfg)
-        guarded_arm = b.schedule.policy == "guard"
-        candidate = guarded(system.nodes, b, full, cfg) if guarded_arm else full
-        extra = (
-            {"guard": dict(audit_hash=b.audit, **candidate), "unguarded": full}
-            if guarded_arm
-            else {"recovery": dict(audit_hash=b.audit, **candidate)}
-        )
+        arm = b.schedule.policy
+        backup = b.evidence[-1].query.feature in BACKUPS
+        evidence = b.evidence[:-1] if backup else b.evidence
+        full = predict(system.nodes, evidence, b.graph, cfg)
+        extra: Row = {}
+        if arm == "packet":
+            prior = guarded(system.nodes, a, prior, cfg)
+            full = guarded(system.nodes, replace(b, evidence=evidence), full, cfg)
+            candidate = packet_prediction(full, b.evidence, cfg)
+            extra["acquisition"] = full
+        elif arm == "guard":
+            candidate = guarded(system.nodes, b, full, cfg)
+            extra["unguarded"] = full
+        else:
+            candidate = full
+        extra[arm] = dict(audit_hash=b.audit, **candidate)
         stream.write(
             encoded(
                 dict(
@@ -200,12 +235,20 @@ def paired(
             first_miss=miss,
             changed=int(a.evidence != b.evidence),
         )
-        if guarded_arm:
+        if arm in ("guard", "packet"):
             row.update(
                 service=system.services[system.nodes.index(c.root)],
                 fault=c.name.split("_")[-2],
                 retained=candidate.get("retained"),
                 acquisition_top1=int(full["ranking"][0] == root and not full["tie"]),
+            )
+        if arm == "packet":
+            row.update(
+                backup=b.evidence[-1].query.feature if backup else None,
+                supported=candidate.get("support"),
+                without_backup=row["acquisition_top1"]
+                if backup
+                else int(candidate["ranking"][0] == root and not candidate["tie"]),
             )
         for prefix, e, p in (("", a, prior), ("new_", b, candidate)):
             position = p["ranking"].index(root) + 1
@@ -232,7 +275,7 @@ def paired(
 
 def summarize(rows: list[Row], cfg: Row) -> Row:
     if digest(sorted(tuple(r[k] for k in cfg["control_fields"]) for r in rows)) != cfg["controls"]:
-        raise ValueError("Sprint 28 controls changed")
+        raise ValueError("pinned replay controls changed")
     metrics = []
     changes = []
     for split in ("validation", "calibration"):
@@ -314,7 +357,7 @@ def run_paired(
     fetch: bool,
     cfg: Row,
     config_hash: str,
-    comparison: Literal["recovery", "guard"],
+    comparison: Literal["recovery", "guard", "packet"],
     aggregate: Callable[[list[Row], Row], Row],
 ) -> Row:
     manifest = out / "manifest.json"
