@@ -1,0 +1,33 @@
+{
+  "protocol": "re2-packet-v1",
+  "guard_sha256": "7deaea414364fc041a5877fe23e033fe276b842264f3881aae7402375564d362",
+  "guard_reference_sha256": "eb16fdb232c924539bfe69bd4ac2a2d6bf0b69b71ff241ff33078106a980bc35",
+  "control_fields": [
+    "system",
+    "split",
+    "incident_id",
+    "group",
+    "root",
+    "budget",
+    "source",
+    "scenario",
+    "seed",
+    "edges",
+    "audit_hash",
+    "queries",
+    "credits",
+    "returned_bytes",
+    "unavailable",
+    "stable_position",
+    "stable_top1",
+    "stable_tie",
+    "stable_leader",
+    "limited",
+    "conflict",
+    "abstained",
+    "service",
+    "fault"
+  ],
+  "controls": "3c6713f342b088bdd7b74880948f0fa46eedec74e8b3e9aba0d4350b7877286d",
+  "backup_loss_probability": 0.2
+}
