@@ -16,6 +16,7 @@ def audit_traces(out: Path, cfg: Row, *, candidate: str = "recovery") -> dict[tu
         "recovery": ("corroborate", 6),
         "guard": ("recovery", 8),
         "packet": ("guard", 8),
+        "leaf": ("packet", 9),
     }[candidate]
     fits = json.loads((out / "fits.json").read_bytes())
     masks = {m["incident_id"]: m for f in fits for m in f["masks"]}

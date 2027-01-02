@@ -13,6 +13,7 @@ from . import (
     delay_stress,
     graph_data,
     guard,
+    leaf,
     network_eval,
     packet,
     recovery,
@@ -93,8 +94,15 @@ def guarded(nodes: tuple[UUID, ...], e: Episode, full: Row, cfg: Row) -> Row:
 def packet_prediction(base: Row, paid: recovery.Paid, cfg: Row) -> Row:
     rule = network_eval.stopping_rule(cfg)
     floor = packet.support(paid, rule, network_eval.tail_rule(cfg), base["logits"][0])
+    return apply_floor(base, paid, cfg, floor)
+
+
+def apply_floor(
+    base: Row, paid: recovery.Paid, cfg: Row, floor: tuple[UUID, float, str] | None
+) -> Row:
     if floor is None:
         return base
+    rule = network_eval.stopping_rule(cfg)
     node, score, reason = floor
     logits = dict(zip(base["ranking"], base["logits"], strict=True))
     if score <= logits[str(node)]:
@@ -113,6 +121,14 @@ def packet_prediction(base: Row, paid: recovery.Paid, cfg: Row) -> Row:
         "conflict": int(conflict),
         "decision": None if tie or conflict else a,
     }
+
+
+def packet_ranking(nodes: tuple[UUID, ...], e: Episode, cfg: Row) -> Row:
+    paid = e.evidence
+    if paid[-1].query.feature in BACKUPS:
+        e = replace(e, evidence=paid[:-1])
+    base = guarded(nodes, e, predict(nodes, e.evidence, e.graph, cfg), cfg)
+    return packet_prediction(base, paid, cfg)
 
 
 def synthetic(out: Path, cfg: Row) -> list[Row]:
@@ -197,13 +213,36 @@ def paired(
             scenario=scenario,
             seed=seed,
         )
-        prior = predict(system.nodes, a.evidence, a.graph, cfg)
         arm = b.schedule.policy
+        prior = (
+            packet_ranking(system.nodes, a, cfg)
+            if arm == "leaf"
+            else predict(system.nodes, a.evidence, a.graph, cfg)
+        )
         backup = b.evidence[-1].query.feature in BACKUPS
         evidence = b.evidence[:-1] if backup else b.evidence
         full = predict(system.nodes, evidence, b.graph, cfg)
         extra: Row = {}
-        if arm == "packet":
+        if arm == "leaf":
+            full = guarded(system.nodes, replace(b, evidence=evidence), full, cfg)
+            full = packet_prediction(full, b.evidence, cfg)
+            floor = leaf.support(
+                b.evidence, network_eval.stopping_rule(cfg), network_eval.tail_rule(cfg)
+            )
+            if cfg["protocol"] == "re2-leaf-relative-v1" and floor is None:
+                floor = leaf.relative_support(
+                    b.evidence, network_eval.stopping_rule(cfg), network_eval.tail_rule(cfg)
+                )
+            candidate = apply_floor(full, b.evidence, cfg, floor)
+            extra["acquisition"] = full
+            if a.evidence != b.evidence and (
+                len(b.evidence) != 10
+                or a.evidence[:9] != b.evidence[:9]
+                or b.evidence[-1].query.feature != "span-p90"
+                or b.evidence[-1].query.service_id != b.evidence[5].query.service_id
+            ):
+                raise ValueError("invalid terminal leaf redirect")
+        elif arm == "packet":
             prior = guarded(system.nodes, a, prior, cfg)
             full = guarded(system.nodes, replace(b, evidence=evidence), full, cfg)
             candidate = packet_prediction(full, b.evidence, cfg)
@@ -235,12 +274,19 @@ def paired(
             first_miss=miss,
             changed=int(a.evidence != b.evidence),
         )
-        if arm in ("guard", "packet"):
+        if arm in ("guard", "packet", "leaf"):
             row.update(
                 service=system.services[system.nodes.index(c.root)],
                 fault=c.name.split("_")[-2],
                 retained=candidate.get("retained"),
                 acquisition_top1=int(full["ranking"][0] == root and not full["tie"]),
+            )
+        if arm == "leaf":
+            row.update(
+                supported=candidate.get("support"),
+                redirect_available=int(
+                    row["changed"] and b.evidence[-1].availability == "observed"
+                ),
             )
         if arm == "packet":
             row.update(
@@ -357,7 +403,7 @@ def run_paired(
     fetch: bool,
     cfg: Row,
     config_hash: str,
-    comparison: Literal["recovery", "guard", "packet"],
+    comparison: Literal["recovery", "guard", "packet", "leaf"],
     aggregate: Callable[[list[Row], Row], Row],
 ) -> Row:
     manifest = out / "manifest.json"

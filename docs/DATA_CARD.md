@@ -1,5 +1,15 @@
 # RCAEval · data card
 
+## Sprint 32 · Timing on low-traffic leaves
+
+The [paired study](adr/0033-leaf.md) reuses the same 301 pinned files, training histories, availability rules and five masks per incident as Sprint 31. The original channel masks also apply to redirected span requests. Query costs and the expanded catalogue are unchanged. The first additional leaf comes from historical call roles. Only the evaluator uses the service and fault labels to form subgroups after the predictions are written.
+
+The Email socket subgroup consists of three previously inspected validation incidents. The CPU subgroup consists of three previously inspected calibration incidents. Each incident is replayed five times under random channel loss. All eight previous misses followed an unavailable CPU reading for that service. The eight errors do not represent eight distinct incidents.
+
+Before locking the comparison we bought five summaries for the first additional leaf on each of 30 inspected Online Boutique incidents as recorded. This pilot covered call gaps, latency, span duration, socket counts and workload for 150 credits outside the paired totals. We used both inspected splits for development. Neither supplies an independent test of these rules. The release test remains sealed.
+
+The [relative CPU follow-up](adr/0034-relative-leaf.md) was proposed after observing the first result. Its protocol pins the first arm's trace hashes. A separate check uses mask seeds 32001 through 32010, with the same 10000 calibration offset as the main replay, on the same 30 Online Boutique incidents. Under these draws, the original four channels again have 20% loss probability. No additional service or incident was held out. Report these observations separately from the main five masks.
+
 ## Sprint 31 · Backup measurements for packet-loss incidents
 
 The [paired comparison](adr/0032-packet.md) keeps Sprint 30's 301 verified files, windows, masks and historical role order. The 30 target observations under channel loss come from three Checkout and three Auth validation incidents, each replayed under five masks. Calibration includes different faults. The policy has no access to service names, target labels or future availability. The evaluator attaches service and fault names after writing predictions.

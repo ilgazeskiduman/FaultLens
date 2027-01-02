@@ -3,6 +3,7 @@ from datetime import timedelta
 from io import BytesIO
 from math import log
 from pathlib import Path
+from typing import Literal
 from uuid import UUID
 
 import pytest
@@ -27,7 +28,12 @@ type Channel = tuple[int, Feature]
 
 
 def run(
-    values: dict[Channel, float | None], *, hub: bool, cap: int = 10, offset: int = 0
+    values: dict[Channel, float | None],
+    *,
+    hub: bool,
+    cap: int = 10,
+    offset: int = 0,
+    policy: Literal["packet", "leaf"] = "packet",
 ) -> Episode:
     cfg = packet_eval.protocol()
     template, _ = delay_stress.fixture("local-work", 150, 8, False)
@@ -60,7 +66,7 @@ def run(
         b,
         UUID(int=2),
         0,
-        Schedule(policy="packet", budget=cap),
+        Schedule(policy=policy, budget=cap),
         nodes,
         stream,
         cfg,

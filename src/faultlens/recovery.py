@@ -9,6 +9,7 @@ from . import (
     coverage,
     guard,
     latency,
+    leaf,
     loss,
     multimodal,
     network,
@@ -146,7 +147,7 @@ def acquire(
 ) -> Episode:
     nodes = b.spec.allowed_service_ids
     if (
-        schedule.policy not in ("recovery", "guard", "packet")
+        schedule.policy not in ("recovery", "guard", "packet", "leaf")
         or schedule.budget not in cfg["budgets"]
         or b.remaining.queries != schedule.budget
         or len(order) != len(nodes)
@@ -166,10 +167,12 @@ def acquire(
     checks = []
     for _ in range(schedule.budget):
         key = next_query(order, added, child, b.evidence, rule, tail)
-        if schedule.policy in ("guard", "packet"):
+        if schedule.policy in ("guard", "packet", "leaf"):
             key = guard.redirect(key, order, b.evidence, rule)
-        if schedule.policy == "packet":
+        if schedule.policy in ("packet", "leaf"):
             key = packet.redirect(key, order, added, b.evidence, rule, tail)
+        if schedule.policy == "leaf":
+            key = leaf.redirect(key, b.evidence, rule, tail)
         action = actions.pop(key, None)
         if action is None or b.request(action) is None:
             raise ValueError("invalid recovery purchase")

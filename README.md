@@ -4,7 +4,24 @@
 
 FaultLens replays a distributed-system incident under a fixed query budget. It ranks candidate services from the measurements it has acquired and records the evidence and cost behind each decision. The current research prototype runs on a CPU with Python 3.13.
 
-[Sprint 31 results](docs/examples/packet.json) · [Sprint 30 results](docs/examples/guard.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+[Sprint 32 results](docs/examples/leaf.json) · [Sprint 31 results](docs/examples/packet.json) · [Data inventory](docs/examples/graph-inventory.json) · [Reproducibility report](docs/STATUS.md) · [Data card](docs/DATA_CARD.md) · [Research blueprint](docs/RESEARCH_BLUEPRINT.md)
+
+## What happens when Email's CPU reading is missing?
+
+**Sprint 32 recovered seven of the eight previous misses in the locked experiment. A follow-up recovered the eighth using the same queries.** With 20% channel loss and a cap of ten, first-choice accuracy rose from 90.3% to 92.7% and then 93.0%. Each run cost 2,846 credits. No previously correct first choice regressed.
+
+| First-choice service hits | Sprint 31 | Sprint 32 locked | Relative CPU follow-up |
+| --- | ---: | ---: | ---: |
+| Email CPU faults | 10/15 | 15/15 | **15/15** |
+| Email socket faults | 12/15 | 14/15 | **15/15** |
+| Checkout and Auth packet loss | 30/30 | 30/30 | **30/30** |
+| All faults | 271/300 | 278/300 | **279/300** |
+
+The first nine purchases stayed the same. When the CPU query for a low-traffic service failed, the policy looked for sustained gaps between calls. If the gaps were inconclusive and relay latency was quiet, it could spend the last credit on the service's own span duration. The final socket miss exposed a problem with absolute CPU changes on a busy service. The [follow-up](docs/adr/0034-relative-leaf.md) checked that increase against the service's baseline.
+
+**How well did this transfer to other outages?** The table repeats six inspected Email incidents under five masks alongside 54 other incidents. Under ten additional masks on those same Email incidents, hits rose from 51/60 to 54/60 and then 55/60. Two CPU and three socket misses remained. The follow-up was designed after seeing the first result. The release test remains sealed.
+
+[Protocol](SPRINT_32.md) · [Locked results](docs/examples/leaf.json) · [Follow-up results](docs/examples/leaf-relative.json) · [Costs and limitations](docs/STATUS.md) · [Reproduce](#reproduce-the-rcaeval-comparisons)
 
 ## Can we still locate packet loss when telemetry goes missing?
 
@@ -667,6 +684,18 @@ Open `artifacts/demo/medians.svg` and `artifacts/demo/diagnosis.json`. Follow an
 The [evidence broker](src/faultlens/replay.py) enforces incident scope, UTC cutoffs, query limits and credits. The [baseline](src/faultlens/baseline.py) ranks each service by its largest median shift, scaled by the reference median absolute deviation. Only the [evaluator](src/faultlens/evaluation.py) joins the synthetic ground truth after the controller finishes. See the [replay rules](docs/adr/0002-replay.md) for missingness, costs, caching and failure handling.
 
 ## Reproduce the RCAEval comparisons
+
+### RE2 · Leaf timing after missing CPU measurements
+
+```sh
+faultlens leaf --fetch
+faultlens leaf --relative
+python -m pytest -q checks/test_leaf_public.py
+python -m checks.leaf_masks
+python -m checks.leaf_masks --relative
+```
+
+Omit `--fetch` with the verified 2.13 GB cache. The comparison replays Sprint 31 and Sprint 32 under the same masks at caps of eight, nine and ten. The locked run writes `artifacts/leaf/eval.json` and the exploratory CPU scale check writes `artifacts/leaf-relative/eval.json`. In both, look under `changes` for `email`, `other` and `packet_loss`. The `control`, `acquisition` and `leaf` counts separate the Sprint 31 baseline, its scores on the new purchases and the final ranking. The `without_span` count uses the nine-query decision whenever the policy redirected query ten, retaining the cost. Manual CI with `transfer_data` runs both public audits. The two optional mask checks reuse the cache and report ten additional draws on Online Boutique.
 
 ### RE2 · Packet-loss localization
 

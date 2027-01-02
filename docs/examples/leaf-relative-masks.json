@@ -1,0 +1,147 @@
+{
+  "by_seed": [
+    {
+      "control": 25,
+      "credits": 291,
+      "gains": 1,
+      "leaf": 26,
+      "losses": 0,
+      "new_credits": 291,
+      "observations": 30
+    },
+    {
+      "control": 26,
+      "credits": 279,
+      "gains": 0,
+      "leaf": 26,
+      "losses": 0,
+      "new_credits": 279,
+      "observations": 30
+    },
+    {
+      "control": 28,
+      "credits": 285,
+      "gains": 1,
+      "leaf": 29,
+      "losses": 0,
+      "new_credits": 285,
+      "observations": 30
+    },
+    {
+      "control": 26,
+      "credits": 294,
+      "gains": 1,
+      "leaf": 27,
+      "losses": 0,
+      "new_credits": 294,
+      "observations": 30
+    },
+    {
+      "control": 29,
+      "credits": 285,
+      "gains": 0,
+      "leaf": 29,
+      "losses": 0,
+      "new_credits": 285,
+      "observations": 30
+    },
+    {
+      "control": 26,
+      "credits": 282,
+      "gains": 0,
+      "leaf": 26,
+      "losses": 0,
+      "new_credits": 282,
+      "observations": 30
+    },
+    {
+      "control": 27,
+      "credits": 285,
+      "gains": 0,
+      "leaf": 27,
+      "losses": 0,
+      "new_credits": 285,
+      "observations": 30
+    },
+    {
+      "control": 28,
+      "credits": 288,
+      "gains": 0,
+      "leaf": 28,
+      "losses": 0,
+      "new_credits": 288,
+      "observations": 30
+    },
+    {
+      "control": 26,
+      "credits": 291,
+      "gains": 0,
+      "leaf": 26,
+      "losses": 0,
+      "new_credits": 291,
+      "observations": 30
+    },
+    {
+      "control": 24,
+      "credits": 288,
+      "gains": 1,
+      "leaf": 25,
+      "losses": 0,
+      "new_credits": 288,
+      "observations": 30
+    }
+  ],
+  "cap": 10,
+  "config": "df21ee149888a3faf47ac10a883c55a4b83f948952c3a70c663fe3d8d214184b",
+  "email": {
+    "cpu": {
+      "control": 27,
+      "credits": 282,
+      "gains": 1,
+      "leaf": 28,
+      "losses": 0,
+      "new_credits": 282,
+      "observations": 30
+    },
+    "socket": {
+      "control": 24,
+      "credits": 282,
+      "gains": 3,
+      "leaf": 27,
+      "losses": 0,
+      "new_credits": 282,
+      "observations": 30
+    }
+  },
+  "mask_seeds": [
+    32001,
+    32002,
+    32003,
+    32004,
+    32005,
+    32006,
+    32007,
+    32008,
+    32009,
+    32010
+  ],
+  "other": {
+    "control": 214,
+    "credits": 2304,
+    "gains": 0,
+    "leaf": 214,
+    "losses": 0,
+    "new_credits": 2304,
+    "observations": 240
+  },
+  "overall": {
+    "control": 265,
+    "credits": 2868,
+    "gains": 4,
+    "leaf": 269,
+    "losses": 0,
+    "new_credits": 2868,
+    "observations": 300
+  },
+  "system": "RE2-OB"
+}
